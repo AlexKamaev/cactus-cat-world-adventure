@@ -6,11 +6,13 @@
 const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),W=960,H=480,G=380;
 const worlds=['Пустыня','Снежный лес','Город','Река'];
 const MAX_LIVES=3;
+const TRANSITION_SECONDS=5;
+let transitionTime=0,previousWorld=0;
 const stars=Array.from({length:75},()=>({x:8+Math.random()*(W-16),y:8+Math.random()*282,r:1+Math.random()*.8}));
 let lives=MAX_LIVES,invulnerable=0,fishes=[],fishSpawn=9+Math.random()*7;
 let state='menu',elapsed=0,clock=0,distance=0,score=0,best=0,speed=320,y=0,vy=0,world=0,obstacles=[],spawn=1,last=null;
 try{best=Number(localStorage.getItem('cactusCatBest'))||0}catch(e){}
-function jump(){if(state!=='play'){state='play';elapsed=distance=score=y=vy=0;world=0;speed=320;obstacles=[];spawn=1.5;lives=MAX_LIVES;invulnerable=0;fishes=[];fishSpawn=9+Math.random()*7;}else if(y===0)vy=820;}
+function jump(){if(state==='transition')return;if(state!=='play'){state='play';elapsed=distance=score=y=vy=0;world=previousWorld=0;transitionTime=0;speed=320;obstacles=[];spawn=1.5;lives=MAX_LIVES;invulnerable=0;fishes=[];fishSpawn=9+Math.random()*7;}else if(y===0)vy=820;}
 window.addEventListener('keydown',e=>{if(['Space','ArrowUp'].includes(e.code)){e.preventDefault();if(!e.repeat)jump()}});canvas.addEventListener('pointerdown',jump);document.querySelector('button').addEventListener('click',jump);
 const mod=(a,b)=>((a%b)+b)%b;
 function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
@@ -38,9 +40,15 @@ function fish(f){
  c.restore();
 }
 function update(dt){
- elapsed+=dt;invulnerable=Math.max(0,invulnerable-dt);
+ if(state!=='play')return;
+ elapsed+=dt;
  let next=Math.floor(elapsed/60)%4;
- if(next!==world){world=next;obstacles=[];fishes=[];spawn=1.5}
+ if(next!==world){
+  previousWorld=world;world=next;elapsed=Math.floor(elapsed/60)*60;
+  state='transition';transitionTime=0;obstacles=[];fishes=[];spawn=1.5;speed=320;y=vy=0;
+  return;
+ }
+ invulnerable=Math.max(0,invulnerable-dt);
  speed=Math.min(1600,320+elapsed%60*22);distance+=speed*dt;score=Math.floor(distance/10);
  if(y>0||vy>0){vy-=1750*dt;y=Math.max(0,y+vy*dt);if(y===0)vy=0}
  spawn-=dt;
@@ -66,5 +74,40 @@ function update(dt){
  fishes=fishes.filter(f=>!f.caught&&f.x>-50);
 }
 function text(s,x,y,size=20,align='left',color='white'){c.fillStyle=color;c.font='bold '+size+'px system-ui';c.textAlign=align;c.fillText(s,x,y)}
-function frame(t){let dt=last===null?0:Math.min((t-last)/1000,.025);last=t;clock+=dt;if(state==='play')update(dt);let p=elapsed%60;sky(p);landscape(p>=30&&p<53);obstacles.forEach(obstacle);fishes.forEach(fish);cat();if(world===1)for(let i=0;i<100;i++)circle(mod(i*137.8-clock*(25+i%4*9),W),mod(i*81.3+clock*(30+i%5*8),H),1.5+i%3*.6,'#ffffffd9');rect(10,10,940,82,'#241c35bb');text('СЧЁТ '+score,26,40);text('♥'.repeat(lives)+'♡'.repeat(MAX_LIVES-lives),28,120,30,'left','#ff839a');text('СКОРОСТЬ ×'+(speed/320).toFixed(1),26,70,17);text('ДЕНЬ '+(Math.floor(elapsed/60)+1)+' • '+worlds[world],480,40,20,'center');text(p>=53?'🌅 Рассвет':p>=30?'🌙 Ночь':p>=23?'🌇 Закат':'☀️ День',480,70,17,'center');text('РЕКОРД '+Math.max(best,score),934,40,20,'right');text('Новый мир: '+Math.ceil(60-p)+' с',934,70,16,'right');if(state!=='play'){rect(210,135,540,185,'#39233dee');text(state==='menu'?'ПРИКЛЮЧЕНИЯ КОТА':'ИГРА ОКОНЧЕНА',480,190,32,'center','#ffcf89');text(state==='menu'?'Пустыня • Лес • Город • Река':'Твой результат: '+score,480,237,19,'center');text('НАЖМИ ПРОБЕЛ ИЛИ ЭКРАН',480,281,17,'center','#ffcf89')}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+function transitionScene(){
+ const level=Math.floor(elapsed/60)+1;
+ rect(0,0,W,H,'#211b3288');rect(170,130,620,210,'#39233df2');
+ text('УРОВЕНЬ '+(level-1)+' ПРОЙДЕН!',480,172,26,'center','#ffcf89');
+ text('УРОВЕНЬ '+level+' · '+worlds[world],480,222,32,'center');
+ text(worlds[previousWorld]+' → '+worlds[world],480,256,20,'center','#d8c3df');
+ text('Начинаем через '+Math.ceil(TRANSITION_SECONDS-transitionTime)+' с',480,290,22,'center','#ffcf89');
+ rect(280,310,400,8,'#705073');rect(280,310,400*transitionTime/TRANSITION_SECONDS,8,'#ffbe70');
+}
+function frame(t){
+ const rawDt=last===null?0:Math.max(0,(t-last)/1000),dt=Math.min(rawDt,.025);
+ last=t;clock+=dt;
+ if(state==='play')update(dt);
+ else if(state==='transition'){
+  transitionTime=Math.min(TRANSITION_SECONDS,transitionTime+rawDt);
+  if(transitionTime>=TRANSITION_SECONDS)state='play';
+ }
+ let p=elapsed%60;sky(p);landscape(p>=30&&p<53);
+ obstacles.forEach(obstacle);fishes.forEach(fish);cat();
+ if(world===1)for(let i=0;i<100;i++)circle(mod(i*137.8-clock*(25+i%4*9),W),mod(i*81.3+clock*(30+i%5*8),H),1.5+i%3*.6,'#ffffffd9');
+ rect(10,10,940,82,'#241c35bb');
+ text('СЧЁТ '+score,26,40);text('♥'.repeat(lives)+'♡'.repeat(MAX_LIVES-lives),28,120,30,'left','#ff839a');
+ text('СКОРОСТЬ ×'+(speed/320).toFixed(1),26,70,17);
+ text('ДЕНЬ '+(Math.floor(elapsed/60)+1)+' • '+worlds[world],480,40,20,'center');
+ text(p>=53?'🌅 Рассвет':p>=30?'🌙 Ночь':p>=23?'🌇 Закат':'☀️ День',480,70,17,'center');
+ text('РЕКОРД '+Math.max(best,score),934,40,20,'right');text('Новый мир: '+Math.ceil(60-p)+' с',934,70,16,'right');
+ if(state==='transition')transitionScene();
+ else if(state!=='play'){
+  rect(210,135,540,185,'#39233dee');
+  text(state==='menu'?'ПРИКЛЮЧЕНИЯ КОТА':'ИГРА ОКОНЧЕНА',480,190,32,'center','#ffcf89');
+  text(state==='menu'?'Пустыня • Лес • Город • Река':'Твой результат: '+score,480,237,19,'center');
+  text('НАЖМИ ПРОБЕЛ ИЛИ ЭКРАН',480,281,17,'center','#ffcf89');
+ }
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
 </script></body></html>
