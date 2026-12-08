@@ -69,8 +69,28 @@ module.exports = async function checkVolcano(page) {
       invulnerable: 0,
     });
     update(0.01);
+    const ashCalls = { strokes: 0, fills: 0 };
+    const stroke = c.stroke,
+      fill = c.fill;
+    c.stroke = function (...args) {
+      ashCalls.strokes++;
+      return stroke.apply(this, args);
+    };
+    c.fill = function (...args) {
+      ashCalls.fills++;
+      return fill.apply(this, args);
+    };
+    try {
+      const particles = weather.sample(1600, 100, 35000);
+      weather.draw(c, world, false, particles, 1);
+      weather.draw(c, world, true, particles, 1);
+    } finally {
+      c.stroke = stroke;
+      c.fill = fill;
+    }
     return {
       batFrames,
+      ashCalls,
       world,
       valid,
       counts,
@@ -81,6 +101,10 @@ module.exports = async function checkVolcano(page) {
     };
   });
   assert.equal(result.world, 4);
+  assert.ok(
+    result.ashCalls.strokes <= 6 && result.ashCalls.fills <= 6,
+    `Batch ash at full density: ${JSON.stringify(result.ashCalls)}`,
+  );
   assert.equal(result.batFrames[0].length, 2);
   assert.equal(result.batFrames[1].length, 2);
   for (let i = 0; i < 2; i++)

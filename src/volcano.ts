@@ -1,5 +1,5 @@
 import { volcanoPeaks } from "./volcano-peaks";
-import { smokeSprite } from "./smoke-sprite";
+import { drawVolcanoSmoke } from "./volcano-smoke";
 import {
   c,
   rect,
@@ -116,19 +116,7 @@ function mountain(
   c.globalAlpha = 0.2 + dark * 0.18;
   ellipse(model.crater, -model.height + 5, model.radius * 0.85, 5, "#ffb077");
   c.restore();
-  c.save();
-  for (let puff = 0; puff < 16; puff++) {
-    const rise = (time * 0.065 + puff / 16 + index * 0.13) % 1,
-      size = 11 + rise * 46;
-    const px =
-      model.crater +
-      rise * (53 + index * 5) +
-      Math.sin(time * 0.45 + puff * 2.1) * rise * 12;
-    const py = -model.height - 4 - rise * 147;
-    c.globalAlpha = Math.min(1, rise * 9) * (1 - rise) * 0.72;
-    c.drawImage(smokeSprite, px - size * 1.3, py - size, size * 2.6, size * 2);
-  }
-  c.restore();
+  drawVolcanoSmoke(index, model.crater, model.height, time);
   c.restore();
 }
 export function volcanoLandscape(

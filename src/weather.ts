@@ -184,6 +184,59 @@ function createWeatherSystem(width: number, height: number) {
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
   }
+  function drawAsh(
+    ctx: CanvasRenderingContext2D,
+    foreground: boolean,
+    state: WeatherFrame,
+    tint: string,
+  ) {
+    const groups = Array.from({ length: 3 }, () => ({
+      lines: new Path2D(),
+      heads: new Path2D(),
+      count: 0,
+    }));
+    for (let i = 0; i < state.count; i++) {
+      const point = state.points[i];
+      if (point.depth > 0.72 !== foreground) continue;
+      const radius = Math.max(point.radius, point.flakeRadius) + 1;
+      if (point.x + point.length + radius < 0 || point.x - radius > width)
+        continue;
+      const spark = i % 13 === 0,
+        group = groups[spark ? (i % 2 ? 1 : 2) : 0];
+      group.count++;
+      group.lines.moveTo(point.x, point.y);
+      group.lines.lineTo(
+        point.x + point.length * (spark ? 0.65 : 0.55),
+        point.y - (spark ? 3 : 2) * point.depth,
+      );
+      if (spark) {
+        group.heads.moveTo(point.x, point.y - point.radius * 2);
+        group.heads.lineTo(point.x + point.radius, point.y);
+        group.heads.lineTo(point.x, point.y + point.radius * 2);
+        group.heads.lineTo(point.x - point.radius, point.y);
+        group.heads.closePath();
+      } else {
+        const r = point.radius * 0.65;
+        group.heads.moveTo(point.x + r, point.y);
+        group.heads.arc(point.x, point.y, r, 0, Math.PI * 2);
+      }
+    }
+    ctx.lineWidth = 0.7;
+    ctx.lineCap = "round";
+    const paints = [tint, "#ffb35e", "#ff7651"];
+    groups.forEach((group, i) => {
+      if (!group.count) return;
+      ctx.globalAlpha = i
+        ? Math.min(0.85, 0.42 * state.gust)
+        : Math.min(
+            foreground ? 0.48 : 0.75,
+            (foreground ? 0.24 : 0.35) * state.gust,
+          );
+      ctx.strokeStyle = ctx.fillStyle = paints[i];
+      ctx.stroke(group.lines);
+      ctx.fill(group.heads);
+    });
+  }
   function draw(
     ctx: CanvasRenderingContext2D,
     kind: number,
@@ -245,6 +298,11 @@ function createWeatherSystem(width: number, height: number) {
         }
       }
     }
+    if (style.shape === "ash") {
+      drawAsh(ctx, foreground, weatherState, tint);
+      ctx.restore();
+      return;
+    }
     for (let i = 0; i < count; i++) {
       const point = points[i];
       if (point.depth > 0.72 !== foreground) continue;
@@ -270,38 +328,6 @@ function createWeatherSystem(width: number, height: number) {
         if (i % 3 === 0) {
           ctx.globalAlpha = Math.min(0.8, 0.45 * gust);
           dot(ctx, point.x, point.y, point.radius, tint);
-        }
-      } else if (style.shape === "ash") {
-        if (i % 13 === 0) {
-          ctx.globalAlpha = Math.min(0.85, 0.42 * gust);
-          ctx.fillStyle = i % 2 ? "#ffb35e" : "#ff7651";
-          ctx.beginPath();
-          ctx.moveTo(point.x, point.y - point.radius * 2);
-          ctx.lineTo(point.x + point.radius, point.y);
-          ctx.lineTo(point.x, point.y + point.radius * 2);
-          ctx.lineTo(point.x - point.radius, point.y);
-          ctx.closePath();
-          ctx.fill();
-          stroke(
-            ctx,
-            point.x,
-            point.y,
-            point.x + point.length * 0.65,
-            point.y - 3 * point.depth,
-            0.7,
-            ctx.fillStyle,
-          );
-        } else {
-          stroke(
-            ctx,
-            point.x,
-            point.y,
-            point.x + point.length * 0.55,
-            point.y - 2 * point.depth,
-            0.7,
-            tint,
-          );
-          dot(ctx, point.x, point.y, point.radius * 0.65, tint);
         }
       } else if (style.shape === "rain") {
         // Project the shared wind motion downward: the same particles, gusts,
