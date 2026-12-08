@@ -64,20 +64,75 @@ export function ellipse(
   c.fill();
 }
 
+const hexBytes = Array.from({ length: 256 }, (_, i) =>
+  i.toString(16).padStart(2, "0"),
+);
+const parsedColors = new Map<string, number[]>();
+interface ColorBlend {
+  t: number;
+  color: string;
+}
+const blendedColors = new Map<string, Map<string, ColorBlend>>();
+let blendCount = 0;
+function channels(color: string) {
+  let result = parsedColors.get(color);
+  if (result) return result;
+  result = [];
+  for (let i = 1; i < color.length; i += 2)
+    result.push(parseInt(color.slice(i, i + 2), 16));
+  // Sunset produces intermediate colors; bound this cache over long runs.
+  if (parsedColors.size >= 512) parsedColors.clear();
+  parsedColors.set(color, result);
+  return result;
+}
 export function shade(light: string, dark: string, t: number) {
-  return (
-    "#" +
-    light
-      .slice(1)
-      .match(/../g)!
-      .map((v, i) =>
-        Math.round(
-          parseInt(v, 16) * (1 - t) +
-            parseInt(dark.slice(1 + i * 2, 3 + i * 2), 16) * t,
-        )
-          .toString(16)
-          .padStart(2, "0"),
-      )
-      .join("")
-  );
+  const cached = blendedColors.get(light)?.get(dark);
+  if (cached?.t === t) return cached.color;
+  const a = channels(light),
+    b = channels(dark),
+    inverse = 1 - t;
+  let result = "#";
+  for (let i = 0; i < a.length; i++) {
+    const value = Math.round(a[i] * inverse + b[i] * t);
+    result += hexBytes[value] ?? value.toString(16).padStart(2, "0");
+  }
+  if (blendCount >= 1024) {
+    blendedColors.clear();
+    blendCount = 0;
+  }
+  let pairs = blendedColors.get(light);
+  if (!pairs) {
+    pairs = new Map();
+    blendedColors.set(light, pairs);
+  }
+  if (!pairs.has(dark)) blendCount++;
+  pairs.set(dark, { t, color: result });
+  return result;
+}
+
+/** Reuses a gradient at fixed scene coordinates; each context has its own entry. */
+export function createLinearGradientCache(
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  offsets: readonly number[],
+) {
+  const entries = new WeakMap<
+    CanvasRenderingContext2D,
+    { colors: readonly string[]; gradient: CanvasGradient }
+  >();
+  return (ctx: CanvasRenderingContext2D, colors: readonly string[]) => {
+    const cached = entries.get(ctx);
+    if (
+      cached &&
+      cached.colors.length === colors.length &&
+      colors.every((color, i) => color === cached.colors[i])
+    )
+      return cached.gradient;
+    const gradient = ctx.createLinearGradient(x0, y0, x1, y1);
+    colors.forEach((color, i) => gradient.addColorStop(offsets[i], color));
+    entries.set(ctx, { colors: [...colors], gradient });
+    return gradient;
+  };
 }

@@ -1,8 +1,17 @@
 import type { Paint } from "./types";
 import { W, G, H } from "./config";
-import { shade, c, tri, line, rect, ellipse } from "./graphics";
+import {
+  shade,
+  c,
+  tri,
+  line,
+  rect,
+  ellipse,
+  createLinearGradientCache,
+} from "./graphics";
 import { parallax } from "./parallax";
 import { game } from "./state";
+const sandGradient = createLinearGradientCache(0, G, 0, H, [0, 0.5, 1]);
 
 function ancientRuins(
   x: number,
@@ -91,6 +100,7 @@ function dune(
   shadow: string[],
   dark: number,
 ) {
+  if (x + w * 0.64 < -2 || x - w * 0.6 > W + 2) return;
   const crestX = x + w * 0.12,
     crestY = base - h;
   c.fillStyle = shade(light[0], light[1], dark);
@@ -371,10 +381,11 @@ export function desertLandscape(dark: number) {
   brickPyramid(view.x("desertMonuments", 1800), G, 290, 181, dark);
   brickPyramid(view.x("desertMonuments", 5800), G, 240, 157, dark);
   sphinx(view.x("desertRelics", 4300), G, dark);
-  const sand = c.createLinearGradient(0, G, 0, H);
-  sand.addColorStop(0, shade("#e8c496", "#93798a", dark));
-  sand.addColorStop(0.5, shade("#dfb38b", "#80667d", dark));
-  sand.addColorStop(1, shade("#c99575", "#6d556f", dark));
+  const sand = sandGradient(c, [
+    shade("#e8c496", "#93798a", dark),
+    shade("#dfb38b", "#80667d", dark),
+    shade("#c99575", "#6d556f", dark),
+  ]);
   rect(0, G, W, H - G, sand);
   c.save();
   c.globalAlpha = 0.12;

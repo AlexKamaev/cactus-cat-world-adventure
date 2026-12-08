@@ -310,6 +310,8 @@ server.stderr.on("data", (chunk) => {
     await require("./visual-regressions.cjs")(page);
     await require("./level-menu.cjs")(browser, url);
     await require("./river.cjs")(page);
+    await require("./river-rendering.cjs")(page);
+    await require("./rendering-budgets.cjs")(page);
     assert.deepEqual(errors, []);
     console.log(
       "PASS: music playback/mute, keyboard/touch, asymmetric jump, five coats and outline-free paws, landing particles, 2004 legacy collision cases, nighttime traffic and smog, rats, four level choices and transitions, shared river rain and decorative river life, mobile layout, no browser errors.",

@@ -1,10 +1,14 @@
 import type { Paint, WeatherFrame } from "./types";
 import { W, H } from "./config";
-import { shade } from "./graphics";
+import { shade, createLinearGradientCache } from "./graphics";
 
 export const weather = createWeatherSystem(W, H);
 
 function createWeatherSystem(width: number, height: number) {
+  const hazeGradients: Record<
+    number,
+    ReturnType<typeof createLinearGradientCache>
+  > = {};
   const seeds = Array.from({ length: 560 }, () => ({
     x: Math.random() * (width + 160),
     y: Math.random() * height,
@@ -178,10 +182,14 @@ function createWeatherSystem(width: number, height: number) {
       tint = colors.particle;
     ctx.save();
     if (!foreground) {
-      const haze = ctx.createLinearGradient(0, 0, 0, height);
-      haze.addColorStop(0, colors.haze[0]);
-      haze.addColorStop(0.7, colors.haze[1]);
-      haze.addColorStop(1, colors.haze[2]);
+      const gradient = (hazeGradients[kind] ??= createLinearGradientCache(
+        0,
+        0,
+        0,
+        height,
+        [0, 0.7, 1],
+      ));
+      const haze = gradient(ctx, colors.haze);
       ctx.globalAlpha = Math.min(1, gust);
       ctx.fillStyle = haze;
       ctx.fillRect(0, 0, width, height);
@@ -190,6 +198,7 @@ function createWeatherSystem(width: number, height: number) {
       ctx.fillRect(0, 0, width, height);
       for (const cloud of clouds) {
         if (cloud.opacity === 0) continue;
+        if (cloud.x + 230 < -1 || cloud.x - 230 > width + 1) continue;
         ctx.globalAlpha = Math.min(1, gust) * cloud.opacity;
         if (style.cloudShape === "cloud") {
           const gradient = ctx.createRadialGradient(
@@ -223,6 +232,11 @@ function createWeatherSystem(width: number, height: number) {
     for (let i = 0; i < count; i++) {
       const point = points[i];
       if (point.depth > 0.72 !== foreground) continue;
+      if (style.shape !== "rain") {
+        const radius = Math.max(point.radius, point.flakeRadius) + 1;
+        if (point.x + point.length + radius < 0 || point.x - radius > width)
+          continue;
+      }
       ctx.globalAlpha = Math.min(
         foreground ? 0.48 : 0.75,
         (foreground ? 0.24 : 0.35) * gust,

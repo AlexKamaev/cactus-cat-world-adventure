@@ -1,8 +1,19 @@
 import { house, storefront, burningBin } from "./city-buildings";
-import { c, rect, line, circle, ellipse, tri, shade, mod } from "./graphics";
+import {
+  c,
+  rect,
+  line,
+  circle,
+  ellipse,
+  tri,
+  shade,
+  mod,
+  createLinearGradientCache,
+} from "./graphics";
 import { W, H, G } from "./config";
 import { parallax } from "./parallax";
 import { dayCycle } from "./day-cycle";
+const fogGradient = createLinearGradientCache(0, 0, 0, H, [0, 0.65, 1]);
 
 interface Puff {
   x: number;
@@ -107,10 +118,11 @@ function haze(dark: number, phase: number, foreground: boolean) {
   if (density <= 0) return;
   c.save();
   c.globalAlpha = density * (foreground ? 1 : 0.7);
-  const fog = c.createLinearGradient(0, 0, 0, H);
-  fog.addColorStop(0, shade("#c2bbae", "#626278", dark));
-  fog.addColorStop(0.65, shade("#a9a49a", "#656576", dark));
-  fog.addColorStop(1, shade("#b4b1a5", "#777482", dark));
+  const fog = fogGradient(c, [
+    shade("#c2bbae", "#626278", dark),
+    shade("#a9a49a", "#656576", dark),
+    shade("#b4b1a5", "#777482", dark),
+  ]);
   rect(0, 0, W, H, fog);
   c.restore();
 }
@@ -180,9 +192,15 @@ function landscape(dark: number, phase: number, time: number, travel: number) {
     burningBin(view.x("cityShops", slot * 280) + 238, dark, time);
 }
 function foreground(dark: number, time: number, travel: number) {
+  c.save();
   for (const puff of puffs)
-    if (puff.age < puff.life) {
-      c.save();
+    if (
+      puff.age < puff.life &&
+      puff.x + puff.size >= -1 &&
+      puff.x - puff.size <= W + 1 &&
+      puff.y + puff.size >= -1 &&
+      puff.y - puff.size <= H + 1
+    ) {
       const fadeIn = Math.min(1, puff.age / 0.25);
       c.globalAlpha =
         fadeIn * (1 - puff.age / puff.life) * 0.85 * SMOKE_STRENGTH;
@@ -193,8 +211,8 @@ function foreground(dark: number, time: number, travel: number) {
         puff.size * 2,
         puff.size * 2,
       );
-      c.restore();
     }
+  c.restore();
   for (let i = 0; i < 2; i++) {
     const visibility = trafficVisibility(i, dark);
     if (visibility === 0) continue;

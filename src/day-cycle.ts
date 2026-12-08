@@ -1,6 +1,7 @@
 import type { LightingState, Paint, CelestialBody } from "./types";
 import { W, G, H } from "./config";
-import { mod } from "./graphics";
+import { mod, createLinearGradientCache } from "./graphics";
+const skyGradient = createLinearGradientCache(0, 0, 0, G, [0, 1]);
 
 const stars = Array.from({ length: 75 }, (_, i) => ({
   x: 8 + Math.random() * (W - 16),
@@ -290,24 +291,27 @@ export const dayCycle = (() => {
     now: number,
   ) {
     ctx.save();
-    const gradient = ctx.createLinearGradient(0, 0, 0, G);
-    gradient.addColorStop(0, state.top);
-    gradient.addColorStop(1, state.bottom);
+    const gradient = skyGradient(ctx, [state.top, state.bottom]);
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, W, H);
     ctx.save();
-    for (const star of stars) {
-      ctx.globalAlpha =
-        state.dark * (0.85 + 0.15 * Math.sin(now * star.rate + star.phase));
-      circleAt(ctx, star.x, star.y, star.r, "#fff5dc");
-    }
+    if (state.dark > 0)
+      for (const star of stars) {
+        ctx.globalAlpha =
+          state.dark * (0.85 + 0.15 * Math.sin(now * star.rate + star.phase));
+        circleAt(ctx, star.x, star.y, star.r, "#fff5dc");
+      }
     ctx.restore();
     glint(ctx, state.dark, now);
     meteor(ctx, state, now);
-    ctx.globalAlpha = state.sun.opacity;
-    drawSun(ctx, state.sun);
-    ctx.globalAlpha = state.moon.opacity;
-    drawMoon(ctx, state.moon);
+    if (state.sun.opacity > 0) {
+      ctx.globalAlpha = state.sun.opacity;
+      drawSun(ctx, state.sun);
+    }
+    if (state.moon.opacity > 0) {
+      ctx.globalAlpha = state.moon.opacity;
+      drawMoon(ctx, state.moon);
+    }
     ctx.restore();
   }
   return { sample, draw, shadowAt };

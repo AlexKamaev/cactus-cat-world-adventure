@@ -1,8 +1,22 @@
-import { c, shade, rect, tri, ellipse, line, circle, mod } from "./graphics";
+import {
+  c,
+  shade,
+  rect,
+  tri,
+  ellipse,
+  line,
+  circle,
+  mod,
+  createLinearGradientCache,
+} from "./graphics";
 import { W, G, H } from "./config";
 import { game } from "./state";
 import { dayCycle } from "./day-cycle";
 import { parallax } from "./parallax";
+const groundGradient = createLinearGradientCache(0, G, 0, H, [0, 0.5, 1]);
+const auroraGradients = Array.from({ length: 3 }, () =>
+  createLinearGradientCache(0, 105, 0, 246, [0, 0.48, 1]),
+);
 
 function snowbank(
   x: number,
@@ -12,6 +26,7 @@ function snowbank(
   colors: string[],
   dark: number,
 ) {
+  if (x + w * 0.65 < -2 || x - w * 0.6 > W + 2) return;
   c.fillStyle = shade(colors[0], colors[1], dark);
   c.beginPath();
   c.moveTo(x - w * 0.6, base);
@@ -58,6 +73,7 @@ function snowyPine(
   dark: number,
   depth: number,
 ) {
+  if (x + h * 0.275 < -2 || x - h * 0.275 > W + 2) return;
   rect(x - 4, base - h * 0.3, 8, h * 0.3, shade("#7e6d6a", "#454b65", dark));
   const needles = shade(
     depth ? "#417c78" : "#86a9b8",
@@ -206,10 +222,11 @@ export function snowAurora(dark: number) {
   c.save();
   c.globalAlpha = strength * 0.58;
   for (let band = 0; band < 3; band++) {
-    const gradient = c.createLinearGradient(0, 105, 0, 246);
-    gradient.addColorStop(0, "#75f5da00");
-    gradient.addColorStop(0.48, band % 2 ? "#b49cff80" : "#72efd990");
-    gradient.addColorStop(1, "#729cf000");
+    const gradient = auroraGradients[band](c, [
+      "#75f5da00",
+      band % 2 ? "#b49cff80" : "#72efd990",
+      "#729cf000",
+    ]);
     c.fillStyle = gradient;
     c.beginPath();
     for (let x = -40; x <= W + 40; x += 24) {
@@ -260,10 +277,11 @@ export function snowLandscape(dark: number) {
       dark,
       1,
     );
-  const ground = c.createLinearGradient(0, G, 0, H);
-  ground.addColorStop(0, shade("#f0f8ff", "#8b9cbd", dark));
-  ground.addColorStop(0.5, shade("#deeafa", "#7687aa", dark));
-  ground.addColorStop(1, shade("#c9d9f0", "#596d94", dark));
+  const ground = groundGradient(c, [
+    shade("#f0f8ff", "#8b9cbd", dark),
+    shade("#deeafa", "#7687aa", dark),
+    shade("#c9d9f0", "#596d94", dark),
+  ]);
   rect(0, G, W, H - G, ground);
   c.save();
   c.globalAlpha = 0.28;
