@@ -24,22 +24,22 @@ function tri(x,y,a,b,d,e,color){c.fillStyle=color;c.beginPath();c.moveTo(x,y);c.
 function ellipse(x,y,a,b,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fill()}
 // Плавное смешивание цветов неба.
 const day=['83ccef','fff0c2'],sunset=['94558c','ffad65'],night=['10152f','40365d'],dawn=['765e99','ffbc85'];
-const phases=[[0,day],[23,day],[27,sunset],[33,night],[53,night],[57,dawn],[60,day]];
+const phases=[[0,day],[19,day],[26,sunset],[38,night],[53,night],[57,dawn],[60,day]];
 function nightAmount(p){
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
- return p<45?smooth((p-27)/6):1-smooth((p-53)/7);
+ return p<45?smooth((p-26)/12):1-smooth((p-53)/7);
 }
 function shade(light,dark,t){
  return '#'+light.slice(1).match(/../g).map((v,i)=>Math.round(parseInt(v,16)*(1-t)+parseInt(dark.slice(1+i*2,3+i*2),16)*t).toString(16).padStart(2,'0')).join('');
 }
 function mix(a,b,t){return 'rgb('+a.match(/../g).map((v,i)=>Math.round(parseInt(v,16)*(1-t)+parseInt(b.slice(i*2,i*2+2),16)*t)).join(',')+')'}
 function shootingStar(p){
- if(p<33||p>=53)return;
+ if(p<38||p>=53)return;
  const nightIndex=Math.floor(elapsed/60);
  if(meteorNight!==nightIndex){
   meteorNight=nightIndex;
   // At most one brief meteor, with some nights entirely quiet.
-  meteorPlan=Math.random()<.55?{start:clock+5+Math.random()*12,duration:.9+Math.random()*.3,x:80+Math.random()*420,y:105+Math.random()*30}:null;
+  meteorPlan=Math.random()<.55?{start:clock+3+Math.random()*8,duration:.9+Math.random()*.3,x:80+Math.random()*420,y:105+Math.random()*30}:null;
  }
  if(!meteorPlan)return;
  const progress=(clock-meteorPlan.start)/meteorPlan.duration;
@@ -62,7 +62,7 @@ function sky(p){
   circle(star.x,star.y,star.r,'#fff5dc');
  }
  c.restore();shootingStar(p);
- const sunProgress=p<45?Math.min(p/30,1):0,moonProgress=Math.max(0,(p-30)/30);
+ const sunProgress=p<45?Math.min(p/38,1):0,moonProgress=Math.max(0,(p-34)/26);
  c.save();c.globalAlpha=1-visibility;
  circle(100+sunProgress*760,325-Math.sin(sunProgress*Math.PI)*215,38,'#ffdb88');
  c.globalAlpha=visibility;
@@ -357,7 +357,7 @@ function frame(t){
  text('СЧЁТ '+score,26,40);text('♥'.repeat(lives)+'♡'.repeat(MAX_LIVES-lives),28,120,30,'left','#ff839a');
  text('СКОРОСТЬ ×'+(speed/320).toFixed(1),26,70,17);
  text('ДЕНЬ '+(Math.floor(elapsed/60)+1)+' • '+worlds[world],480,40,20,'center');
- text(p>=53?'🌅 Рассвет':p>=33?'🌙 Ночь':p>=23?'🌇 Закат':'☀️ День',480,70,17,'center');
+ text(p>=53?'🌅 Рассвет':p>=38?'🌙 Ночь':p>=19?'🌇 Закат':'☀️ День',480,70,17,'center');
  text('РЕКОРД '+Math.max(best,score),934,40,20,'right');text('Новый мир: '+Math.ceil(60-p)+' с',934,70,16,'right');
  if(state==='transition')transitionScene();
  else if(state!=='play'){
