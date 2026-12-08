@@ -301,9 +301,11 @@ server.stderr.on("data", (chunk) => {
       ),
       760,
     );
+    await require("./visual-regressions.cjs")(page);
+    await require("./level-menu.cjs")(browser, url);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: music playback/mute, keyboard/touch, asymmetric jump, landing particles, 2004 legacy collision cases, city exhaust/pollution/reset, decorative actors, four timed transitions, mobile layout, no browser errors.",
+      "PASS: music playback/mute, keyboard/touch, asymmetric jump, visible tucked paws, landing particles, 2004 legacy collision cases, foreground cars, full-screen dense smoke, visible rats, all four menu choices and timed transitions, mobile layout, no browser errors.",
     );
   } finally {
     await browser?.close();

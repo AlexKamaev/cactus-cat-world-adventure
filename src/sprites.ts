@@ -41,8 +41,19 @@ export function cat() {
   circle(41, -11, 3, "#713a3f");
   line(-8, -18, -4, -10, 4, d);
   line(0, -18, 4, -11, 4, d);
-  line(-18, 10, air ? -10 : -18 - s, air ? 15 : 21, 10, f);
-  line(12, 10, air ? 8 : 12 + s, air ? 15 : 21, 10, f);
+  if (air) {
+    // Draw folded paws on top of the belly, with a distinct edge and toes.
+    for (const x of [-17, 11]) {
+      line(x, 8, x - 6, 16, 11, d);
+      line(x, 8, x - 6, 15, 7, f);
+      ellipse(x - 4, 17, 7, 4, d);
+      ellipse(x - 4, 16, 5, 2.5, "#ffb16b");
+      line(x - 5, 15, x - 5, 17, 1, d);
+    }
+  } else {
+    line(-18, 10, -18 - s, 21, 10, f);
+    line(12, 10, 12 + s, 21, 10, f);
+  }
   c.restore();
 }
 

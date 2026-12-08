@@ -17,6 +17,21 @@ import { backgroundLife } from "./wildlife";
 import { fish, cat } from "./sprites";
 import { text, transitionScene } from "./hud";
 
+let startingWorld = 0;
+export function selectStartingWorld(world: number) {
+  if (
+    game.state !== "menu" ||
+    !Number.isInteger(world) ||
+    world < 0 ||
+    world >= worlds.length
+  )
+    return;
+  startingWorld = world;
+  game.world = game.previousWorld = world;
+  game.elapsed = world * 60;
+  city.reset();
+}
+
 export function jump() {
   audio.unlock();
   if (game.state === "transition") return;
@@ -25,8 +40,9 @@ export function jump() {
     obstacleSystem.reset();
     city.reset();
     landingEffects.reset();
-    game.elapsed = game.distance = game.score = game.y = game.vy = 0;
-    game.world = game.previousWorld = 0;
+    game.distance = game.score = game.y = game.vy = 0;
+    game.elapsed = startingWorld * 60;
+    game.world = game.previousWorld = startingWorld;
     game.transitionTime = game.landingTime = 0;
     game.speed = 320;
     game.obstacles = [];
@@ -159,6 +175,12 @@ export function frame(t: number) {
   game.fishes.forEach(fish);
   cat();
   landingEffects.draw(dark);
+  backgroundLife.drawForeground({
+    world: game.world,
+    dark,
+    time: game.clock,
+    distance: game.distance,
+  });
   weather.draw(c, game.world, true, weatherState, dark);
   if (game.world === 2) city.haze(dark, p, true);
   rect(10, 10, 940, 82, "#241c35bb");
@@ -173,7 +195,7 @@ export function frame(t: number) {
   );
   if (game.world === 2)
     text(
-      "СМОГ " + Math.round((city.opacity(p) / 0.78) * 100) + "%",
+      "СМОГ " + Math.round((city.opacity(p) / 0.97) * 100) + "%",
       934,
       120,
       17,
@@ -204,7 +226,7 @@ export function frame(t: number) {
     );
     text(
       game.state === "menu"
-        ? "Пустыня • Лес • Город • Река"
+        ? "Старт: " + worlds[game.world]
         : "Твой результат: " + game.score,
       480,
       237,

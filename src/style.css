@@ -48,3 +48,24 @@ button {
   font-size: 14px;
   padding: 8px 16px;
 }
+
+.level-picker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  color: #d8c3df;
+}
+.level-picker[hidden] {
+  display: none;
+}
+.level-picker select {
+  border: 1px solid #705073;
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: #30273f;
+  color: #ffcf89;
+  font: inherit;
+}

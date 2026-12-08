@@ -1,3 +1,4 @@
+import { house, storefront, burningBin } from "./city-buildings";
 import { c, rect, line, circle, ellipse, tri, shade, mod } from "./graphics";
 import { W, H, G } from "./config";
 import { parallax } from "./parallax";
@@ -11,7 +12,7 @@ interface Puff {
   life: number;
   size: number;
 }
-const puffs: Puff[] = Array.from({ length: 320 }, () => ({
+const puffs: Puff[] = Array.from({ length: 480 }, () => ({
   x: 0,
   y: 0,
   vx: 0,
@@ -59,11 +60,11 @@ function update(dt: number, time: number, travel: number) {
       puff.age += dt;
       puff.x += puff.vx * dt;
       puff.y += puff.vy * dt;
-      puff.size += dt * 3;
+      puff.size += dt * 14;
     }
   emissionClock += dt;
-  while (emissionClock >= 0.14) {
-    emissionClock -= 0.14;
+  while (emissionClock >= 0.07) {
+    emissionClock -= 0.07;
     for (let i = 0; i < 2; i++) {
       const pose = carPose(i, time, travel);
       if (pose.x < -150 || pose.x > W + 150) continue;
@@ -72,118 +73,32 @@ function update(dt: number, time: number, travel: number) {
         x: pose.x - pose.direction * 79,
         y: pose.y - 7,
         vx: -pose.direction * (12 + random() * 24) - 10,
-        vy: -9 - random() * 14,
+        vy: -20 - random() * 22,
         age: 0,
-        life: 10 + random() * 5,
-        size: 5 + random() * 4,
+        life: 16 + random() * 6,
+        size: 9 + random() * 7,
       });
-      pollution = Math.min(1, pollution + 0.0014);
+      pollution = Math.min(1, pollution + 0.002);
     }
   }
 }
 function opacity(phase: number) {
   return Math.min(
-    0.78,
-    Math.max(pollution, (Math.max(0, phase) / 60) ** 1.6) * 0.78,
+    0.97,
+    Math.max(pollution, (Math.max(0, phase) / 60) ** 1.35) * 0.97,
   );
 }
 function haze(dark: number, phase: number, foreground: boolean) {
   const density = opacity(phase);
   if (density <= 0) return;
   c.save();
-  c.globalAlpha = density * (foreground ? 0.65 : 0.72);
+  c.globalAlpha = density * (foreground ? 1 : 0.7);
   const fog = c.createLinearGradient(0, 0, 0, H);
   fog.addColorStop(0, shade("#c2bbae", "#626278", dark));
   fog.addColorStop(0.65, shade("#a9a49a", "#656576", dark));
   fog.addColorStop(1, shade("#b4b1a5", "#777482", dark));
   rect(0, 0, W, H, fog);
   c.restore();
-}
-function sign(label: string, x: number, y: number, color: string) {
-  c.fillStyle = color;
-  c.font = "bold 14px system-ui";
-  c.textAlign = "center";
-  c.fillText(label, x, y);
-}
-function storefront(x: number, kind: number, dark: number) {
-  if (x + 185 < 0 || x - 20 > W) return;
-  const base = G - 2,
-    wood = shade("#8d7183", "#4b465e", dark),
-    glass = shade("#b6dce6", "#e7bd7b", dark);
-  if (kind === 3) {
-    rect(x + 15, base - 113, 140, 113, shade("#e1c7a5", "#8f8199", dark));
-    rect(x + 61, base - 160, 47, 70, shade("#ddc099", "#7f718a", dark));
-    ellipse(x + 85, base - 160, 30, 26, shade("#e4ba69", "#b49b7e", dark));
-    tri(
-      x + 58,
-      base - 163,
-      x + 85,
-      base - 202,
-      x + 112,
-      base - 163,
-      shade("#a4a4a9", "#696a87", dark),
-    );
-    line(x + 85, base - 216, x + 85, base - 193, 3, "#e8cf8c");
-    line(x + 77, base - 209, x + 93, base - 209, 3, "#e8cf8c");
-    for (const offset of [40, 124]) {
-      rect(x + offset - 7, base - 77, 15, 31, glass);
-      circle(x + offset + 0.5, base - 77, 7.5, glass);
-    }
-    rect(x + 73, base - 45, 26, 45, wood);
-    circle(x + 86, base - 45, 13, wood);
-    return;
-  }
-  const height = kind === 2 ? 118 : 92;
-  rect(
-    x + 8,
-    base - height,
-    158,
-    height,
-    shade(
-      kind === 2 ? "#d5c6b4" : "#ba9a95",
-      kind === 2 ? "#8b879c" : "#776176",
-      dark,
-    ),
-  );
-  rect(x + 4, base - height - 7, 166, 9, wood);
-  rect(x + 20, base - 56, 54, 43, glass);
-  rect(x + 92, base - 56, 53, 43, glass);
-  rect(x + 74, base - 54, 20, 54, wood);
-  if (kind === 2) {
-    tri(
-      x,
-      base - height + 5,
-      x + 87,
-      base - height - 31,
-      x + 174,
-      base - height + 5,
-      shade("#ede0c7", "#a39bb0", dark),
-    );
-    for (const dx of [23, 61, 107, 145]) {
-      rect(x + dx, base - 73, 10, 73, shade("#efe4cf", "#b1a6b9", dark));
-      rect(x + dx - 3, base - 78, 16, 8, wood);
-    }
-    sign("БАНК", x + 87, base - 91, shade("#554751", "#292d44", dark));
-  } else {
-    rect(x + 13, base - height + 9, 148, 22, wood);
-    sign(
-      kind === 0 ? "КАФЕ" : "РЕСТОРАН",
-      x + 87,
-      base - height + 25,
-      "#ffe9bd",
-    );
-    for (let i = 0; i < 10; i++)
-      rect(x + 8 + i * 16, base - 65, 16, 11, i % 2 ? "#f4dec6" : "#aa5f69");
-    line(x + 20, base - 34, x + 73, base - 34, 2, wood);
-    line(x + 118, base - 56, x + 118, base - 13, 2, wood);
-    if (kind === 0) {
-      ellipse(x + 41, base - 8, 15, 3, wood);
-      line(x + 41, base - 8, x + 41, base, 2, wood);
-    } else {
-      circle(x + 113, base - 33, 9, "#f1ded0");
-      circle(x + 113, base - 33, 5, "#a58478");
-    }
-  }
 }
 function landscape(dark: number, phase: number, time: number, travel: number) {
   const view = parallax.sample(120 + phase, travel);
@@ -206,16 +121,24 @@ function landscape(dark: number, phase: number, time: number, travel: number) {
     tri(x - 22, y, x - 18, y - 8, x - 12, y, shade("#a7b6c9", "#7889a8", dark));
     c.restore();
   }
-  for (let i = 0; i < 10; i++) {
-    const x = view.x("cityBuildings", i * 135),
-      height = 100 + ((i * 57) % 170);
-    rect(x, G - height, 115, height, shade("#7d879e", "#32384e", dark));
-    for (let row = G - height + 16; row < G - 15; row += 25)
-      for (let col = 15; col < 100; col += 26)
-        rect(x + col, row, 13, 14, shade("#c9e6f0", "#eac58c", dark));
+  for (let i = 0; i < 18; i++)
+    house(view.x("cityBuildings", i * 220), 107 + i * 31, dark, true);
+  // Most plots are residential; landmarks are irregularly spaced between them.
+  const landmarks: Record<number, number> = {
+    1: 0,
+    4: 2,
+    7: 1,
+    10: 4,
+    14: 0,
+    17: 3,
+    20: 1,
+    23: 4,
+  };
+  for (let i = 0; i < 24; i++) {
+    const x = view.x("cityShops", i * 280);
+    if (landmarks[i] === undefined) house(x, 331 + i * 47, dark);
+    else storefront(x, landmarks[i], dark);
   }
-  for (let i = 0; i < 8; i++)
-    storefront(view.x("cityShops", i * 330), i % 4, dark);
   rect(0, G, W, H - G, shade("#62616a", "#3c4051", dark));
   rect(0, G, W, 6, shade("#c7bdba", "#7b7e96", dark));
   for (let i = 0; i < 12; i++)
@@ -239,12 +162,15 @@ function landscape(dark: number, phase: number, time: number, travel: number) {
     );
     line(x - 16, y, x + 5, y - 2, 1, shade("#b0a7ad", "#7d8199", dark));
   }
+  for (const slot of [2, 13, 21])
+    burningBin(view.x("cityShops", slot * 280) + 238, dark, time);
 }
-function actors(dark: number, time: number, travel: number) {
+function foreground(dark: number, time: number, travel: number) {
   for (const puff of puffs)
     if (puff.age < puff.life) {
       c.save();
-      c.globalAlpha = (1 - puff.age / puff.life) * 0.44;
+      const fadeIn = Math.min(1, puff.age / 0.25);
+      c.globalAlpha = fadeIn * (1 - puff.age / puff.life) * 0.85;
       c.drawImage(
         smoke,
         puff.x - puff.size,
@@ -301,13 +227,15 @@ function actors(dark: number, time: number, travel: number) {
     line(15, -24, 24, -24, 1, "#d6d9e2");
     c.restore();
   }
+}
+function rats(dark: number, time: number) {
   for (let i = 0; i < 2; i++) {
-    const x = mod(1800 + i * 2100 - time * (110 + i * 17), 4100) - 60,
+    const x = W + 80 - mod(time * (150 + i * 17) + i * 1400 + 430, 2800),
       stride = Math.sin(time * 18 + i) * 2;
     c.save();
-    c.translate(x, G + 14 + i * 38);
-    c.scale(-1, 1);
-    const fur = shade("#777078", "#62677d", dark);
+    c.translate(x, G + 86 - i * 13);
+    c.scale(-1.5, 1.5);
+    const fur = shade("#aa9487", "#9090a8", dark);
     c.strokeStyle = fur;
     c.lineWidth = 2;
     c.beginPath();
@@ -325,7 +253,8 @@ function actors(dark: number, time: number, travel: number) {
 }
 export const city = {
   landscape,
-  actors,
+  rats,
+  foreground,
   update,
   haze,
   opacity,

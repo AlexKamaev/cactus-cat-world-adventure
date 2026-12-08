@@ -1,0 +1,49 @@
+const assert = require("node:assert/strict");
+
+module.exports = async function checkLevelMenu(browser, url) {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  try {
+    await page.addInitScript(() => {
+      window.requestAnimationFrame = () => 1;
+    });
+    for (const world of [0, 1, 2, 3]) {
+      await page.goto(url);
+      await page.locator("#starting-level").selectOption(String(world));
+      const readState = () =>
+        page.evaluate(async () => {
+          const { game } = await import("/src/state.ts");
+          return [game.state, game.world, game.elapsed, game.lives, game.score];
+        });
+      assert.deepEqual(await readState(), ["menu", world, world * 60, 3, 0]);
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      if (world === 1) {
+        await page.locator("#starting-level").blur();
+        await page.keyboard.press("Space");
+      } else if (world === 2) await page.locator("canvas").tap();
+      else await page.locator("#jump").tap();
+      assert.deepEqual(await readState(), ["play", world, world * 60, 3, 0]);
+      assert.equal(await page.locator("#level-picker").isVisible(), false);
+      await page.evaluate(async () => {
+        const { game } = await import("/src/state.ts");
+        const { update } = await import("/src/game.ts");
+        game.elapsed += 59.99;
+        update(0.02);
+      });
+      assert.deepEqual((await readState()).slice(0, 3), [
+        "transition",
+        (world + 1) % 4,
+        (world + 1) * 60,
+      ]);
+    }
+  } finally {
+    await page.close();
+  }
+};

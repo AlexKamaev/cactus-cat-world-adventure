@@ -267,12 +267,17 @@ export const backgroundLife = (() => {
   > = {
     0: [desertWildlife, desertDetails],
     1: [snowWildlife],
-    2: [city.actors],
   };
   function draw({ world, dark, time, distance }: ActorFrame) {
     const scene = scenes[world];
     if (!scene) return;
     for (const render of scene) render(dark, time, distance);
   }
-  return { draw };
+  function drawForeground({ world, dark, time, distance }: ActorFrame) {
+    if (world === 2) {
+      city.foreground(dark, time, distance);
+      city.rats(dark, time);
+    }
+  }
+  return { draw, drawForeground };
 })();
