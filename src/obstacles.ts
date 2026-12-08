@@ -179,10 +179,70 @@ export const obstacleSystem = (() => {
     if (!shadow)
       for (let k = 10; k < h; k += 19) rect(x - w / 2, G - k, w, 8, "#fff1c9");
   }
-  function rock(o: Obstacle, light: LightingState, shadow = false) {
+  function riverWood(o: Obstacle, light: LightingState, shadow = false) {
     const { x, h, w } = o;
-    ellipse(x, G - h / 2, w * 0.65, h / 2, shadow ? "#39303c" : "#726f7c");
-    if (!shadow) line(x - 9, G - h * 0.7, x + 5, G - h * 0.85, 4, "#a5a9b8");
+    const variant = o.variant ?? 0,
+      stump = variant % 2 === 1;
+    const bark = shadow
+      ? "#39303c"
+      : shade(variant % 3 ? "#796448" : "#8c7050", "#4b4b50", light.dark);
+    const edge = shadow ? "#39303c" : shade("#534b36", "#343d42", light.dark);
+    if (stump) {
+      c.fillStyle = bark;
+      c.beginPath();
+      c.moveTo(x - w * 0.6, G);
+      c.lineTo(x - w * 0.49, G - h + 5);
+      c.lineTo(x - w * 0.13, G - h);
+      c.lineTo(x + w * 0.53, G - h + 3);
+      c.lineTo(x + w * 0.64, G);
+      c.closePath();
+      c.fill();
+      ellipse(
+        x,
+        G - h + 4,
+        w * 0.52,
+        4,
+        shadow ? "#39303c" : shade("#bea57a", "#817d78", light.dark),
+      );
+      if (!shadow) {
+        ellipse(x, G - h + 4, w * 0.28, 1.5, edge);
+        for (const side of [-1, 1])
+          line(
+            x + side * w * 0.32,
+            G - h * 0.7,
+            x + side * w * 0.38,
+            G - 5,
+            2,
+            edge,
+          );
+      }
+    } else {
+      line(x - w * 0.3, G - 3, x + w * 0.1, G - h * 0.65, w * 0.57, bark);
+      line(x + w * 0.1, G - h * 0.65, x - w * 0.26, G - h + 3, w * 0.38, bark);
+      line(x, G - h * 0.4, x + w * 0.55, G - h * 0.76, w * 0.26, bark);
+      line(
+        x - w * 0.12,
+        G - h * 0.3,
+        x - w * 0.56,
+        G - h * 0.55,
+        w * 0.25,
+        bark,
+      );
+      if (!shadow)
+        line(x - w * 0.23, G - 8, x - w * 0.01, G - h * 0.63, 1.5, edge);
+    }
+    // Roots and moss share the obstacle silhouette and the existing shadow pass.
+    line(x - w * 0.55, G - 2, x + w * 0.58, G - 2, 4, bark);
+    if (!shadow) {
+      const moss = shade("#719249", "#4a6a51", light.dark);
+      if (stump) {
+        ellipse(x - w * 0.15, G - h + 3, w * 0.43, 3, moss);
+        line(x + w * 0.25, G - h + 3, x + w * 0.31, G - h * 0.76, 3, moss);
+      } else {
+        line(x - w * 0.2, G - h * 0.15, x + w * 0.02, G - h * 0.44, 3, moss);
+        ellipse(x - w * 0.28, G - 3, w * 0.3, 3, moss);
+      }
+    }
   }
   const kinds = [
     {
@@ -196,7 +256,7 @@ export const obstacleSystem = (() => {
         snowyStump(o, light.dark, shadow),
     },
     { type: "barrier", render: barrier },
-    { type: "rock", render: rock },
+    { type: "riverWood", render: riverWood },
   ];
   const types = Object.fromEntries(kinds.map((kind) => [kind.type, kind]));
   function create(world: number, x: number) {

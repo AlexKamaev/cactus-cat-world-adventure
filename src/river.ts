@@ -3,6 +3,103 @@ import { W, H, G } from "./config";
 import { parallax } from "./parallax";
 import type { WeatherFrame } from "./types";
 
+function tree(
+  x: number,
+  index: number,
+  layer: number,
+  dark: number,
+  time: number,
+) {
+  if (x < -120 || x > W + 120) return;
+  const seed = index * 47 + layer * 113,
+    variant = seed % 5;
+  const scale = [0.56, 0.78, 1][layer],
+    height = 115 + ((seed * 13) % 72);
+  const palette = [
+    "#4f8053",
+    "#729456",
+    "#39775c",
+    "#7c9f65",
+    "#518b73",
+    "#879854",
+  ];
+  const green = shade(
+    shade(palette[seed % palette.length], "#a4c0ae", (2 - layer) * 0.17),
+    "#263f43",
+    dark,
+  );
+  const highlight = shade(green, shade("#adc58a", "#4a6860", dark), 0.3);
+  const trunk = shade(
+    variant === 3 ? "#c2c3a4" : "#746047",
+    variant === 3 ? "#748384" : "#3f4545",
+    dark,
+  );
+  c.save();
+  c.translate(x, G - 25 - (2 - layer) * 8);
+  c.scale(scale, scale);
+  const lean = Math.sin(time * 0.55 + seed) * 1.2;
+  line(0, 0, lean, -height + 26, variant === 3 ? 7 : 11, trunk);
+  line(0, -height * 0.45, -25, -height * 0.72, 4, trunk);
+  line(0, -height * 0.55, 28, -height * 0.8, 4, trunk);
+  if (variant === 0) {
+    ellipse(-25, -height + 22, 42, 31, green);
+    ellipse(24, -height + 17, 43, 35, green);
+    ellipse(0, -height - 9, 43, 36, highlight);
+  } else if (variant === 1) {
+    ellipse(0, -height + 10, 58, 35, green);
+    ellipse(-30, -height + 5, 34, 28, highlight);
+    ellipse(17, -height - 12, 36, 29, green);
+  } else if (variant === 2) {
+    ellipse(0, -height + 10, 51, 33, green);
+    for (let branch = 0; branch < 7; branch++) {
+      const bx = -43 + branch * 14;
+      c.strokeStyle = branch % 2 ? highlight : green;
+      c.lineWidth = 7;
+      c.beginPath();
+      c.moveTo(bx * 0.7, -height + 1);
+      c.quadraticCurveTo(
+        bx + lean,
+        -height + 30,
+        bx + lean * 2,
+        -height + 63 + Math.abs(branch - 3) * 3,
+      );
+      c.stroke();
+    }
+  } else if (variant === 3) {
+    ellipse(-14, -height + 22, 26, 40, green);
+    ellipse(13, -height - 5, 30, 42, highlight);
+    for (let k = 0; k < 4; k++)
+      line(
+        -3,
+        -18 - k * 21,
+        3,
+        -19 - k * 21,
+        2,
+        shade("#756d60", "#465558", dark),
+      );
+  } else {
+    ellipse(0, -height + 17, 24, 65, green);
+    ellipse(-7, -height - 6, 19, 39, highlight);
+  }
+  c.restore();
+}
+function grassPath(dark: number, time: number, travel: number) {
+  const view = parallax.sample(180, travel);
+  const grass = shade("#6c9848", "#365849", dark),
+    light = shade("#91b962", "#537664", dark);
+  rect(0, G, W, 13, shade("#577943", "#304b41", dark));
+  rect(0, G + 11, W, 5, shade("#776c47", "#424e49", dark));
+  rect(0, G, W, 4, grass);
+  for (let i = 0; i < 46; i++) {
+    const x = view.x("riverGrass", i * 23),
+      height = 4 + ((i * 7) % 6),
+      sway = Math.sin(time * 1.8 + i) * 1.1;
+    line(x, G + 2, x - 3 + sway, G - height, 1.4, i % 3 ? grass : light);
+    line(x, G + 2, x + 3 + sway, G - height + 2, 1.2, i % 3 ? light : grass);
+    if (i % 4 === 0) ellipse(x + 8, G + 6, 4, 1, light);
+  }
+}
+
 function cabin(x: number, dark: number, variant: number) {
   if (x < -180 || x > W + 40) return;
   const base = G - 29,
@@ -124,12 +221,15 @@ export function riverLandscape(
   weather: WeatherFrame | null,
 ) {
   const view = parallax.sample(180 + phase, travel);
-  for (let i = 0; i < 7; i++) {
-    const x = view.x("riverTrees", i * 200);
-    rect(x - 6, G - 135, 12, 135, shade("#775141", "#414051", dark));
-    circle(x, G - 142, 46, shade("#559b60", "#274c4d", dark));
-    circle(x + 23, G - 120, 33, shade("#75b875", "#315653", dark));
-  }
+  for (let layer = 0; layer < 3; layer++)
+    for (let i = 0; i < 24; i++)
+      tree(
+        view.x("riverForest" + layer, i * 135 + (i % 3) * 21),
+        i,
+        layer,
+        dark,
+        time,
+      );
   for (let i = 0; i < 2; i++)
     cabin(view.x("riverHuts", 650 + i * 3300), dark, i);
   rect(0, G - 28, W, 13, shade("#7a9958", "#3f5b54", dark));
@@ -139,5 +239,5 @@ export function riverLandscape(
   waterMotion(dark, time, travel, weather);
   for (let i = 0; i < 10; i++)
     lily(view.x("riverLilies", i * 190), G + 18 + (i % 4) * 21, dark, time, i);
-  rect(0, G - 5, W, 15, shade("#6d9e4e", "#3b5c4b", dark));
+  grassPath(dark, time, travel);
 }

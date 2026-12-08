@@ -114,8 +114,34 @@ function mosquitoes(dark: number, time: number, travel: number) {
     }
   }
 }
+function frogs(dark: number, time: number, travel: number) {
+  for (let i = 0; i < 2; i++) {
+    const cycle = mod(time + i * 0.83, 2.4),
+      u = Math.min(1, cycle / 0.65);
+    const jump = cycle < 0.65 ? 4 * u * (1 - u) * (22 + i * 5) : 0;
+    const x = mod(370 + i * 980 - travel + time * 32, W + 1150) - 90 + u * 35;
+    if (x < -30 || x > W + 30) continue;
+    const green = shade(i ? "#98b85b" : "#76a958", "#52765d", dark),
+      leg = shade("#568547", "#3a5c4b", dark);
+    ellipse(x, G + 2, 10 - jump * 0.1, 2, "#294b3b33");
+    c.save();
+    c.translate(x, G - 5 - jump);
+    const stretch = jump > 5 ? 8 : 3;
+    line(-4, 2, -9 - stretch, 4 + stretch * 0.4, 3, leg);
+    line(3, 2, 7 + stretch * 0.5, 5, 2.5, leg);
+    ellipse(0, 0, 8, 5, green);
+    ellipse(6, -1, 5, 3.5, green);
+    circle(5, -5, 2.5, green);
+    circle(8, -5, 2.5, green);
+    circle(6, -5, 1, "#293c35");
+    circle(9, -5, 1, "#293c35");
+    line(6, 2, 10, 1, 1, leg);
+    c.restore();
+  }
+}
 export function riverLife(dark: number, time: number, travel: number) {
   crocodiles(dark, time, travel);
   jumpingFish(dark, time, travel);
   mosquitoes(dark, time, travel);
+  frogs(dark, time, travel);
 }
