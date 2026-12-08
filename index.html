@@ -32,6 +32,48 @@ function landscape(dark){
  if(world===2){for(let i=0;i<10;i++){let x=mod(i*135-distance*.15,1350)-130,h=100+i*57%170;rect(x,G-h,115,h,dark?'#33374e':'#77849c');for(let r=G-h+15;r<G-15;r+=25)for(let u=15;u<100;u+=26)rect(x+u,r,13,14,dark?'#ffdb84':'#c9e6f0')}rect(0,G,W,100,'#4b4d59');for(let i=0;i<12;i++)rect(mod(i*95-distance,1140),440,48,5,'#f7df86')}
  if(world===3){for(let i=0;i<7;i++){let x=mod(i*200-distance*.14,1400)-90;rect(x-6,G-135,12,135,'#775141');circle(x,G-142,46,dark?'#274c4d':'#559b60');circle(x+23,G-120,33,dark?'#315653':'#75b875')}rect(0,G-22,W,122,dark?'#294d77':'#49a9c9');for(let i=0;i<20;i++)rect(mod(i*73-distance*.45,1460),395+i%4*20,35,3,dark?'#527e9d':'#a1e9ef');rect(0,G-5,W,15,'#6d9e4e')}
 }
+function desertWildlife(dark){
+ if(world!==0)return;
+ // Decorative animals are drawn independently of obstacles and collectibles.
+ for(let i=0;i<3;i++){
+  const x=mod(240+i*335-clock*(12+i*7)-distance*.045,W+160)-80;
+  const birdY=132+i%2*33+Math.sin(clock*.6+i*2)*12;
+  const flap=Math.sin(clock*1.7+i*2)*3,scale=.55+i*.12;
+  c.save();c.translate(x,birdY);c.scale(scale,scale);c.globalAlpha=.8;
+  const feather=dark?'#393440':'#665248';
+  for(const side of [-1,1]){
+   c.save();c.scale(side,1);c.fillStyle=feather;c.beginPath();c.moveTo(0,0);
+   c.quadraticCurveTo(14,-8-flap,29,-9-flap);
+   c.lineTo(36,-6-flap);c.lineTo(29,-5-flap);c.lineTo(35,-2-flap);
+   c.lineTo(28,-2-flap);c.lineTo(31,2-flap);c.lineTo(24,1-flap);
+   c.quadraticCurveTo(12,5,0,5);c.closePath();c.fill();c.restore();
+  }
+  tri(-4,4,0,15,4,4,feather);ellipse(0,0,4,8,feather);
+  ellipse(0,-9,2,5,dark?'#8d7771':'#c79c85');
+  circle(0,-13,2.6,dark?'#9c8076':'#d8ab8f');
+  tri(2,-14,6,-12,2,-11,dark?'#a28b68':'#d7b36f');
+  ellipse(0,-5,4,2,dark?'#908780':'#d6c6ac');c.restore();
+ }
+ for(let i=0;i<3;i++){
+  const direction=i===1?-1:1;
+  const x=mod(325+i*310+clock*(34+i*13)*direction-distance*.18,W+160)-80;
+  const stride=Math.sin(clock*(17+i*2)+i)*3;
+  const skin=dark?'#65674e':'#798354',leg=dark?'#555540':'#626b43';
+  c.save();c.translate(x,G+13+i*17);c.scale(direction*(.7+i*.1),.7+i*.1);c.globalAlpha=.85;
+  c.fillStyle=skin;c.beginPath();c.moveTo(-5,-2);
+  c.quadraticCurveTo(-19,-7,-34,Math.sin(clock*9+i)*3);
+  c.quadraticCurveTo(-19,-1,-5,3);c.closePath();c.fill();
+  for(const side of [-1,1]){
+   line(-4,-side,-8+stride*side,side*6,1.8,leg);
+   line(-8+stride*side,side*6,-4+stride*side,side*8,1.4,leg);
+   line(5,-side,9-stride*side,side*5,1.8,leg);
+   line(9-stride*side,side*5,13-stride*side,side*7,1.4,leg);
+  }
+  ellipse(0,0,10,3.6,skin);ellipse(12,-1,5.5,3,skin);
+  line(-5,-1,7,-1,1,dark?'#898970':'#a5aa78');circle(14,-2,.8,'#282c23');
+  c.restore();
+ }
+}
 function sandstorm(foreground,dark){
  if(world!==0)return;
  const gust=.55+.45*(.5+.5*Math.sin(clock*.65+Math.sin(clock*.21)));
@@ -124,6 +166,7 @@ function frame(t){
   if(transitionTime>=TRANSITION_SECONDS)state='play';
  }
  let p=elapsed%60;sky(p);landscape(p>=30&&p<53);
+ desertWildlife(p>=30&&p<53);
  sandstorm(false,p>=30&&p<53);
  obstacles.forEach(obstacle);fishes.forEach(fish);cat();
  sandstorm(true,p>=30&&p<53);
