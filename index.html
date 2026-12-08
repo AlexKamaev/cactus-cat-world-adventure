@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cactus Cat: World Adventure</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#211b32;color:#fff;font-family:system-ui,sans-serif}main{width:min(1000px,96vw);text-align:center}h1{font-size:clamp(18px,4vw,30px);color:#ffc880}canvas{display:block;width:100%;border:3px solid #705073;border-radius:16px;touch-action:none}p{color:#d8c3df}button{border:0;border-radius:12px;background:#ffbe70;color:#422638;font:bold 20px system-ui;padding:14px 45px;cursor:pointer;touch-action:manipulation}
+</style></head><body><main><h1>🐾 Cactus Cat: World Adventure</h1><canvas id="game" width="960" height="480" aria-label="Игра про бегущего кота"></canvas><p>Пробел / ↑ / касание — прыжок · 🐟 Рыбка возвращает сердечко</p><button id="jump">ИГРАТЬ / ПРЫЖОК</button></main><script>
+'use strict';
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),W=960,H=480,G=380;
+const worlds=['Пустыня','Снежный лес','Город','Река'];
+const MAX_LIVES=3;
+const stars=Array.from({length:75},()=>({x:8+Math.random()*(W-16),y:8+Math.random()*282,r:1+Math.random()*.8}));
+let lives=MAX_LIVES,invulnerable=0,fishes=[],fishSpawn=9+Math.random()*7;
+let state='menu',elapsed=0,clock=0,distance=0,score=0,best=0,speed=320,y=0,vy=0,world=0,obstacles=[],spawn=1,last=null;
+try{best=Number(localStorage.getItem('cactusCatBest'))||0}catch(e){}
+function jump(){if(state!=='play'){state='play';elapsed=distance=score=y=vy=0;world=0;speed=320;obstacles=[];spawn=1.5;lives=MAX_LIVES;invulnerable=0;fishes=[];fishSpawn=9+Math.random()*7;}else if(y===0)vy=820;}
+window.addEventListener('keydown',e=>{if(['Space','ArrowUp'].includes(e.code)){e.preventDefault();if(!e.repeat)jump()}});canvas.addEventListener('pointerdown',jump);document.querySelector('button').addEventListener('click',jump);
+const mod=(a,b)=>((a%b)+b)%b;
+function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+function circle(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+function line(x,y,a,b,w,color){c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke()}
+function tri(x,y,a,b,d,e,color){c.fillStyle=color;c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.lineTo(d,e);c.closePath();c.fill()}
+function ellipse(x,y,a,b,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fill()}
+// Плавное смешивание цветов неба.
+const day=['83ccef','fff0c2'],sunset=['94558c','ffad65'],night=['10152f','40365d'],dawn=['765e99','ffbc85'];
+const phases=[[0,day],[23,day],[27,sunset],[30,night],[53,night],[57,dawn],[60,day]];
+function mix(a,b,t){return 'rgb('+a.match(/../g).map((v,i)=>Math.round(parseInt(v,16)*(1-t)+parseInt(b.slice(i*2,i*2+2),16)*t)).join(',')+')'}
+function sky(p){let i=0;while(i<phases.length-2&&p>=phases[i+1][0])i++;let [a,A]=phases[i],[b,B]=phases[i+1],t=(p-a)/(b-a);t=t*t*(3-2*t);let g=c.createLinearGradient(0,0,0,G);g.addColorStop(0,mix(A[0],B[0],t));g.addColorStop(1,mix(A[1],B[1],t));rect(0,0,W,H,g);c.globalAlpha=p<30?Math.max(0,(p-27)/3):p<53?1:(60-p)/7;for(const star of stars)circle(star.x,star.y,star.r,'#fff5dc');c.globalAlpha=1;let q=p%30/30;circle(100+q*760,325-Math.sin(q*Math.PI)*215,p<30?38:28,p<30?'#ffdb88':'#fff4cf')}
+function landscape(dark){
+ if(world===0){for(let i=0;i<7;i++){let x=mod(i*240-distance*.13,1680)-220;tri(x-130,G,x+40,165,x+260,G,dark?'#403653':'#deb184');tri(x-80,G,x+90,250,x+290,G,dark?'#594568':'#f3cd96')}rect(0,G,W,100,dark?'#685063':'#d39b65')}
+ if(world===1){for(let i=0;i<12;i++){let x=mod(i*145-distance*.17,1740)-90,h=120+i%4*27;rect(x-5,G-40,10,40,'#644738');for(let j=0;j<3;j++){let t=G-h+j*h*.22,w=h*(.19+j*.05);tri(x-w,t+h*.43,x,t,x+w,t+h*.43,dark?'#254c59':'#35785c');tri(x-w*.55,t+h*.23,x,t,x+w*.55,t+h*.23,'#eef9ff')}}rect(0,G,W,100,dark?'#a3b7d2':'#e5f5ff')}
+ if(world===2){for(let i=0;i<10;i++){let x=mod(i*135-distance*.15,1350)-130,h=100+i*57%170;rect(x,G-h,115,h,dark?'#33374e':'#77849c');for(let r=G-h+15;r<G-15;r+=25)for(let u=15;u<100;u+=26)rect(x+u,r,13,14,dark?'#ffdb84':'#c9e6f0')}rect(0,G,W,100,'#4b4d59');for(let i=0;i<12;i++)rect(mod(i*95-distance,1140),440,48,5,'#f7df86')}
+ if(world===3){for(let i=0;i<7;i++){let x=mod(i*200-distance*.14,1400)-90;rect(x-6,G-135,12,135,'#775141');circle(x,G-142,46,dark?'#274c4d':'#559b60');circle(x+23,G-120,33,dark?'#315653':'#75b875')}rect(0,G-22,W,122,dark?'#294d77':'#49a9c9');for(let i=0;i<20;i++)rect(mod(i*73-distance*.45,1460),395+i%4*20,35,3,dark?'#527e9d':'#a1e9ef');rect(0,G-5,W,15,'#6d9e4e')}
+}
+function cat(){c.save();if(invulnerable>0&&Math.floor(invulnerable*10)%2===0)c.globalAlpha=.3;c.translate(133,G-y-22);let f='#e98740',d='#ad5025',s=y===0&&state==='play'?Math.sin(clock*speed/20)*12:0;c.strokeStyle=f;c.lineWidth=10;c.lineCap='round';c.beginPath();c.moveTo(-23,0);c.quadraticCurveTo(-56,1,-48,-26);c.stroke();line(-18,7,-18+s,21,10,d);line(14,7,14-s,21,10,d);ellipse(0,0,30,22,f);circle(22,-18,23,f);tri(3,-31,4,-58,22,-35,f);tri(27,-35,43,-55,44,-18,f);tri(8,-35,8,-49,18,-36,'#ffb28a');tri(30,-37,40,-47,40,-30,'#ffb28a');circle(29,-22,4,'#302134');circle(30,-23,1.3,'white');circle(41,-11,3,'#713a3f');line(-8,-18,-4,-10,4,d);line(0,-18,4,-11,4,d);line(-18,10,-18-s,21,10,f);line(12,10,12+s,21,10,f);c.restore()}
+function obstacle(o){let {x,h,w}=o;if(world===0){let g='#347d55';line(x,G-w/2,x,G-h+w/2,w,g);line(x-w*.8,G-h*.79,x-w*.8,G-h*.52,w*.5,g);line(x-w*.8,G-h*.52,x,G-h*.52,w*.5,g);line(x+w*.8,G-h*.65,x+w*.8,G-h*.35,w*.5,g);line(x,G-h*.35,x+w*.8,G-h*.35,w*.5,g)}else if(world===1){rect(x-w/2,G-h,w,h,'#795444');rect(x-w/2-4,G-h,w+8,10,'#effaff')}else if(world===2){rect(x-w/2,G-h,w,h,'#df7a36');for(let k=10;k<h;k+=19)rect(x-w/2,G-k,w,8,'#fff1c9')}else{ellipse(x,G-h/2,w*.65,h/2,'#726f7c');line(x-9,G-h*.7,x+5,G-h*.85,4,'#a5a9b8')}}
+function fish(f){
+ c.save();c.translate(f.x,G-f.h);
+ ellipse(0,0,17,10,'#80dfed');tri(12,0,27,-12,27,12,'#4fb3d0');
+ circle(-8,-2,2.3,'#243650');line(-1,-5,4,0,2,'#d9ffff');
+ c.restore();
+}
+function update(dt){
+ elapsed+=dt;invulnerable=Math.max(0,invulnerable-dt);
+ let next=Math.floor(elapsed/60)%4;
+ if(next!==world){world=next;obstacles=[];fishes=[];spawn=1.5}
+ speed=Math.min(1600,320+elapsed%60*22);distance+=speed*dt;score=Math.floor(distance/10);
+ if(y>0||vy>0){vy-=1750*dt;y=Math.max(0,y+vy*dt);if(y===0)vy=0}
+ spawn-=dt;
+ if(spawn<=0){let h=[36,55,75,100,120][Math.floor(Math.random()*5)];obstacles.push({x:W+40,h,w:h<60?18:28});spawn=1.2+Math.random()*.65}
+ for(let o of obstacles){
+  o.x-=speed*dt;
+  if(invulnerable===0&&Math.abs(o.x-140)<32+o.w&&y<o.h){
+   lives--;o.hit=true;invulnerable=1.5;
+   if(lives===0){
+    state='over';best=Math.max(best,score);
+    try{localStorage.setItem('cactusCatBest',String(best))}catch(e){}
+    return;
+   }
+  }
+ }
+ obstacles=obstacles.filter(o=>!o.hit&&o.x>-70);
+ fishSpawn-=dt;
+ if(fishSpawn<=0){fishes.push({x:W+40,h:32+Math.random()*150});fishSpawn=9+Math.random()*7}
+ for(let f of fishes){
+  f.x-=speed*dt;
+  if(Math.abs(f.x-140)<44&&f.h>=y-10&&f.h<=y+85){lives=Math.min(MAX_LIVES,lives+1);f.caught=true}
+ }
+ fishes=fishes.filter(f=>!f.caught&&f.x>-50);
+}
+function text(s,x,y,size=20,align='left',color='white'){c.fillStyle=color;c.font='bold '+size+'px system-ui';c.textAlign=align;c.fillText(s,x,y)}
+function frame(t){let dt=last===null?0:Math.min((t-last)/1000,.025);last=t;clock+=dt;if(state==='play')update(dt);let p=elapsed%60;sky(p);landscape(p>=30&&p<53);obstacles.forEach(obstacle);fishes.forEach(fish);cat();if(world===1)for(let i=0;i<100;i++)circle(mod(i*137.8-clock*(25+i%4*9),W),mod(i*81.3+clock*(30+i%5*8),H),1.5+i%3*.6,'#ffffffd9');rect(10,10,940,82,'#241c35bb');text('СЧЁТ '+score,26,40);text('♥'.repeat(lives)+'♡'.repeat(MAX_LIVES-lives),28,120,30,'left','#ff839a');text('СКОРОСТЬ ×'+(speed/320).toFixed(1),26,70,17);text('ДЕНЬ '+(Math.floor(elapsed/60)+1)+' • '+worlds[world],480,40,20,'center');text(p>=53?'🌅 Рассвет':p>=30?'🌙 Ночь':p>=23?'🌇 Закат':'☀️ День',480,70,17,'center');text('РЕКОРД '+Math.max(best,score),934,40,20,'right');text('Новый мир: '+Math.ceil(60-p)+' с',934,70,16,'right');if(state!=='play'){rect(210,135,540,185,'#39233dee');text(state==='menu'?'ПРИКЛЮЧЕНИЯ КОТА':'ИГРА ОКОНЧЕНА',480,190,32,'center','#ffcf89');text(state==='menu'?'Пустыня • Лес • Город • Река':'Твой результат: '+score,480,237,19,'center');text('НАЖМИ ПРОБЕЛ ИЛИ ЭКРАН',480,281,17,'center','#ffcf89')}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script></body></html>
