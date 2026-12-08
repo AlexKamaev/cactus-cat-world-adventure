@@ -24,6 +24,14 @@ module.exports = async function checkCivilization(browser, url) {
       const { civilization, sampleCivilization } =
         await import("/src/civilization.ts");
       const { canvas, c } = await import("/src/graphics.ts");
+      const startingLives = game.lives;
+      game.lives = 8;
+      game.fishes = [{ x: 140, h: 30 }];
+      engine.update(0);
+      const healedLives = game.lives;
+      game.fishes = [{ x: 140, h: 30 }];
+      engine.update(0);
+      const cappedLives = game.lives;
       const samples = [0, 60, 120, 180, 240, 300].map(sampleCivilization);
       civilization.elapsed = 310;
       game.elapsed = 310;
@@ -68,6 +76,9 @@ module.exports = async function checkCivilization(browser, url) {
       engine.jump();
       const restarted = [game.state, game.world, civilization.elapsed];
       return {
+        startingLives,
+        healedLives,
+        cappedLives,
         samples,
         colorfulWorld,
         colorfulCat,
@@ -78,6 +89,10 @@ module.exports = async function checkCivilization(browser, url) {
         restarted,
       };
     });
+    assert.deepEqual(
+      [result.startingLives, result.healedLives, result.cappedLives],
+      [9, 9, 9],
+    );
     assert.equal(result.samples[0].saturation, 1.18);
     assert.equal(result.samples[5].saturation, 0);
     assert.ok(
@@ -110,9 +125,9 @@ module.exports = async function checkCivilization(browser, url) {
       const { civilization } = await import("/src/civilization.ts");
       game.elapsed = 359.99;
       update(0.02);
-      return [civilization.enabled, game.state, game.world];
+      return [civilization.enabled, game.state, game.world, game.lives];
     });
-    assert.deepEqual(classic, [false, "transition", 0]);
+    assert.deepEqual(classic, [false, "transition", 0, 3]);
     assert.deepEqual(errors, []);
     console.log(
       "PASS: story progression, grayscale world, colored cat, paused transitions, finite silent ending, restart, classic mode unchanged.",

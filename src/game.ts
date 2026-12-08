@@ -28,9 +28,11 @@ import {
 } from "./story-scenery";
 
 let startingWorld = 0;
+const maxLives = () => (civilization.enabled ? 9 : MAX_LIVES);
 export function selectStory(enabled: boolean) {
   if (game.state !== "menu") return;
   civilization.enabled = enabled;
+  game.lives = maxLives();
   civilization.reset();
   if (enabled) selectStartingWorld(0);
 }
@@ -40,6 +42,7 @@ export function returnToMenu() {
   civilization.reset();
   audio.storyMix(0);
   game.state = "menu";
+  game.lives = maxLives();
   game.world = game.previousWorld = civilization.enabled ? 0 : startingWorld;
   game.elapsed = game.world * 60;
   game.obstacles = [];
@@ -84,7 +87,7 @@ export function jump() {
     game.speed = 320;
     game.obstacles = [];
     game.spawn = 1.5;
-    game.lives = MAX_LIVES;
+    game.lives = maxLives();
     game.invulnerable = 0;
     game.fishes = [];
     game.fishSpawn = 9 + Math.random() * 7;
@@ -179,7 +182,7 @@ export function update(dt: number) {
   for (let f of game.fishes) {
     f.x -= game.speed * dt;
     if (collisionSystem.fish(140, game.y, f)) {
-      game.lives = Math.min(MAX_LIVES, game.lives + 1);
+      game.lives = Math.min(maxLives(), game.lives + 1);
       f.caught = true;
     }
   }
@@ -257,7 +260,7 @@ export function frame(t: number) {
   rect(10, 10, 940, 82, "#241c35bb");
   text("СЧЁТ " + game.score, 26, 40);
   text(
-    "♥".repeat(game.lives) + "♡".repeat(MAX_LIVES - game.lives),
+    "♥".repeat(game.lives) + "♡".repeat(maxLives() - game.lives),
     28,
     120,
     30,
