@@ -1,5 +1,6 @@
 import { c, line, ellipse, circle, tri, shade, mod } from "./graphics";
 import { W, G } from "./config";
+import { beachDolphins } from "./beach-dolphins";
 const wings = new Path2D();
 wings.moveTo(0, 0);
 wings.quadraticCurveTo(-13, -17, -32, -8);
@@ -9,6 +10,7 @@ wings.quadraticCurveTo(16, -10, 28, -7);
 wings.quadraticCurveTo(14, -16, 0, 0);
 wings.closePath();
 export function beachLife(dark: number, time: number, travel: number) {
+  beachDolphins(dark, time, travel);
   const feathers = shade("#f9f4df", "#b4bed1", dark),
     wing = shade("#e1e5da", "#9eabc3", dark);
   for (let i = 0; i < 3; i++) {

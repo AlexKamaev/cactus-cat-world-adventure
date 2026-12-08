@@ -44,6 +44,7 @@ export const parallax = (() => {
     beachLighthouse: { rate: 0.08, span: 4400, margin: 160 },
     beachWaves: { rate: 0.12, span: 2134, margin: 100 },
     beachSand: { rate: 1, span: 1219, margin: 80 },
+    beachShips: { rate: 0.035, span: 3300, margin: 180 },
   };
   let lastTime = NaN,
     lastTravel = NaN,

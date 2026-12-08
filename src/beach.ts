@@ -9,6 +9,7 @@ import {
 } from "./graphics";
 import { W, H, G } from "./config";
 import { parallax } from "./parallax";
+import { beachShips } from "./beach-ships";
 
 function polygon(points: number[][]) {
   const p = new Path2D();
@@ -133,6 +134,7 @@ export function beachLandscape(
     c.fill(islands[i % 5]);
     c.restore();
   }
+  beachShips(dark, phase, time, travel);
   for (let i = 0; i < 22; i++) {
     const x = view.x("beachWaves", i * 97) + Math.sin(time * 0.3 + i) * 8,
       y = 253 + (i % 5) * 22 + Math.sin(time * 0.9 + i) * 2;

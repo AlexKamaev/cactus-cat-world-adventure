@@ -28,6 +28,20 @@ const crate = polygon([
   [0.92, -1],
   [0.92, 0],
 ]);
+const chest = new Path2D();
+chest.moveTo(-0.95, 0);
+chest.lineTo(-0.95, -0.62);
+chest.bezierCurveTo(-0.95, -1.12, 0.95, -1.12, 0.95, -0.62);
+chest.lineTo(0.95, 0);
+chest.closePath();
+const bands = new Path2D();
+bands.rect(-0.62, -1.05, 0.13, 1.05);
+bands.rect(0.49, -1.05, 0.13, 1.05);
+bands.rect(-1, -0.53, 2, 0.07);
+bands.rect(-0.15, -0.53, 0.3, 0.28);
+const keyhole = new Path2D();
+keyhole.arc(0, -0.41, 0.05, 0, Math.PI * 2);
+keyhole.rect(-0.025, -0.41, 0.05, 0.1);
 const shell = new Path2D();
 shell.moveTo(-0.92, 0);
 shell.bezierCurveTo(-1, -0.45, -0.55, -1, 0, -1);
@@ -49,18 +63,25 @@ seams.moveTo(-0.78, -0.9);
 seams.lineTo(0.78, -0.1);
 export function createBeachObstacle(x: number, variant: number): Obstacle {
   const r = Math.floor(Math.random() * 4),
-    kind = variant % 3;
+    kind = variant % 4;
   const h =
     kind === 0
       ? [36, 55, 75, 100][r]
       : kind === 1
         ? [30, 42, 55, 68][r]
-        : [38, 46, 56, 65][r];
+        : kind === 2
+          ? [38, 46, 56, 65][r]
+          : [36, 44, 54, 64][r];
   return {
     type: "beachCargo",
     x,
     h,
-    w: kind === 0 ? (h < 60 ? 18 : 28) : h * (kind === 1 ? 0.85 : 0.55),
+    w:
+      kind === 0
+        ? h < 60
+          ? 18
+          : 28
+        : h * (kind === 1 ? 0.85 : kind === 2 ? 0.55 : 0.7),
     variant,
   };
 }
@@ -69,7 +90,7 @@ export function beachObstacle(
   light: LightingState,
   shadow = false,
 ) {
-  const kind = (o.variant ?? 0) % 3;
+  const kind = (o.variant ?? 0) % 4;
   c.save();
   c.translate(o.x, G);
   c.scale(o.w, o.h);
@@ -80,7 +101,9 @@ export function beachObstacle(
         kind === 1 ? "#a89bb7" : kind === 2 ? "#796c84" : "#665f79",
         light.dark,
       );
-  c.fill(kind === 0 ? driftwood : kind === 1 ? shell : crate);
+  c.fill(
+    kind === 0 ? driftwood : kind === 1 ? shell : kind === 2 ? crate : chest,
+  );
   if (!shadow) {
     c.strokeStyle = shade(
       kind === 1 ? "#ba877d" : "#715943",
@@ -90,6 +113,15 @@ export function beachObstacle(
     c.lineWidth = kind === 1 ? 0.035 : 0.045;
     if (kind === 1) c.stroke(ribs);
     else if (kind === 2) c.stroke(seams);
+    else if (kind === 3) {
+      c.save();
+      c.clip(chest);
+      c.fillStyle = shade("#e4bf68", "#b4a57b", light.dark);
+      c.fill(bands);
+      c.fillStyle = shade("#6d513e", "#46465e", light.dark);
+      c.fill(keyhole);
+      c.restore();
+    }
   }
   c.restore();
 }

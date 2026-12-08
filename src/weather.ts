@@ -1,6 +1,7 @@
 import type { Paint, WeatherFrame } from "./types";
 import { W, H, worldDefinitions, type WeatherKind } from "./config";
 import { shade, createLinearGradientCache } from "./graphics";
+import { fogSprite } from "./fog-sprite";
 
 export const weather = createWeatherSystem(W, H);
 
@@ -89,6 +90,18 @@ function createWeatherSystem(width: number, height: number) {
       ],
       veil: ["#887181", "#5e455d"],
       cloud: ["#a08b9633", "#8b6c7b33"],
+    },
+    fog: {
+      shape: "fog",
+      cloudShape: "cloud",
+      particle: ["#dce8eb", "#b4c2d6"],
+      haze: [
+        ["#dce8eb00", "#b4c2d600"],
+        ["#dce8eb00", "#b4c2d600"],
+        ["#dce8eb00", "#b4c2d600"],
+      ],
+      veil: ["#dce8eb", "#b4c2d6"],
+      cloud: ["#dce8eb", "#b4c2d6"],
     },
   };
   function styleFor(world: number) {
@@ -250,6 +263,27 @@ function createWeatherSystem(width: number, height: number) {
       colors = colorsFor(kind, dark),
       tint = colors.particle;
     ctx.save();
+    if (style.shape === "fog") {
+      for (let i = 0; i < clouds.length; i++) {
+        const cloud = clouds[i];
+        if (
+          (i % 3 === 0) !== foreground ||
+          cloud.opacity === 0 ||
+          cloud.x + 320 < 0 ||
+          cloud.x - 320 > width
+        )
+          continue;
+        ctx.globalAlpha =
+          (foreground ? 0.045 : 0.095) *
+          (0.7 + 0.3 * boost) *
+          Math.min(1.1, gust) *
+          cloud.opacity *
+          (1 - dark * 0.35);
+        ctx.drawImage(fogSprite, cloud.x - 320, cloud.y - 85, 640, 170);
+      }
+      ctx.restore();
+      return;
+    }
     if (!foreground) {
       const gradient = (hazeGradients[kind] ??= createLinearGradientCache(
         0,
