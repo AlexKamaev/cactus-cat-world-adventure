@@ -5,7 +5,8 @@ module.exports = async function checkRenderingCaches(page) {
     const { game, frame, city } = window.api;
     const { c } = await import("/src/graphics.ts");
     const rows = [];
-    for (const world of [0, 1, 2, 3]) {
+    const { worldDefinitions } = await import("/src/config.ts");
+    for (const world of worldDefinitions.keys()) {
       city.reset();
       Object.assign(game, {
         state: "play",

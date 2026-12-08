@@ -252,13 +252,14 @@ server.stderr.on("data", (chunk) => {
       [60, 1],
       [120, 2],
       [180, 3],
-      [240, 0],
+      [240, 4],
+      [300, 0],
     ]) {
       await page.evaluate((seconds) => {
         const { game, update } = window.api;
         Object.assign(game, {
           state: "play",
-          world: (Math.floor(seconds / 60) + 3) % 4,
+          world: Math.floor(seconds / 60) - 1,
           elapsed: seconds - 0.01,
           lives: 2,
           obstacles: [],
@@ -312,9 +313,10 @@ server.stderr.on("data", (chunk) => {
     await require("./river.cjs")(page);
     await require("./river-rendering.cjs")(page);
     await require("./rendering-budgets.cjs")(page);
+    await require("./volcano.cjs")(page);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: music playback/mute, keyboard/touch, asymmetric jump, five coats and outline-free paws, landing particles, 2004 legacy collision cases, nighttime traffic and smog, rats, four level choices and transitions, shared river rain and decorative river life, mobile layout, no browser errors.",
+      "PASS: music playback/mute, keyboard/touch, jump, five coats, 2004 legacy collision cases, five worlds and transitions, shared weather, decorative wildlife, volcanic obstacles, rendering caches, mobile layout, no browser errors.",
     );
   } finally {
     await browser?.close();

@@ -59,7 +59,7 @@ export function jump() {
 export function update(dt: number) {
   if (game.state !== "play") return;
   game.elapsed += dt;
-  let next = Math.floor(game.elapsed / 60) % 4;
+  let next = Math.floor(game.elapsed / 60) % worlds.length;
   if (next !== game.world) {
     game.previousWorld = game.world;
     game.world = next;
@@ -181,6 +181,7 @@ export function frame(t: number) {
   cat();
   landingEffects.draw(dark);
   backgroundLife.drawForeground({
+    phase: p,
     world: game.world,
     dark,
     time: game.clock,

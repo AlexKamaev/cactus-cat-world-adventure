@@ -1,5 +1,5 @@
 import type { Paint, WeatherFrame } from "./types";
-import { W, H } from "./config";
+import { W, H, worldDefinitions, type WeatherKind } from "./config";
 import { shade, createLinearGradientCache } from "./graphics";
 
 export const weather = createWeatherSystem(W, H);
@@ -41,8 +41,8 @@ function createWeatherSystem(width: number, height: number) {
     veil: string;
     cloud: string;
   };
-  const styles: Record<number, Style> = {
-    0: {
+  const styles: Record<WeatherKind, Style> = {
+    sand: {
       shape: "sand",
       cloudShape: "cloud",
       particle: ["#bd834b", "#c59c70"],
@@ -54,7 +54,7 @@ function createWeatherSystem(width: number, height: number) {
       veil: ["#dbb685", "#826a7d"],
       cloud: ["#ffe0a866", "#bd915b44"],
     },
-    1: {
+    snow: {
       shape: "snow",
       cloudShape: "ribbon",
       particle: ["#f4fbff", "#f4fbff"],
@@ -66,7 +66,7 @@ function createWeatherSystem(width: number, height: number) {
       veil: ["#d8e9f2", "#8499b6"],
       cloud: ["#edf8ff70", "#bfd2ea66"],
     },
-    3: {
+    rain: {
       shape: "rain",
       cloudShape: "cloud",
       particle: ["#c3e5f2", "#a4bfdc"],
@@ -78,7 +78,23 @@ function createWeatherSystem(width: number, height: number) {
       veil: ["#8eafbd", "#586e8e"],
       cloud: ["#bfd9e433", "#92adc433"],
     },
+    ash: {
+      shape: "ash",
+      cloudShape: "cloud",
+      particle: ["#aaa0ac", "#d5b3a3"],
+      haze: [
+        ["#8467770c", "#3f334b18"],
+        ["#8e677929", "#5d3d5733"],
+        ["#9a6c5f1c", "#633e5722"],
+      ],
+      veil: ["#887181", "#5e455d"],
+      cloud: ["#a08b9633", "#8b6c7b33"],
+    },
   };
+  function styleFor(world: number) {
+    const kind = worldDefinitions[world]?.weather;
+    return kind ? styles[kind] : undefined;
+  }
   let lastSpeed = NaN,
     lastTime = NaN,
     lastDistance = NaN;
@@ -87,7 +103,7 @@ function createWeatherSystem(width: number, height: number) {
   function colorsFor(kind: number, dark: number) {
     const cached = colorCache[kind];
     if (cached?.dark === dark) return cached;
-    const style = styles[kind];
+    const style = styleFor(kind)!;
     return (colorCache[kind] = {
       dark,
       particle: shade(style.particle[0], style.particle[1], dark),
@@ -175,7 +191,7 @@ function createWeatherSystem(width: number, height: number) {
     weatherState: WeatherFrame | null,
     dark: number,
   ) {
-    const style = styles[kind];
+    const style = styleFor(kind);
     if (!style || !weatherState) return;
     const { boost, gust, count, points, clouds } = weatherState,
       colors = colorsFor(kind, dark),
@@ -255,6 +271,38 @@ function createWeatherSystem(width: number, height: number) {
           ctx.globalAlpha = Math.min(0.8, 0.45 * gust);
           dot(ctx, point.x, point.y, point.radius, tint);
         }
+      } else if (style.shape === "ash") {
+        if (i % 13 === 0) {
+          ctx.globalAlpha = Math.min(0.85, 0.42 * gust);
+          ctx.fillStyle = i % 2 ? "#ffb35e" : "#ff7651";
+          ctx.beginPath();
+          ctx.moveTo(point.x, point.y - point.radius * 2);
+          ctx.lineTo(point.x + point.radius, point.y);
+          ctx.lineTo(point.x, point.y + point.radius * 2);
+          ctx.lineTo(point.x - point.radius, point.y);
+          ctx.closePath();
+          ctx.fill();
+          stroke(
+            ctx,
+            point.x,
+            point.y,
+            point.x + point.length * 0.65,
+            point.y - 3 * point.depth,
+            0.7,
+            ctx.fillStyle,
+          );
+        } else {
+          stroke(
+            ctx,
+            point.x,
+            point.y,
+            point.x + point.length * 0.55,
+            point.y - 2 * point.depth,
+            0.7,
+            tint,
+          );
+          dot(ctx, point.x, point.y, point.radius * 0.65, tint);
+        }
       } else if (style.shape === "rain") {
         // Project the shared wind motion downward: the same particles, gusts,
         // density and speed progression drive all three weather styles.
@@ -293,6 +341,6 @@ function createWeatherSystem(width: number, height: number) {
   return {
     sample,
     draw,
-    supports: (kind: number) => styles[kind] !== undefined,
+    supports: (kind: number) => styleFor(kind) !== undefined,
   };
 }

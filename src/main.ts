@@ -4,6 +4,7 @@ import { jump, frame, selectStartingWorld } from "./game";
 import { canvas } from "./graphics";
 import { game } from "./state";
 import { catSkins } from "./cat-skins";
+import { worldDefinitions } from "./config";
 
 const skinPicker = document.querySelector<HTMLLabelElement>("#skin-picker")!;
 const skinSelect = document.querySelector<HTMLSelectElement>("#cat-skin")!;
@@ -16,6 +17,13 @@ skinSelect.addEventListener("change", () => {
 const levelPicker = document.querySelector<HTMLLabelElement>("#level-picker")!;
 const levelSelect =
   document.querySelector<HTMLSelectElement>("#starting-level")!;
+for (const world of worldDefinitions)
+  levelSelect.add(
+    new Option(
+      world.icon + " " + world.name,
+      String(levelSelect.options.length),
+    ),
+  );
 levelSelect.addEventListener("change", () =>
   selectStartingWorld(Number(levelSelect.value)),
 );

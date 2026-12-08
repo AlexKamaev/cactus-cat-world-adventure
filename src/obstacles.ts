@@ -1,5 +1,6 @@
 import type { Obstacle, LightingState } from "./types";
-import { G, W } from "./config";
+import { G, W, worldDefinitions } from "./config";
+import { volcanicObstacle } from "./volcano-obstacles";
 import { line, ellipse, c, shade, tri, rect } from "./graphics";
 import { dayCycle } from "./day-cycle";
 
@@ -257,12 +258,13 @@ export const obstacleSystem = (() => {
     },
     { type: "barrier", render: barrier },
     { type: "riverWood", render: riverWood },
+    { type: "volcanic", render: volcanicObstacle },
   ];
   const types = Object.fromEntries(kinds.map((kind) => [kind.type, kind]));
   function create(world: number, x: number) {
     const h = [36, 55, 75, 100, 120][Math.floor(Math.random() * 5)];
     return {
-      type: kinds[world].type,
+      type: worldDefinitions[world].obstacle,
       x,
       h,
       w: h < 60 ? 18 : 28,
@@ -278,7 +280,10 @@ export const obstacleSystem = (() => {
     lighting: LightingState,
     shadow = false,
   ) {
-    const kind = (o.type ? types[o.type] : undefined) || kinds[world];
+    const fallback = worldDefinitions[world]?.obstacle;
+    const kind =
+      (o.type ? types[o.type] : undefined) ||
+      (fallback ? types[fallback] : undefined);
     if (!kind) return;
     if (shadow) {
       if (o.x < -70 || o.x > W + 70) return;

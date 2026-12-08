@@ -12,8 +12,11 @@ heatCanvas.height = 116;
 const heatContext = heatCanvas.getContext("2d")!;
 
 export function heatHaze(dark: number) {
-  if (game.world !== 0) return;
-  const heat = dayCycle.sample(game.elapsed).heat;
+  if (game.world !== 0 && game.world !== 4) return;
+  const heat =
+    game.world === 4
+      ? 0.3 + Math.sin(game.clock * 0.7) * 0.1
+      : dayCycle.sample(game.elapsed).heat;
   if (heat < 0.01) return;
   const top = G - 124;
   heatContext.drawImage(canvas, 0, top, W, 116, 0, 0, W, 116);
@@ -69,7 +72,7 @@ export function drawPawprints(dark: number) {
 }
 
 export function catShadow(dark: number) {
-  if (game.world !== 0 && game.world !== 1) return;
+  if (game.world !== 0 && game.world !== 1 && game.world !== 4) return;
   const { dx, opacity } = dayCycle.shadowAt(
     dayCycle.sample(game.elapsed),
     133,

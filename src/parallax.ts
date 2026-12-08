@@ -34,6 +34,12 @@ export const parallax = (() => {
     riverLilies: { rate: 0.35, span: 1900, margin: 40, global: true },
     riverWater: { rate: 0.45, span: 1460, global: true },
     snowGlints: { rate: 0.22, span: W, global: true },
+    volcanoPeaks0: { rate: 0.025, span: 3120, margin: 350 },
+    volcanoPeaks1: { rate: 0.065, span: 3120, margin: 350 },
+    volcanoLava: { rate: 0.12, span: 1320, margin: 100 },
+    volcanoRocks: { rate: 0.18, span: 2035, margin: 120 },
+    volcanoGround: { rate: 1, span: 1264, margin: 130 },
+    volcanoForeground: { rate: 1.1, span: 1680, margin: 100 },
   };
   let lastTime = NaN,
     lastTravel = NaN,

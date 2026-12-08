@@ -1,6 +1,42 @@
 export const W = 960,
   H = 480,
   G = 380;
-export const worlds = ["Пустыня", "Снежный лес", "Город", "Река"];
+export const worldDefinitions = [
+  {
+    id: "desert",
+    name: "Пустыня",
+    icon: "🏜️",
+    obstacle: "cactus",
+    weather: "sand",
+  },
+  {
+    id: "snow",
+    name: "Снежный лес",
+    icon: "❄️",
+    obstacle: "stump",
+    weather: "snow",
+  },
+  { id: "city", name: "Город", icon: "🏙️", obstacle: "barrier", weather: null },
+  {
+    id: "river",
+    name: "Река",
+    icon: "🌊",
+    obstacle: "riverWood",
+    weather: "rain",
+  },
+  {
+    id: "volcano",
+    name: "Вулканический остров",
+    icon: "🌋",
+    obstacle: "volcanic",
+    weather: "ash",
+  },
+] as const;
+export type WorldId = (typeof worldDefinitions)[number]["id"];
+export type WeatherKind = Exclude<
+  (typeof worldDefinitions)[number]["weather"],
+  null
+>;
+export const worlds = worldDefinitions.map((world) => world.name);
 export const MAX_LIVES = 3,
   TRANSITION_SECONDS = 5;

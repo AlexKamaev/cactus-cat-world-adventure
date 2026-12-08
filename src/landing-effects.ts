@@ -50,7 +50,11 @@ function draw(dark: number) {
         ? shade("#f5fcff", "#bed3ef", dark)
         : grain.world === 0
           ? shade("#d2a16b", "#b49a85", dark)
-          : "#aab0bb";
+          : grain.world === 4
+            ? grain.size < 1.2
+              ? "#ef9b60"
+              : shade("#857381", "#6d5b70", dark)
+            : "#aab0bb";
     circle(grain.x, grain.y, grain.size, color);
     if (grain.world === 1)
       line(grain.x - 2, grain.y, grain.x + 2, grain.y, 0.6, color);

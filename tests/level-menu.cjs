@@ -10,7 +10,10 @@ module.exports = async function checkLevelMenu(browser, url) {
     await page.addInitScript(() => {
       window.requestAnimationFrame = () => 1;
     });
-    for (const world of [0, 1, 2, 3]) {
+    await page.goto(url);
+    const worldCount = await page.locator("#starting-level option").count();
+    assert.equal(worldCount, 5);
+    for (let world = 0; world < worldCount; world++) {
       await page.goto(url);
       await page.locator("#starting-level").selectOption(String(world));
       const readState = () =>
@@ -39,7 +42,7 @@ module.exports = async function checkLevelMenu(browser, url) {
       });
       assert.deepEqual((await readState()).slice(0, 3), [
         "transition",
-        (world + 1) % 4,
+        (world + 1) % worldCount,
         (world + 1) * 60,
       ]);
     }

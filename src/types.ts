@@ -69,6 +69,7 @@ export interface Collider {
   maxY: number;
 }
 export interface ActorFrame {
+  phase?: number;
   world: number;
   dark: number;
   time: number;

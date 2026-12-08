@@ -1,5 +1,7 @@
 import { city } from "./city";
 import { riverLife } from "./river-life";
+import { volcanoLife } from "./volcano-life";
+import { volcanoForeground } from "./volcano";
 import type { ActorFrame } from "./types";
 import { mod, c, shade, tri, ellipse, line, circle } from "./graphics";
 import { W, G } from "./config";
@@ -269,17 +271,25 @@ export const backgroundLife = (() => {
     0: [desertWildlife, desertDetails],
     1: [snowWildlife],
     3: [riverLife],
+    4: [volcanoLife],
   };
   function draw({ world, dark, time, distance }: ActorFrame) {
     const scene = scenes[world];
     if (!scene) return;
     for (const render of scene) render(dark, time, distance);
   }
-  function drawForeground({ world, dark, time, distance }: ActorFrame) {
+  function drawForeground({
+    world,
+    dark,
+    time,
+    distance,
+    phase = 0,
+  }: ActorFrame) {
     if (world === 2) {
       city.foreground(dark, time, distance);
       city.rats(dark, time);
     }
+    if (world === 4) volcanoForeground(dark, time, distance, phase);
   }
   return { draw, drawForeground };
 })();
