@@ -113,6 +113,7 @@ export function beachLandscape(
   phase: number,
   time: number,
   travel: number,
+  humans = { ships: true, motorShips: true, lighthouse: true },
 ) {
   const view = parallax.sample(300 + phase, travel);
   rect(
@@ -135,7 +136,7 @@ export function beachLandscape(
     c.fill(islands[i % 5]);
     c.restore();
   }
-  beachShips(dark, phase, time, travel);
+  if (humans.ships) beachShips(dark, phase, time, travel, humans.motorShips);
   for (let i = 0; i < 22; i++) {
     const x = view.x("beachWaves", i * 97) + Math.sin(time * 0.3 + i) * 8,
       y =
@@ -151,7 +152,7 @@ export function beachLandscape(
     c.stroke(waves[i % 4]);
     c.restore();
   }
-  lighthouse(view.x("beachLighthouse", 780), dark, time);
+  if (humans.lighthouse) lighthouse(view.x("beachLighthouse", 780), dark, time);
   const surge = Math.sin(time * 0.8) * (2 + wind.current.gust);
   c.save();
   c.translate(0, G - 18 + surge);

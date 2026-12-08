@@ -1,45 +1,67 @@
-/** Narrative time is independent of world selection and pauses between levels. */
-export const STORY_DURATION = 360;
+import { worlds } from "./config";
+
+export const WORLD_SECONDS = 60;
+export const EPOCH_SECONDS = worlds.length * WORLD_SECONDS;
+export const STORY_DURATION = 6 * EPOCH_SECONDS;
+export const NUCLEAR_SECONDS = 8;
 export const chapters = [
-  {
-    title: "ЖИВОЙ МИР",
-    caption: "Вода чиста. Воздух прозрачен. Всё ещё впереди.",
-  },
-  {
-    title: "ПЕРВЫЕ ПОСЕЛЕНИЯ",
-    caption: "На берегах появляются дома и дороги.",
-  },
-  {
-    title: "ПРОМЫШЛЕННОСТЬ",
-    caption: "Трубы растут выше деревьев. Река принимает первые стоки.",
-  },
-  {
-    title: "НЕФТЯНАЯ ЭПОХА",
-    caption: "Бензин движет городами. Небо перестаёт быть голубым.",
-  },
-  {
-    title: "ГОНКА ВООРУЖЕНИЙ",
-    caption: "Заводы работают на войну. Улицы пустеют.",
-  },
-  { title: "ВОЙНА", caption: "Мир потерял цвет. Кот продолжает бежать." },
+  "nature",
+  "settlement",
+  "renaissance",
+  "decline",
+  "petroleum",
+  "end",
 ] as const;
 const smooth = (from: number, to: number, value: number) => {
   const t = Math.max(0, Math.min(1, (value - from) / (to - from)));
   return t * t * (3 - 2 * t);
 };
 export function sampleCivilization(seconds: number) {
-  const chapter = Math.min(5, Math.max(0, Math.floor(seconds / 60)));
+  const chapter = Math.min(5, Math.max(0, Math.floor(seconds / EPOCH_SECONDS)));
+  const progress = (seconds % EPOCH_SECONDS) / EPOCH_SECONDS;
   return {
     chapter,
-    ...chapters[chapter],
-    saturation: 1.18 * (1 - smooth(60, 300, seconds)),
-    settlement: smooth(60, 95, seconds),
-    industry: smooth(120, 170, seconds),
-    oil: smooth(180, 225, seconds),
-    military: smooth(240, 285, seconds),
-    war: smooth(300, 325, seconds),
-    pollution: smooth(125, 295, seconds),
-    captionOpacity: 1 - smooth(7, 13, seconds % 60),
+    epoch: chapters[chapter],
+    progress,
+    saturation:
+      chapter < 3
+        ? 1.18
+        : chapter >= 5
+          ? 0
+          : 1.18 * (1 - smooth(3 * EPOCH_SECONDS, 5 * EPOCH_SECONDS, seconds)),
+    settlement: chapter >= 1 ? 1 : 0,
+    industry: chapter >= 4 ? 1 : chapter === 3 ? 0.2 + progress * 0.4 : 0,
+    oil: chapter >= 4 ? 1 : 0,
+    military: chapter === 5 ? 1 : 0,
+    war: chapter === 5 ? 1 : 0,
+    pollution:
+      chapter < 3
+        ? 0
+        : chapter === 3
+          ? 0.08 + progress * 0.22
+          : chapter === 4
+            ? 0.4 + progress * 0.5
+            : 1,
+    cabins: chapter === 1 || chapter === 2,
+    ancientRuins: chapter >= 2,
+    modernHomes: chapter >= 3,
+    skyscrapers: chapter >= 4,
+    traffic: chapter >= 4,
+    aircraft: chapter >= 4,
+    satellites: chapter >= 4,
+    ships: chapter >= 1,
+    motorShips: chapter >= 4,
+    lighthouse: chapter >= 2,
+    pyramids:
+      chapter === 0
+        ? "absent"
+        : chapter === 1
+          ? "construction"
+          : chapter === 2
+            ? "intact"
+            : chapter === 3
+              ? "crumbling"
+              : "ruins",
   };
 }
 export const civilization = {
@@ -56,5 +78,8 @@ export const civilization = {
   },
   get current() {
     return sampleCivilization(this.elapsed);
+  },
+  get traffic() {
+    return !this.enabled || this.current.traffic;
   },
 };

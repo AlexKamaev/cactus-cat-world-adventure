@@ -260,7 +260,7 @@ export function snowAurora(dark: number) {
   c.restore();
 }
 
-export function snowLandscape(dark: number) {
+export function snowLandscape(dark: number, cabins = true) {
   const view = parallax.sample(game.elapsed, game.distance);
   for (let layer = 0; layer < 2; layer++)
     for (let i = 0; i < 5; i++) {
@@ -277,7 +277,7 @@ export function snowLandscape(dark: number) {
       dark,
       0,
     );
-  snowyCabin(view.x("snowCabin", 4000), dark);
+  if (cabins) snowyCabin(view.x("snowCabin", 4000), dark);
   for (let i = 0; i < 8; i++)
     snowyPine(
       view.x("snowTreesNear", i * 254 + 70),

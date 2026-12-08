@@ -284,15 +284,12 @@ export const backgroundLife = (() => {
     if (!scene) return;
     for (const render of scene) render(dark, time, distance);
   }
-  function drawForeground({
-    world,
-    dark,
-    time,
-    distance,
-    phase = 0,
-  }: ActorFrame) {
+  function drawForeground(
+    { world, dark, time, distance, phase = 0 }: ActorFrame,
+    traffic = true,
+  ) {
     if (world === 2) {
-      city.foreground(dark, time, distance);
+      if (traffic) city.foreground(dark, time, distance);
       city.rats(dark, time);
     }
     if (world === 4) volcanoForeground(dark, time, distance, phase);

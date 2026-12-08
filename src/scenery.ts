@@ -7,21 +7,39 @@ import type { WeatherFrame } from "./types";
 import { volcanoLandscape } from "./volcano";
 import { worldDefinitions, type WorldId } from "./config";
 import { beachLandscape } from "./beach";
+import { civilization } from "./civilization";
+import { storyCityTerrain } from "./story-architecture";
 
 const scenes: Record<
   WorldId,
   (dark: number, weather: WeatherFrame | null) => void
 > = {
-  desert: (dark) => desertLandscape(dark),
-  snow: (dark) => snowLandscape(dark),
+  desert: (dark) => desertLandscape(dark, !civilization.enabled),
+  snow: (dark) =>
+    snowLandscape(dark, !civilization.enabled || civilization.current.cabins),
   city: (dark) =>
-    city.landscape(dark, game.elapsed % 60, game.clock, game.distance),
+    civilization.enabled
+      ? storyCityTerrain(dark, game.clock, game.distance)
+      : city.landscape(dark, game.elapsed % 60, game.clock, game.distance),
   river: (dark, weather) =>
-    riverLandscape(dark, game.elapsed % 60, game.clock, game.distance, weather),
+    riverLandscape(
+      dark,
+      game.elapsed % 60,
+      game.clock,
+      game.distance,
+      weather,
+      !civilization.enabled || civilization.current.cabins,
+    ),
   volcano: (dark) =>
     volcanoLandscape(dark, game.elapsed % 60, game.clock, game.distance),
   beach: (dark) =>
-    beachLandscape(dark, game.elapsed % 60, game.clock, game.distance),
+    beachLandscape(
+      dark,
+      game.elapsed % 60,
+      game.clock,
+      game.distance,
+      civilization.enabled ? civilization.current : undefined,
+    ),
 };
 
 export function landscape(dark: number, weather: WeatherFrame | null = null) {

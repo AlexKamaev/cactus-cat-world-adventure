@@ -34,9 +34,11 @@ export function beachShips(
   phase: number,
   time: number,
   travel: number,
+  motorShips = true,
 ) {
   const view = parallax.sample(300 + phase, travel);
   for (let i = 0; i < 3; i++) {
+    if (!motorShips && i !== 1) continue;
     const direction = i % 2 ? -1 : 1,
       x = view.x(
         "beachShips",

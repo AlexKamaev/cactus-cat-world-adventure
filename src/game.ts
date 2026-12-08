@@ -19,9 +19,10 @@ import { drawHud, transitionScene } from "./hud";
 import { beachLightning } from "./beach-lightning";
 import { wind } from "./wind";
 import { drawCloudShadows } from "./cloud-shadows";
-import { civilization } from "./civilization";
+import { civilization, NUCLEAR_SECONDS } from "./civilization";
 import { gradeWorld, gradedForeground } from "./story-color";
 import { drawCivilization, drawStoryEnding } from "./story-scenery";
+import { drawCemetery, drawWarExplosions } from "./story-finale";
 
 let startingWorld = 0;
 const maxLives = () => (civilization.enabled ? 9 : MAX_LIVES);
@@ -63,7 +64,7 @@ export function selectStartingWorld(world: number) {
 }
 
 export function jump() {
-  if (game.state === "ending" && civilization.endingTime < 8) return;
+  if (game.state === "ending" || game.state === "epilogue") return;
   if (game.state !== "play" && game.state !== "transition") {
     civilization.reset();
     audio.storyMix(0);
@@ -104,13 +105,15 @@ export function update(dt: number) {
     } catch {}
     return;
   }
-  game.elapsed += dt;
+  if (civilization.enabled) game.elapsed = civilization.elapsed;
+  else game.elapsed += dt;
   let next = Math.floor(game.elapsed / 60) % worlds.length;
   if (next !== game.world) {
     beachLightning.reset();
     game.previousWorld = game.world;
     game.world = next;
-    game.elapsed = Math.floor(game.elapsed / 60) * 60;
+    if (!civilization.enabled)
+      game.elapsed = Math.floor(game.elapsed / 60) * 60;
     city.reset();
     landingEffects.reset();
     game.landingTime = 0;
@@ -140,7 +143,7 @@ export function update(dt: number) {
     landingEffects.burst(game.world, motion.impact);
     audio.landing(game.world, motion.impact);
   }
-  if (game.world === 2)
+  if (game.world === 2 && civilization.traffic)
     city.update(
       dt,
       game.clock,
@@ -150,13 +153,13 @@ export function update(dt: number) {
   updatePawprints(dt);
   game.spawn -= dt;
   if (game.spawn <= 0) {
-    game.obstacles.push(obstacleSystem.create(game.world, W + 40));
+    game.obstacles.push(obstacleSystem.create(obstacleWorld(), W + 40));
     game.spawn = 1.2 + Math.random() * 0.65;
   }
   for (let o of game.obstacles) {
     o.x -= game.speed * dt;
     if (game.invulnerable === 0 && collisionSystem.obstacle(140, game.y, o)) {
-      game.lives--;
+      if (!civilization.enabled) game.lives--;
       o.hit = true;
       game.invulnerable = 1.5;
       if (game.lives === 0) {
@@ -185,6 +188,16 @@ export function update(dt: number) {
   game.fishes = game.fishes.filter((f: Fish) => !f.caught && f.x > -50);
 }
 
+// Keep natural obstacles in places that have not yet been built by humans.
+function obstacleWorld() {
+  if (!civilization.enabled) return game.world;
+  const chapter = civilization.current.chapter;
+  return (game.world === 2 && chapter < 3) ||
+    (game.world === 5 && chapter === 0)
+    ? 3
+    : game.world;
+}
+
 export function frame(t: number) {
   const rawDt = game.last === null ? 0 : Math.max(0, (t - game.last) / 1000),
     dt = Math.min(rawDt, 0.025);
@@ -197,8 +210,24 @@ export function frame(t: number) {
       game.transitionTime + rawDt,
     );
     if (game.transitionTime >= TRANSITION_SECONDS) game.state = "play";
-  } else if (game.state === "ending")
+  } else if (game.state === "ending") {
     civilization.endingTime += Math.min(rawDt, 0.1);
+    if (civilization.endingTime >= NUCLEAR_SECONDS) {
+      game.state = "epilogue";
+      game.speed = 42;
+      game.y = game.vy = game.invulnerable = game.landingTime = 0;
+      game.obstacles = [];
+      game.fishes = [];
+      landingEffects.reset();
+    }
+  }
+  if (game.state === "epilogue") {
+    game.distance += 42 * dt;
+    drawCemetery(game.distance);
+    cat();
+    requestAnimationFrame(frame);
+    return;
+  }
   if (civilization.enabled && game.state !== "ending")
     audio.storyMix(civilization.current.pollution);
   wind.sample(game.speed, game.clock, game.distance);
@@ -212,7 +241,7 @@ export function frame(t: number) {
   snowAurora(dark);
   landscape(dark, weatherState);
   drawCloudShadows(dark, game.clock, game.distance);
-  if (game.world === 2) city.haze(dark, p, false);
+  if (game.world === 2 && civilization.traffic) city.haze(dark, p, false);
   heatHaze(dark);
   backgroundLife.draw({
     world: game.world,
@@ -226,27 +255,31 @@ export function frame(t: number) {
   iceGlints(dark);
   weather.draw(c, game.world, false, weatherState, dark);
   game.obstacles.forEach((o: Obstacle) =>
-    obstacleSystem.draw(game.world, o, lighting, true),
+    obstacleSystem.draw(obstacleWorld(), o, lighting, true),
   );
   catShadow(dark);
   game.obstacles.forEach((o: Obstacle) =>
-    obstacleSystem.draw(game.world, o, lighting),
+    obstacleSystem.draw(obstacleWorld(), o, lighting),
   );
   game.fishes.forEach(fish);
   const storyActive = civilization.enabled;
   if (storyActive) gradeWorld(civilization.current.saturation);
+  if (storyActive && civilization.current.war) drawWarExplosions(game.clock);
   cat();
   const drawForeground = () => {
     landingEffects.draw(dark);
-    backgroundLife.drawForeground({
-      phase: p,
-      world: game.world,
-      dark,
-      time: game.clock,
-      distance: game.distance,
-    });
+    backgroundLife.drawForeground(
+      {
+        phase: p,
+        world: game.world,
+        dark,
+        time: game.clock,
+        distance: game.distance,
+      },
+      civilization.traffic,
+    );
     weather.draw(c, game.world, true, weatherState, dark);
-    if (game.world === 2) city.haze(dark, p, true);
+    if (game.world === 2 && civilization.traffic) city.haze(dark, p, true);
   };
   if (storyActive)
     gradedForeground(civilization.current.saturation, drawForeground);

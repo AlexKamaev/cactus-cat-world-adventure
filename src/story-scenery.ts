@@ -2,6 +2,7 @@ import { G, W, H } from "./config";
 import { c, mod } from "./graphics";
 import { smokeSprite } from "./smoke-sprite";
 import { civilization } from "./civilization";
+import { storyBuilding, drawStoryMonuments } from "./story-architecture";
 
 type Landmark = "village" | "factory" | "oil" | "ruin" | "bunker";
 function bake(kind: Landmark) {
@@ -109,26 +110,39 @@ export function drawCivilization(
 ) {
   const era = civilization.current;
   if (!era.settlement) return;
+  if (world === 0) drawStoryMonuments(distance, dark);
   c.save();
   // These landmarks are a new parallax layer; original scenery is untouched.
   for (let i = 0; i < 5; i++) {
     const x = mod(i * 365 - distance * 0.16, 1825) - 380;
     if (x < -310 || x > W) continue;
     const kind: Landmark =
-      era.war > 0.4
+      era.chapter === 5
         ? i % 2
           ? "ruin"
           : "bunker"
-        : era.military > 0.5 && i % 3 === 0
-          ? "bunker"
-          : era.oil > 0.4 && i % 2
+        : era.chapter === 4
+          ? i % 3 === 0
             ? "oil"
-            : era.industry > 0.3
-              ? "factory"
-              : "village";
+            : "factory"
+          : era.chapter === 3 && i % 4 === 0
+            ? "factory"
+            : "village";
+    const image =
+      era.chapter === 2
+        ? storyBuilding("renaissance", i)
+        : era.chapter === 3 && kind === "village"
+          ? storyBuilding("modern", i)
+          : era.chapter === 4 && i % 2 === 0
+            ? storyBuilding("skyscraper", i)
+            : landmarks[kind];
     c.globalAlpha = era.settlement * (1 - dark * 0.25);
-    c.drawImage(landmarks[kind], x, G - 220, 300, 220);
-    if (kind === "factory" || kind === "ruin") {
+    const scale = world === 2 ? 1 : 0.72;
+    c.drawImage(image, x, G - 220 * scale, 300 * scale, 220 * scale);
+    if (era.ancientRuins && i % 3 === 1) {
+      c.drawImage(storyBuilding("ancient", i), x + 210, G - 110, 150, 110);
+    }
+    if ((kind === "factory" || kind === "ruin") && image === landmarks[kind]) {
       for (let j = 0; j < 9; j++) {
         const rise = mod(time * 0.15 + j / 9 + i * 0.31, 1);
         const size = 40 + rise * 155;
@@ -136,7 +150,7 @@ export function drawCivilization(
         c.drawImage(
           smokeSprite,
           x + 31 + rise * 125 - size / 2,
-          G - 183 - rise * 180 - size / 2,
+          G - 183 * scale - rise * 180 - size / 2,
           size,
           size,
         );
@@ -171,13 +185,18 @@ export function drawCivilization(
     if (world === 3 || world === 5) {
       c.globalAlpha = era.pollution * 0.27;
       c.fillStyle = "#484733";
-      c.fillRect(0, G - 68, W, 56);
+      c.fillRect(
+        0,
+        world === 3 ? G + 30 : 253,
+        W,
+        world === 3 ? H - G - 30 : G - 276,
+      );
       for (let i = 0; i < 7; i++) {
         c.fillStyle = i % 2 ? "#62613d" : "#5c4561";
         c.beginPath();
         c.ellipse(
           mod(i * 177 - distance * 0.1, W + 180) - 90,
-          G - 39 + (i % 3) * 8,
+          (world === 3 ? G + 46 : 277) + (i % 3) * 8,
           61,
           3,
           0,
@@ -188,8 +207,8 @@ export function drawCivilization(
       }
     }
   }
-  if (era.military > 0) {
-    c.globalAlpha = era.military * 0.9;
+  if (era.aircraft) {
+    c.globalAlpha = 0.9;
     c.fillStyle = "#4a5048";
     for (let i = 0; i < 3; i++) {
       const x = mod(time * 42 + i * 410, W + 360) - 180;
@@ -205,18 +224,14 @@ export function drawCivilization(
       c.fillRect(x - 7, y - 16, 12, 38);
     }
   }
-  if (era.war > 0) {
-    for (let i = 0; i < 4; i++) {
-      const phase = mod(time * 0.35 + i * 0.24, 1);
-      const x = 245 + i * 211;
-      c.globalAlpha = era.war * Math.sin(phase * Math.PI) * 0.75;
-      c.fillStyle = "#f0ad56";
-      c.beginPath();
-      c.ellipse(x, G - 12, 12 + phase * 30, 19 + phase * 53, 0, 0, Math.PI * 2);
-      c.fill();
-      c.globalAlpha *= 0.5;
-      c.drawImage(smokeSprite, x - 65, G - 150 - phase * 65, 140, 170);
-    }
+  if (era.satellites) {
+    const x = mod(time * 17 + 270, W + 140) - 70;
+    c.globalAlpha = 0.8;
+    c.fillStyle = "#d2d6d8";
+    c.fillRect(x, 112, 8, 6);
+    c.fillStyle = "#6e8795";
+    c.fillRect(x - 14, 110, 11, 10);
+    c.fillRect(x + 11, 110, 11, 10);
   }
   c.restore();
 }

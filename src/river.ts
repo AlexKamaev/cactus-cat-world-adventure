@@ -162,6 +162,7 @@ export function riverLandscape(
   time: number,
   travel: number,
   weather: WeatherFrame | null,
+  cabins = true,
 ) {
   const view = parallax.sample(180 + phase, travel);
   for (let layer = 0; layer < 3; layer++)
@@ -173,7 +174,7 @@ export function riverLandscape(
         dark,
         time,
       );
-  for (let i = 0; i < 2; i++)
+  for (let i = 0; cabins && i < 2; i++)
     cabin(view.x("riverHuts", 650 + i * 3300), dark, i);
   rect(0, G - 28, W, 13, shade("#7a9958", "#3f5b54", dark));
   for (let i = 0; i < 12; i++)

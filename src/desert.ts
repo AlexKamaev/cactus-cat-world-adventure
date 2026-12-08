@@ -324,7 +324,7 @@ function sphinx(x: number, base: number, dark: number) {
   c.restore();
 }
 
-export function desertLandscape(dark: number) {
+export function desertLandscape(dark: number, monuments = true) {
   const view = parallax.sample(game.elapsed, game.distance);
   const duneLayers = [
     {
@@ -376,11 +376,13 @@ export function desertLandscape(dark: number) {
     }
   });
   // Monuments move faster than distant dunes and do not loop during this level.
-  ancientRuins(view.x("desertRelics", 3000), G + 5, dark);
-  ancientRuins(view.x("desertRelics", 8200), G + 5, dark, true);
-  brickPyramid(view.x("desertMonuments", 1800), G, 290, 181, dark);
-  brickPyramid(view.x("desertMonuments", 5800), G, 240, 157, dark);
-  sphinx(view.x("desertRelics", 4300), G, dark);
+  if (monuments) {
+    ancientRuins(view.x("desertRelics", 3000), G + 5, dark);
+    ancientRuins(view.x("desertRelics", 8200), G + 5, dark, true);
+    brickPyramid(view.x("desertMonuments", 1800), G, 290, 181, dark);
+    brickPyramid(view.x("desertMonuments", 5800), G, 240, 157, dark);
+    sphinx(view.x("desertRelics", 4300), G, dark);
+  }
   const sand = sandGradient(c, [
     shade("#e8c496", "#93798a", dark),
     shade("#dfb38b", "#80667d", dark),

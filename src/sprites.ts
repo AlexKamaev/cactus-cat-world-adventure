@@ -20,8 +20,9 @@ export function cat() {
   let f = skin.fur,
     d = skin.stripes,
     s =
-      game.y === 0 && game.state === "play"
-        ? Math.sin((game.clock * game.speed) / 20) * 12
+      game.y === 0 && (game.state === "play" || game.state === "epilogue")
+        ? Math.sin((game.clock * game.speed) / 20) *
+          (game.state === "epilogue" ? 5 : 12)
         : 0;
   c.strokeStyle = f;
   c.lineWidth = 10;
