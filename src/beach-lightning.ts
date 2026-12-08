@@ -3,18 +3,25 @@ import { W, H } from "./config";
 import { audio } from "./audio";
 
 const DURATION_MS = 100;
-const bolts = Array.from({ length: 4 }, (_, variant) => {
+const bolts = Array.from({ length: 8 }, (_, variant) => {
   const sprite = document.createElement("canvas");
   sprite.width = 224;
   sprite.height = 384;
   const ctx = sprite.getContext("2d")!,
     path = new Path2D();
   const points = Array.from({ length: 9 }, (_, i) => [
-    104 + Math.sin(i * 2.3 + variant) * 22 + (i % 2 ? 13 : -8),
+    104 +
+      Math.sin(i * (1.7 + variant * 0.14) + variant) *
+        (16 + (variant % 4) * 4) +
+      (i % 2 ? 13 : -8),
     8 + i * 40,
   ]);
   points.forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y)));
-  for (const branch of [3, 5]) {
+  const branches = Array.from(
+    { length: 1 + (variant % 3) },
+    (_, i) => 2 + ((variant + i * 2) % 5),
+  );
+  for (const branch of branches) {
     const [x, y] = points[branch],
       direction = (variant + branch) % 2 ? 1 : -1;
     path.moveTo(x, y);
@@ -72,7 +79,8 @@ let night = -1,
   generation = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let startedAt = 0;
-let cancelThunder: (() => void) | undefined;
+const cancelThunders = new Set<() => void>();
+let availableVariants: number[] = [];
 let bolt = bolts[0],
   x = 0;
 function restore() {
@@ -84,8 +92,8 @@ function restore() {
   c.restore();
 }
 function reset(newRun = false) {
-  cancelThunder?.();
-  cancelThunder = undefined;
+  for (const stop of cancelThunders) stop();
+  cancelThunders.clear();
   if (newRun) firstNightPending = true;
   generation++;
   if (timer !== undefined) clearTimeout(timer);
@@ -99,8 +107,8 @@ function reset(newRun = false) {
 function draw(eligible: boolean, nightIndex: number, nowMs: number) {
   if (!eligible) {
     if (night !== -1) {
-      cancelThunder?.();
-      cancelThunder = undefined;
+      for (const stop of cancelThunders) stop();
+      cancelThunders.clear();
     }
     // The game has already painted a fresh frame; never restore an older scene here.
     if (timer !== undefined) clearTimeout(timer);
@@ -116,8 +124,16 @@ function draw(eligible: boolean, nightIndex: number, nowMs: number) {
     night = nightIndex;
     const guaranteed = firstNightPending;
     firstNightPending = false;
-    remaining = guaranteed || random() < 0.7 ? (random() < 0.2 ? 2 : 1) : 0;
-    nextStrike = nowMs + 2500 + random() * 6000;
+    remaining = guaranteed || random() < 0.7 ? 1 + Math.floor(random() * 5) : 0;
+    availableVariants = bolts.map((_, index) => index);
+    for (let i = availableVariants.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [availableVariants[i], availableVariants[j]] = [
+        availableVariants[j],
+        availableVariants[i],
+      ];
+    }
+    nextStrike = nowMs + 1000 + random() * 1000;
   }
   const now = performance.now();
   if (expiresAt > 0 && now >= expiresAt) {
@@ -128,14 +144,13 @@ function draw(eligible: boolean, nightIndex: number, nowMs: number) {
   }
   if (!expiresAt && remaining > 0 && nowMs >= nextStrike) {
     remaining--;
-    nextStrike = nowMs + 6500 + random() * 3500;
-    bolt = bolts[Math.floor(random() * bolts.length)];
+    nextStrike = nowMs + 1800 + random() * 1200;
+    bolt = bolts[availableVariants.pop()!];
     x = 120 + random() * (W - 440);
     expiresAt = now + DURATION_MS;
     startedAt = now;
-    cancelThunder = audio.thunder(
-      0.45 + random() * 0.75,
-      0.6 + random() * 0.25,
+    cancelThunders.add(
+      audio.thunder(0.45 + random() * 0.75, 0.6 + random() * 0.25),
     );
     const token = ++generation;
     timer = setTimeout(() => {
