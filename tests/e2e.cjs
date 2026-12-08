@@ -309,9 +309,10 @@ server.stderr.on("data", (chunk) => {
     );
     await require("./visual-regressions.cjs")(page);
     await require("./level-menu.cjs")(browser, url);
+    await require("./river.cjs")(page);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: music playback/mute, keyboard/touch, asymmetric jump, five selectable coats with outline-free tucked paws, landing particles, 2004 legacy collision cases, foreground cars, capped smoke without label, visible rats, all four menu choices and timed transitions, mobile layout, no browser errors.",
+      "PASS: music playback/mute, keyboard/touch, asymmetric jump, five coats and outline-free paws, landing particles, 2004 legacy collision cases, nighttime traffic and smog, rats, four level choices and transitions, shared river rain and decorative river life, mobile layout, no browser errors.",
     );
   } finally {
     await browser?.close();

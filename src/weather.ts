@@ -62,6 +62,18 @@ function createWeatherSystem(width: number, height: number) {
       veil: ["#d8e9f2", "#8499b6"],
       cloud: ["#edf8ff70", "#bfd2ea66"],
     },
+    3: {
+      shape: "rain",
+      cloudShape: "cloud",
+      particle: ["#c3e5f2", "#a4bfdc"],
+      haze: [
+        ["#91b5c31c", "#455e891c"],
+        ["#bedde633", "#7c9bb333"],
+        ["#8dbecb22", "#506b9622"],
+      ],
+      veil: ["#8eafbd", "#586e8e"],
+      cloud: ["#bfd9e433", "#92adc433"],
+    },
   };
   let lastSpeed = NaN,
     lastTime = NaN,
@@ -229,6 +241,20 @@ function createWeatherSystem(width: number, height: number) {
           ctx.globalAlpha = Math.min(0.8, 0.45 * gust);
           dot(ctx, point.x, point.y, point.radius, tint);
         }
+      } else if (style.shape === "rain") {
+        // Project the shared wind motion downward: the same particles, gusts,
+        // density and speed progression drive all three weather styles.
+        const y = wrap(((width - point.x) * height) / (width + 160), height);
+        const x = wrap((point.y * width) / height - y * 0.22, width);
+        stroke(
+          ctx,
+          x,
+          y,
+          x + point.length * 0.22,
+          y - point.length,
+          0.7 + point.depth * 0.65,
+          tint,
+        );
       } else {
         stroke(
           ctx,
@@ -250,5 +276,9 @@ function createWeatherSystem(width: number, height: number) {
     }
     ctx.restore();
   }
-  return { sample, draw };
+  return {
+    sample,
+    draw,
+    supports: (kind: number) => styles[kind] !== undefined,
+  };
 }

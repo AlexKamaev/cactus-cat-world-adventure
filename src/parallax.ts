@@ -25,6 +25,9 @@ export const parallax = (() => {
     cityBuildings: { rate: 0.15, span: 3960, margin: 220, global: true },
     cityRoad: { rate: 1, span: 1140, global: true },
     riverTrees: { rate: 0.14, span: 1400, margin: 90, global: true },
+    riverHuts: { rate: 0.11, span: 7000, margin: 220, global: true },
+    riverReeds: { rate: 0.16, span: 1920, margin: 60, global: true },
+    riverLilies: { rate: 0.35, span: 1900, margin: 40, global: true },
     riverWater: { rate: 0.45, span: 1460, global: true },
     snowGlints: { rate: 0.22, span: W, global: true },
   };

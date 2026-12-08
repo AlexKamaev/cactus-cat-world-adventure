@@ -1,4 +1,5 @@
 import { city } from "./city";
+import { riverLife } from "./river-life";
 import type { ActorFrame } from "./types";
 import { mod, c, shade, tri, ellipse, line, circle } from "./graphics";
 import { W, G } from "./config";
@@ -267,6 +268,7 @@ export const backgroundLife = (() => {
   > = {
     0: [desertWildlife, desertDetails],
     1: [snowWildlife],
+    3: [riverLife],
   };
   function draw({ world, dark, time, distance }: ActorFrame) {
     const scene = scenes[world];

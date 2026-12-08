@@ -153,13 +153,12 @@ export function frame(t: number) {
   const lighting = dayCycle.sample(game.elapsed),
     p = lighting.phase,
     dark = lighting.dark;
-  const weatherState =
-    game.world < 2
-      ? weather.sample(game.speed, game.clock, game.distance)
-      : null;
+  const weatherState = weather.supports(game.world)
+    ? weather.sample(game.speed, game.clock, game.distance)
+    : null;
   dayCycle.draw(c, lighting, game.clock);
   snowAurora(dark);
-  landscape(dark);
+  landscape(dark, weatherState);
   if (game.world === 2) city.haze(dark, p, false);
   heatHaze(dark);
   backgroundLife.draw({

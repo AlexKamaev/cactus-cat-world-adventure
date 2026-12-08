@@ -1,0 +1,143 @@
+import { c, rect, line, ellipse, circle, tri, shade, mod } from "./graphics";
+import { W, H, G } from "./config";
+import { parallax } from "./parallax";
+import type { WeatherFrame } from "./types";
+
+function cabin(x: number, dark: number, variant: number) {
+  if (x < -180 || x > W + 40) return;
+  const base = G - 29,
+    wood = shade("#80644f", "#4a4554", dark),
+    edge = shade("#4e453d", "#303446", dark);
+  c.save();
+  c.translate(x, base);
+  c.rotate(variant ? -0.035 : 0.025);
+  rect(4, -67, 124, 67, wood);
+  for (let row = 0; row < 6; row++)
+    line(5, -61 + row * 11, 126, -59 + row * 11, 2, edge);
+  tri(-10, -65, 49, -111, 141, -65, edge);
+  for (let i = 0; i < 6; i++)
+    line(
+      5 + i * 22,
+      -69,
+      45 + i * 9,
+      -101,
+      3,
+      shade("#a48b68", "#686075", dark),
+    );
+  rect(78, -45, 27, 45, edge);
+  rect(19, -45, 30, 24, edge);
+  line(21, -44, 47, -22, 5, wood);
+  line(48, -44, 21, -21, 4, wood);
+  rect(97, -100, 13, 26, wood);
+  rect(-3, -4, 139, 5, edge);
+  line(116, -58, 128, -7, 3, shade("#b09575", "#6e6579", dark));
+  c.restore();
+}
+function reeds(x: number, dark: number, time: number, index: number) {
+  if (x < -60 || x > W + 60) return;
+  const root = G - 19,
+    green = shade("#647c43", "#3b514b", dark);
+  for (let j = 0; j < 7; j++) {
+    const base = x + j * 5,
+      height = 24 + ((j * 13 + index * 7) % 28),
+      sway = Math.sin(time * 1.4 + index + j * 0.4) * 3;
+    line(base, root, base + sway, root - height, 1.5, green);
+    line(base, root - 2, base - 9 + sway, root - height * 0.65, 2, green);
+    if (j % 2 === 0)
+      line(
+        base + sway,
+        root - height,
+        base + sway,
+        root - height - 8,
+        4,
+        shade("#725344", "#44404c", dark),
+      );
+  }
+}
+function lily(x: number, y: number, dark: number, time: number, index: number) {
+  const bob = Math.sin(time * 1.9 + index) * 0.9;
+  c.save();
+  c.translate(x, y + bob);
+  c.rotate(Math.sin(time * 0.65 + index) * 0.04);
+  ellipse(0, 0, 13, 4.5, shade("#527f54", "#355c57", dark));
+  tri(0, 0, 11, -3, 15, 1, shade("#49a9c9", "#294d77", dark));
+  line(-9, -1, -1, 0, 1, shade("#8cb276", "#56796e", dark));
+  if (index % 3 === 0) {
+    for (let p = 0; p < 5; p++) {
+      const angle = (p * Math.PI * 2) / 5;
+      ellipse(
+        Math.cos(angle) * 3,
+        -4 + Math.sin(angle) * 1.4,
+        3.5,
+        2.5,
+        shade("#efc7df", "#bba6cd", dark),
+      );
+    }
+    circle(0, -5, 1.8, "#e7c879");
+  }
+  c.restore();
+}
+function waterMotion(
+  dark: number,
+  time: number,
+  travel: number,
+  weather: WeatherFrame | null,
+) {
+  const tint = shade("#b1e6ec", "#7798b8", dark),
+    boost = weather?.boost ?? 0,
+    gust = weather?.gust ?? 0.5;
+  c.save();
+  c.strokeStyle = tint;
+  c.lineWidth = 1;
+  c.globalAlpha = 0.22;
+  for (let lane = 0; lane < 3; lane++) {
+    const y = G + 24 + lane * 26;
+    c.beginPath();
+    for (let x = -20; x <= W + 20; x += 16) {
+      const wy =
+        y +
+        Math.sin((x + travel * 0.45 - time * 23) / 65 + lane) *
+          (1.2 + boost * 1.2);
+      if (x === -20) c.moveTo(x, wy);
+      else c.lineTo(x, wy);
+    }
+    c.stroke();
+  }
+  const count = Math.ceil((weather?.count ?? 150) / 16);
+  for (let i = 0; i < count; i++) {
+    const age = mod(time * (1.5 + gust * 0.25) + i * 0.618, 1),
+      radius = 2 + age * (10 + boost * 7);
+    const x = mod(i * 137.51 - travel * 0.45, W),
+      y = G + 12 + ((i * 31.73) % (H - G - 22));
+    c.globalAlpha = (1 - age) * 0.4;
+    c.beginPath();
+    c.ellipse(x, y, radius, radius * 0.23, 0, 0, Math.PI * 2);
+    c.stroke();
+  }
+  c.restore();
+}
+export function riverLandscape(
+  dark: number,
+  phase: number,
+  time: number,
+  travel: number,
+  weather: WeatherFrame | null,
+) {
+  const view = parallax.sample(180 + phase, travel);
+  for (let i = 0; i < 7; i++) {
+    const x = view.x("riverTrees", i * 200);
+    rect(x - 6, G - 135, 12, 135, shade("#775141", "#414051", dark));
+    circle(x, G - 142, 46, shade("#559b60", "#274c4d", dark));
+    circle(x + 23, G - 120, 33, shade("#75b875", "#315653", dark));
+  }
+  for (let i = 0; i < 2; i++)
+    cabin(view.x("riverHuts", 650 + i * 3300), dark, i);
+  rect(0, G - 28, W, 13, shade("#7a9958", "#3f5b54", dark));
+  for (let i = 0; i < 12; i++)
+    reeds(view.x("riverReeds", i * 160), dark, time, i);
+  rect(0, G - 22, W, H - G + 22, shade("#49a9c9", "#294d77", dark));
+  waterMotion(dark, time, travel, weather);
+  for (let i = 0; i < 10; i++)
+    lily(view.x("riverLilies", i * 190), G + 18 + (i % 4) * 21, dark, time, i);
+  rect(0, G - 5, W, 15, shade("#6d9e4e", "#3b5c4b", dark));
+}
