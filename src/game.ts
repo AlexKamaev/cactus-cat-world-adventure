@@ -16,6 +16,7 @@ import { landscape } from "./scenery";
 import { backgroundLife } from "./wildlife";
 import { fish, cat } from "./sprites";
 import { text, transitionScene } from "./hud";
+import { beachLightning } from "./beach-lightning";
 
 let startingWorld = 0;
 export function selectStartingWorld(world: number) {
@@ -27,6 +28,7 @@ export function selectStartingWorld(world: number) {
   )
     return;
   startingWorld = world;
+  beachLightning.reset();
   game.world = game.previousWorld = world;
   game.elapsed = world * 60;
   city.reset();
@@ -36,6 +38,7 @@ export function jump() {
   audio.unlock();
   if (game.state === "transition") return;
   if (game.state !== "play") {
+    beachLightning.reset();
     game.state = "play";
     obstacleSystem.reset();
     city.reset();
@@ -61,6 +64,7 @@ export function update(dt: number) {
   game.elapsed += dt;
   let next = Math.floor(game.elapsed / 60) % worlds.length;
   if (next !== game.world) {
+    beachLightning.reset();
     game.previousWorld = game.world;
     game.world = next;
     game.elapsed = Math.floor(game.elapsed / 60) * 60;
@@ -232,5 +236,10 @@ export function frame(t: number) {
     );
     text("НАЖМИ ПРОБЕЛ ИЛИ ЭКРАН", 480, 281, 17, "center", "#ffcf89");
   }
+  beachLightning.draw(
+    game.state === "play" && game.world === 5 && lighting.fullNight,
+    lighting.nightIndex,
+    t,
+  );
   requestAnimationFrame(frame);
 }
