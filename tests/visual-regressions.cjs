@@ -70,7 +70,7 @@ module.exports = async function checkVisualRegressions(page) {
     c.fillRect(0, 0, 480, 480);
     c.fillStyle = "white";
     c.fillRect(480, 0, 480, 480);
-    city.haze(0, 59, true);
+    city.haze(0, 25, true);
     const contrast = [40, 240, 450].map((y) => {
       const left = c.getImageData(200, y, 1, 1).data;
       const right = c.getImageData(700, y, 1, 1).data;
@@ -84,7 +84,18 @@ module.exports = async function checkVisualRegressions(page) {
     let visibleRat = 0;
     for (let i = 3; i < ratPixels.length; i += 4)
       if (ratPixels[i] > 128) visibleRat++;
+    city.reset();
+    c.clearRect(0, 0, 960, 480);
+    city.foreground(0, 2.7, 0);
+    const daySecondCar = c.getImageData(430, 430, 1, 1).data[3];
+    c.clearRect(0, 0, 960, 480);
+    city.foreground(1, 2.7, 0);
+    const nightSecondCar = c.getImageData(430, 430, 1, 1).data[3];
+    const nightFirstCar = c.getImageData(140, 400, 1, 1).data[3];
     return {
+      daySecondCar,
+      nightSecondCar,
+      nightFirstCar,
       pawSamples,
       overlap,
       contrast,
@@ -103,6 +114,13 @@ module.exports = async function checkVisualRegressions(page) {
       `${skin.id}: body uses selected coat`,
     );
   assert.equal(result.smogLabel, false, "Smog label is hidden");
+  assert.equal(result.daySecondCar, 255);
+  assert.equal(result.nightSecondCar, 0, "Fewer cars are drawn at night");
+  assert.equal(
+    result.nightFirstCar,
+    255,
+    "Traffic continues in the remaining lane",
+  );
   assert.ok(
     result.overlap[2] > result.overlap[0],
     `Car must cover cat at overlap: ${JSON.stringify(result)}`,

@@ -207,7 +207,8 @@ server.stderr.on("data", (chunk) => {
     const city = await page.evaluate(() => {
       const { city, game, frame, update } = window.api;
       city.reset();
-      const opacity = [0, 10, 20, 30, 40, 50, 59].map((p) => city.opacity(p));
+      const opacity = [0, 10, 20, 25].map((p) => city.opacity(p));
+      const nightOpacity = city.opacity(44);
       city.update(0.3, 0, 0);
       const smoke = city.activePuffs;
       Object.assign(game, {
@@ -229,6 +230,7 @@ server.stderr.on("data", (chunk) => {
       update(0.02);
       return {
         opacity,
+        nightOpacity,
         smoke,
         backgroundOnly,
         world: game.world,
@@ -238,6 +240,10 @@ server.stderr.on("data", (chunk) => {
     assert.equal(city.opacity[0], 0);
     assert.ok(Math.abs(city.opacity.at(-1) - 0.97 * 0.3) < 0.0001);
     assert.ok(city.opacity.every((n, i, a) => i === 0 || n >= a[i - 1]));
+    assert.ok(
+      Math.abs(city.nightOpacity / city.opacity.at(-1) - 0.7) < 0.001,
+      "Smog thins by 30% at night",
+    );
     assert.ok(city.smoke > 0 && city.backgroundOnly);
     assert.equal(city.world, 3);
     assert.equal(city.reset, 0);

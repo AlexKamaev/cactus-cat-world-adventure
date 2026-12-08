@@ -92,7 +92,13 @@ export function update(dt: number) {
     landingEffects.burst(game.world, motion.impact);
     audio.landing(game.world, motion.impact);
   }
-  if (game.world === 2) city.update(dt, game.clock, game.distance);
+  if (game.world === 2)
+    city.update(
+      dt,
+      game.clock,
+      game.distance,
+      dayCycle.sample(game.elapsed).dark,
+    );
   updatePawprints(dt);
   game.spawn -= dt;
   if (game.spawn <= 0) {

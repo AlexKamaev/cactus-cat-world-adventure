@@ -2,6 +2,7 @@ import { house, storefront, burningBin } from "./city-buildings";
 import { c, rect, line, circle, ellipse, tri, shade, mod } from "./graphics";
 import { W, H, G } from "./config";
 import { parallax } from "./parallax";
+import { dayCycle } from "./day-cycle";
 
 interface Puff {
   x: number;
@@ -56,10 +57,14 @@ function carPose(index: number, time: number, travel: number) {
     direction,
   };
 }
-function update(dt: number, time: number, travel: number) {
+function trafficVisibility(index: number, dark: number) {
+  return index === 0 ? 1 : Math.max(0, 1 - dark * 1.25);
+}
+function update(dt: number, time: number, travel: number, dark = 0) {
+  pollution = Math.max(0, pollution - dt * dark * 0.012);
   for (const puff of puffs)
     if (puff.age < puff.life) {
-      puff.age += dt;
+      puff.age += dt * (1 + dark * 0.4);
       puff.x += puff.vx * dt;
       puff.y += puff.vy * dt;
       puff.size += dt * 14;
@@ -68,6 +73,9 @@ function update(dt: number, time: number, travel: number) {
   while (emissionClock >= 0.07) {
     emissionClock -= 0.07;
     for (let i = 0; i < 2; i++) {
+      const visibility = trafficVisibility(i, dark);
+      if (visibility === 0 || (visibility < 1 && random() > visibility))
+        continue;
       const pose = carPose(i, time, travel);
       if (pose.x < -150 || pose.x > W + 150) continue;
       const puff = puffs[cursor++ % puffs.length];
@@ -85,9 +93,13 @@ function update(dt: number, time: number, travel: number) {
   }
 }
 function opacity(phase: number) {
-  return Math.min(
-    MAX_SMOG_OPACITY,
-    Math.max(pollution, (Math.max(0, phase) / 60) ** 1.35) * 0.97,
+  const nightClearing = 1 - dayCycle.sample(phase).dark * 0.3;
+  return (
+    nightClearing *
+    Math.min(
+      MAX_SMOG_OPACITY,
+      Math.max(pollution, (Math.max(0, phase) / 60) ** 1.35) * 0.97,
+    )
   );
 }
 function haze(dark: number, phase: number, foreground: boolean) {
@@ -184,8 +196,11 @@ function foreground(dark: number, time: number, travel: number) {
       c.restore();
     }
   for (let i = 0; i < 2; i++) {
+    const visibility = trafficVisibility(i, dark);
+    if (visibility === 0) continue;
     const pose = carPose(i, time, travel);
     c.save();
+    c.globalAlpha = visibility;
     c.translate(pose.x, pose.y);
     c.scale(pose.direction * 1.15, 1.15);
     const paint = shade(
