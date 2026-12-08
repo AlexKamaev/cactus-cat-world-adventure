@@ -8,7 +8,7 @@ const stars = Array.from({ length: 75 }, (_, i) => ({
   y: 8 + Math.random() * 282,
   r: 1 + Math.random() * 0.8,
   phase: i * 2.39996,
-  rate: 0.8 + (i % 7) * 0.12,
+  rate: 1.6 + (i % 7) * 0.24,
 }));
 
 export const dayCycle = (() => {
@@ -158,8 +158,8 @@ export const dayCycle = (() => {
     visibility: number,
     now: number,
   ) {
-    const event = Math.floor((now - 4) / 13),
-      progress = mod(now - 4, 13) / 1.6;
+    const event = Math.floor((now - 4) / 4),
+      progress = mod(now - 4, 4) / 1.2;
     if (visibility < 0.1 || event < 0 || progress >= 1 || !glintStars.length)
       return;
     const star = glintStars[(event * 7 + 5) % glintStars.length],

@@ -1,6 +1,20 @@
 import type { Paint } from "./types";
 export const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
-export const c = canvas.getContext("2d")!;
+export let c = canvas.getContext("2d")!;
+
+/** Redirect shared drawing helpers without changing any world renderer. */
+export function withRenderTarget(
+  ctx: CanvasRenderingContext2D,
+  draw: () => void,
+) {
+  const previous = c;
+  c = ctx;
+  try {
+    draw();
+  } finally {
+    c = previous;
+  }
+}
 
 export const mod = (a: number, b: number) => ((a % b) + b) % b;
 

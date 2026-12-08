@@ -8,6 +8,13 @@
   <body>
     <main>
       <h1>🐾 Cactus Cat: World Adventure</h1>
+      <label id="mode-picker" class="level-picker" for="game-mode">
+        Режим
+        <select id="game-mode">
+          <option value="classic">Обычный забег</option>
+          <option value="story">История цивилизации</option>
+        </select>
+      </label>
       <label id="level-picker" class="level-picker" for="starting-level">
         Начать с уровня
         <select id="starting-level"></select>
@@ -24,7 +31,8 @@
       ></canvas>
       <p>Пробел / ↑ / касание — прыжок · 🐟 Рыбка возвращает сердечко</p>
       <button id="jump">ИГРАТЬ / ПРЫЖОК</button
-      ><button id="sound" class="sound" type="button" aria-pressed="true">
+      ><button id="menu" class="sound" type="button" hidden>В меню</button>
+      <button id="sound" class="sound" type="button" aria-pressed="true">
         ♫ Звук: вкл.
       </button>
     </main>

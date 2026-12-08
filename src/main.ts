@@ -1,6 +1,12 @@
 import { audio } from "./audio";
 import "./style.css";
-import { jump, frame, selectStartingWorld } from "./game";
+import {
+  jump,
+  frame,
+  selectStartingWorld,
+  selectStory,
+  returnToMenu,
+} from "./game";
 import { canvas } from "./graphics";
 import { game } from "./state";
 import { catSkins } from "./cat-skins";
@@ -17,6 +23,21 @@ skinSelect.addEventListener("change", () => {
 const levelPicker = document.querySelector<HTMLLabelElement>("#level-picker")!;
 const levelSelect =
   document.querySelector<HTMLSelectElement>("#starting-level")!;
+const modePicker = document.querySelector<HTMLLabelElement>("#mode-picker")!;
+const modeSelect = document.querySelector<HTMLSelectElement>("#game-mode")!;
+const menuButton = document.querySelector<HTMLButtonElement>("#menu")!;
+modeSelect.addEventListener("change", () => {
+  const story = modeSelect.value === "story";
+  selectStory(story);
+  if (story) levelSelect.value = "0";
+  levelPicker.hidden = story;
+});
+menuButton.addEventListener("click", () => {
+  returnToMenu();
+  modePicker.hidden = skinPicker.hidden = false;
+  levelPicker.hidden = modeSelect.value === "story";
+  menuButton.hidden = true;
+});
 for (const world of worldDefinitions)
   levelSelect.add(
     new Option(
@@ -31,6 +52,8 @@ function handleJump() {
   jump();
   levelPicker.hidden = game.state !== "menu";
   skinPicker.hidden = game.state !== "menu";
+  modePicker.hidden = game.state !== "menu";
+  menuButton.hidden = game.state === "menu";
 }
 
 window.addEventListener("keydown", (e) => {

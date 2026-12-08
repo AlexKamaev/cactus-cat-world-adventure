@@ -6,6 +6,7 @@ track.preload = "none";
 let context: AudioContext | undefined;
 let enabled = true;
 let unlocked = false;
+let storySilent = false;
 let thunderBuffer: AudioBuffer | undefined;
 const thunders = new Set<() => void>();
 function prepareThunder(ctx: AudioContext) {
@@ -27,7 +28,7 @@ function prepareThunder(ctx: AudioContext) {
 
 function unlock(): void {
   unlocked = true;
-  if (!enabled) return;
+  if (!enabled || storySilent) return;
   context ??= new AudioContext();
   prepareThunder(context);
   void context.resume().catch(() => {});
@@ -47,6 +48,7 @@ function toggle(): boolean {
 function thunder(delay: number, strength = 0.7): () => void {
   if (
     !enabled ||
+    storySilent ||
     !unlocked ||
     document.hidden ||
     !context ||
@@ -92,7 +94,14 @@ function thunder(delay: number, strength = 0.7): () => void {
 }
 
 function landing(world: number, impact: number): void {
-  if (!enabled || !unlocked || !context || context.state !== "running") return;
+  if (
+    !enabled ||
+    storySilent ||
+    !unlocked ||
+    !context ||
+    context.state !== "running"
+  )
+    return;
   const start = context.currentTime;
   const oscillator = context.createOscillator();
   const gain = context.createGain();
@@ -118,7 +127,8 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     track.pause();
     for (const stop of thunders) stop();
-  } else if (enabled && unlocked) void track.play().catch(() => {});
+  } else if (enabled && unlocked && !storySilent)
+    void track.play().catch(() => {});
 });
 
 export const audio = {
@@ -126,5 +136,13 @@ export const audio = {
   toggle,
   landing,
   thunder,
+  storyMix(pollution: number, ending = false) {
+    storySilent = ending;
+    track.volume = 0.12 * (1 - 0.8 * pollution);
+    if (ending) {
+      track.pause();
+      for (const stop of thunders) stop();
+    }
+  },
   isEnabled: () => enabled,
 };

@@ -315,6 +315,7 @@ server.stderr.on("data", (chunk) => {
     await require("./river-rendering.cjs")(page);
     await require("./rendering-budgets.cjs")(page);
     await require("./volcano.cjs")(page);
+    await require("./civilization.cjs")(browser, url);
     assert.deepEqual(errors, []);
     console.log(
       "PASS: music playback/mute, keyboard/touch, jump, five coats, 2004 legacy collision cases, six worlds and transitions, shared weather, decorative wildlife, volcanic obstacles, rendering caches, mobile layout, no browser errors.",

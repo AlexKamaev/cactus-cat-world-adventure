@@ -29,7 +29,7 @@ export interface GameState {
   invulnerable: number;
   fishes: Fish[];
   fishSpawn: number;
-  state: "menu" | "play" | "transition" | "over";
+  state: "menu" | "play" | "transition" | "over" | "ending";
   elapsed: number;
   clock: number;
   distance: number;
