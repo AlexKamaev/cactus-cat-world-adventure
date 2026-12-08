@@ -48,7 +48,7 @@ function draw(dark: number) {
     const color =
       grain.world === 1
         ? shade("#f5fcff", "#bed3ef", dark)
-        : grain.world === 0
+        : grain.world === 0 || grain.world === 5
           ? shade("#d2a16b", "#b49a85", dark)
           : grain.world === 4
             ? grain.size < 1.2

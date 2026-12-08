@@ -40,6 +40,10 @@ export const parallax = (() => {
     volcanoRocks: { rate: 0.18, span: 2035, margin: 120 },
     volcanoGround: { rate: 1, span: 1264, margin: 130 },
     volcanoForeground: { rate: 1.1, span: 1680, margin: 100 },
+    beachIslands: { rate: 0.025, span: 2240, margin: 160 },
+    beachLighthouse: { rate: 0.08, span: 4400, margin: 160 },
+    beachWaves: { rate: 0.12, span: 2134, margin: 100 },
+    beachSand: { rate: 1, span: 1219, margin: 80 },
   };
   let lastTime = NaN,
     lastTravel = NaN,

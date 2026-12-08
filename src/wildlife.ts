@@ -1,4 +1,5 @@
 import { city } from "./city";
+import { beachLife } from "./beach-life";
 import { riverLife } from "./river-life";
 import { volcanoLife } from "./volcano-life";
 import { volcanoForeground } from "./volcano";
@@ -272,6 +273,7 @@ export const backgroundLife = (() => {
     1: [snowWildlife],
     3: [riverLife],
     4: [volcanoLife],
+    5: [beachLife],
   };
   function draw({ world, dark, time, distance }: ActorFrame) {
     const scene = scenes[world];

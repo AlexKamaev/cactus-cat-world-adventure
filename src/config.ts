@@ -31,6 +31,13 @@ export const worldDefinitions = [
     obstacle: "volcanic",
     weather: "ash",
   },
+  {
+    id: "beach",
+    name: "Морское побережье",
+    icon: "🏖️",
+    obstacle: "beachCargo",
+    weather: null,
+  },
 ] as const;
 export type WorldId = (typeof worldDefinitions)[number]["id"];
 export type WeatherKind = Exclude<

@@ -32,7 +32,7 @@ export function heatHaze(dark: number) {
 }
 
 export function updatePawprints(dt: number) {
-  if (game.world !== 0 && game.world !== 1) return;
+  if (game.world !== 0 && game.world !== 1 && game.world !== 5) return;
   const boost = Math.max(0, Math.min(1, (game.speed - 320) / 1280));
   for (const print of game.pawprints) {
     print.x -= game.speed * 0.36 * dt;
@@ -56,7 +56,7 @@ export function updatePawprints(dt: number) {
 }
 
 export function drawPawprints(dark: number) {
-  if (game.world !== 0 && game.world !== 1) return;
+  if (game.world !== 0 && game.world !== 1 && game.world !== 5) return;
   c.save();
   const color =
     game.world === 1
@@ -72,7 +72,13 @@ export function drawPawprints(dark: number) {
 }
 
 export function catShadow(dark: number) {
-  if (game.world !== 0 && game.world !== 1 && game.world !== 4) return;
+  if (
+    game.world !== 0 &&
+    game.world !== 1 &&
+    game.world !== 4 &&
+    game.world !== 5
+  )
+    return;
   const { dx, opacity } = dayCycle.shadowAt(
     dayCycle.sample(game.elapsed),
     133,

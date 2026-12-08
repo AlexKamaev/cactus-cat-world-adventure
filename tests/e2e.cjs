@@ -253,7 +253,8 @@ server.stderr.on("data", (chunk) => {
       [120, 2],
       [180, 3],
       [240, 4],
-      [300, 0],
+      [300, 5],
+      [360, 0],
     ]) {
       await page.evaluate((seconds) => {
         const { game, update } = window.api;
@@ -316,7 +317,7 @@ server.stderr.on("data", (chunk) => {
     await require("./volcano.cjs")(page);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: music playback/mute, keyboard/touch, jump, five coats, 2004 legacy collision cases, five worlds and transitions, shared weather, decorative wildlife, volcanic obstacles, rendering caches, mobile layout, no browser errors.",
+      "PASS: music playback/mute, keyboard/touch, jump, five coats, 2004 legacy collision cases, six worlds and transitions, shared weather, decorative wildlife, volcanic obstacles, rendering caches, mobile layout, no browser errors.",
     );
   } finally {
     await browser?.close();

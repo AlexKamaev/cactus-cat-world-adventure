@@ -1,6 +1,7 @@
 import type { Obstacle, LightingState } from "./types";
 import { G, W, worldDefinitions } from "./config";
 import { volcanicObstacle } from "./volcano-obstacles";
+import { beachObstacle, createBeachObstacle } from "./beach-obstacles";
 import { line, ellipse, c, shade, tri, rect } from "./graphics";
 import { dayCycle } from "./day-cycle";
 
@@ -259,16 +260,20 @@ export const obstacleSystem = (() => {
     { type: "barrier", render: barrier },
     { type: "riverWood", render: riverWood },
     { type: "volcanic", render: volcanicObstacle },
+    { type: "beachCargo", render: beachObstacle },
   ];
   const types = Object.fromEntries(kinds.map((kind) => [kind.type, kind]));
   function create(world: number, x: number) {
+    const variant = nextVariant++ % 5;
+    if (worldDefinitions[world].obstacle === "beachCargo")
+      return createBeachObstacle(x, variant);
     const h = [36, 55, 75, 100, 120][Math.floor(Math.random() * 5)];
     return {
       type: worldDefinitions[world].obstacle,
       x,
       h,
       w: h < 60 ? 18 : 28,
-      variant: nextVariant++ % 5,
+      variant,
     };
   }
   function hitbox(o: Obstacle) {

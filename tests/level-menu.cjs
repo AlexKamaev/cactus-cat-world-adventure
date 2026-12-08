@@ -12,7 +12,7 @@ module.exports = async function checkLevelMenu(browser, url) {
     });
     await page.goto(url);
     const worldCount = await page.locator("#starting-level option").count();
-    assert.equal(worldCount, 5);
+    assert.equal(worldCount, 6);
     for (let world = 0; world < worldCount; world++) {
       await page.goto(url);
       await page.locator("#starting-level").selectOption(String(world));
