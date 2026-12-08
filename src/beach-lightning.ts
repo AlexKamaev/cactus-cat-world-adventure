@@ -124,7 +124,7 @@ function draw(eligible: boolean, nightIndex: number, nowMs: number) {
     night = nightIndex;
     const guaranteed = firstNightPending;
     firstNightPending = false;
-    remaining = guaranteed || random() < 0.7 ? 1 + Math.floor(random() * 5) : 0;
+    remaining = guaranteed || random() < 0.7 ? 3 + Math.floor(random() * 3) : 0;
     availableVariants = bolts.map((_, index) => index);
     for (let i = availableVariants.length - 1; i > 0; i--) {
       const j = Math.floor(random() * (i + 1));
