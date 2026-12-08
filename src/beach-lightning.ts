@@ -40,7 +40,8 @@ const snapshot = document.createElement("canvas");
 snapshot.width = W;
 snapshot.height = H;
 const snapshotContext = snapshot.getContext("2d")!;
-let seed = 9137;
+let seed = crypto.getRandomValues(new Uint32Array(1))[0];
+let firstNightPending = true;
 const random = () => {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
   return seed / 4294967296;
@@ -61,7 +62,8 @@ function restore() {
   c.drawImage(snapshot, 0, 0);
   c.restore();
 }
-function reset() {
+function reset(newRun = false) {
+  if (newRun) firstNightPending = true;
   generation++;
   if (timer !== undefined) clearTimeout(timer);
   timer = undefined;
@@ -85,7 +87,9 @@ function draw(eligible: boolean, nightIndex: number, nowMs: number) {
   }
   if (night !== nightIndex) {
     night = nightIndex;
-    remaining = random() < 0.7 ? (random() < 0.2 ? 2 : 1) : 0;
+    const guaranteed = firstNightPending;
+    firstNightPending = false;
+    remaining = guaranteed || random() < 0.7 ? (random() < 0.2 ? 2 : 1) : 0;
     nextStrike = nowMs + 2500 + random() * 6000;
   }
   const now = performance.now();

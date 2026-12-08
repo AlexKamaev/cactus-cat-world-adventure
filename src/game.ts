@@ -28,7 +28,7 @@ export function selectStartingWorld(world: number) {
   )
     return;
   startingWorld = world;
-  beachLightning.reset();
+  beachLightning.reset(true);
   game.world = game.previousWorld = world;
   game.elapsed = world * 60;
   city.reset();
@@ -38,7 +38,7 @@ export function jump() {
   audio.unlock();
   if (game.state === "transition") return;
   if (game.state !== "play") {
-    beachLightning.reset();
+    beachLightning.reset(true);
     game.state = "play";
     obstacleSystem.reset();
     city.reset();
