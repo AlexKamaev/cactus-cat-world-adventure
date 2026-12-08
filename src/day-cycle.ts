@@ -1,5 +1,5 @@
 import type { LightingState, Paint, CelestialBody } from "./types";
-import { W, G, H } from "./config";
+import { W, G, H, DAY_NIGHT_SECONDS } from "./config";
 import { mod, createLinearGradientCache } from "./graphics";
 const skyGradient = createLinearGradientCache(0, 0, 0, G, [0, 1]);
 
@@ -13,14 +13,14 @@ const stars = Array.from({ length: 75 }, (_, i) => ({
 
 export const dayCycle = (() => {
   const timing = {
-    duration: 60,
-    sunsetStart: 19,
-    sunsetPeak: 26,
-    nightStart: 38,
-    dawnStart: 53,
-    dawnPeak: 57,
-    sunReset: 45,
-    moonStart: 34,
+    duration: DAY_NIGHT_SECONDS * 2,
+    sunsetStart: DAY_NIGHT_SECONDS * 0.7,
+    sunsetPeak: DAY_NIGHT_SECONDS * 0.8,
+    nightStart: DAY_NIGHT_SECONDS,
+    dawnStart: DAY_NIGHT_SECONDS * 1.8,
+    dawnPeak: DAY_NIGHT_SECONDS * 1.9,
+    sunReset: DAY_NIGHT_SECONDS * 1.5,
+    moonStart: DAY_NIGHT_SECONDS * 0.9,
   };
   const palette = {
     day: ["83ccef", "fff0c2"],
@@ -200,7 +200,11 @@ export const dayCycle = (() => {
       meteorPlan =
         Math.random() < 0.55
           ? {
-              start: now + 3 + Math.random() * 8,
+              start:
+                now +
+                0.6 +
+                Math.random() *
+                  Math.max(0, timing.dawnStart - timing.nightStart - 1.8),
               duration: 0.9 + Math.random() * 0.3,
               x: 80 + Math.random() * 420,
               y: 105 + Math.random() * 30,
@@ -314,5 +318,10 @@ export const dayCycle = (() => {
     }
     ctx.restore();
   }
-  return { sample, draw, shadowAt };
+  return {
+    sample,
+    draw,
+    shadowAt,
+    nightDuration: timing.dawnStart - timing.nightStart,
+  };
 })();

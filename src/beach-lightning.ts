@@ -1,8 +1,10 @@
 import { canvas, c } from "./graphics";
 import { W, H } from "./config";
 import { audio } from "./audio";
+import { dayCycle } from "./day-cycle";
 
 const DURATION_MS = 100;
+const intervalScale = Math.min(1, dayCycle.nightDuration / 15);
 const bolts = Array.from({ length: 8 }, (_, variant) => {
   const sprite = document.createElement("canvas");
   sprite.width = 224;
@@ -133,7 +135,7 @@ function draw(eligible: boolean, nightIndex: number, nowMs: number) {
         availableVariants[i],
       ];
     }
-    nextStrike = nowMs + 1000 + random() * 1000;
+    nextStrike = nowMs + (1000 + random() * 1000) * intervalScale;
   }
   const now = performance.now();
   if (expiresAt > 0 && now >= expiresAt) {
@@ -144,7 +146,7 @@ function draw(eligible: boolean, nightIndex: number, nowMs: number) {
   }
   if (!expiresAt && remaining > 0 && nowMs >= nextStrike) {
     remaining--;
-    nextStrike = nowMs + 1800 + random() * 1200;
+    nextStrike = nowMs + (1800 + random() * 1200) * intervalScale;
     bolt = bolts[availableVariants.pop()!];
     x = 120 + random() * (W - 440);
     expiresAt = now + DURATION_MS;

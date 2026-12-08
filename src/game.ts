@@ -232,7 +232,7 @@ export function frame(t: number) {
     audio.storyMix(civilization.current.pollution);
   wind.sample(game.speed, game.clock, game.distance);
   const lighting = dayCycle.sample(game.elapsed),
-    p = lighting.phase,
+    p = game.elapsed % 60,
     dark = lighting.dark;
   const weatherState = weather.supports(game.world)
     ? weather.sample(game.speed, game.clock, game.distance)

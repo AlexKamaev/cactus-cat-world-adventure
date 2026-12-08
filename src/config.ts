@@ -47,3 +47,5 @@ export type WeatherKind = Exclude<
 export const worlds = worldDefinitions.map((world) => world.name);
 export const MAX_LIVES = 3,
   TRANSITION_SECONDS = 5;
+// Temporary test pace: ten seconds per day/night, twenty seconds per full cycle.
+export const DAY_NIGHT_SECONDS = 10;
