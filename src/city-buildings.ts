@@ -7,12 +7,6 @@ function hash(value: number) {
   h = Math.imul(h ^ (h >>> 16), 0x45d9f3b);
   return (h ^ (h >>> 16)) >>> 0;
 }
-function sign(label: string, x: number, y: number, color: string, size = 14) {
-  c.fillStyle = color;
-  c.font = `bold ${size}px system-ui`;
-  c.textAlign = "center";
-  c.fillText(label, x, y);
-}
 function windowPane(
   x: number,
   y: number,
@@ -136,7 +130,6 @@ export function storefront(x: number, kind: number, dark: number) {
     for (const dx of [36, 192]) rect(x + dx, base - 87, 6, 87, trim);
     rect(x, base - 97, 226, 15, shade("#c64f55", "#945764", dark));
     rect(x + 5, base - 82, 216, 4, shade("#efdfbb", "#c9bf9c", dark));
-    sign("ЗАПРАВКА", x + 113, base - 85, "#fff0cc", 12);
     for (const dx of [116, 165]) {
       rect(x + dx - 5, base - 4, 36, 4, trim);
       rect(x + dx, base - 44, 25, 40, "#bb5961");
@@ -157,8 +150,6 @@ export function storefront(x: number, kind: number, dark: number) {
     }
     rect(x + 222, base - 128, 5, 128, trim);
     rect(x + 208, base - 129, 35, 42, "#b6535c");
-    sign("95", x + 225, base - 111, "#fff1be", 12);
-    sign("98", x + 225, base - 94, "#fff1be", 12);
     return;
   }
   if (kind === 2) {
@@ -177,7 +168,6 @@ export function storefront(x: number, kind: number, dark: number) {
       rect(x + dx - 3, base - 83, 16, 8, trim);
     }
     rect(x + 74, base - 57, 25, 57, trim);
-    sign("БАНК", x + 87, base - 97, trim);
     return;
   }
   if (kind === 0) {
@@ -187,7 +177,6 @@ export function storefront(x: number, kind: number, dark: number) {
     windowPane(x + 20, base - 60, 53, 43, dark, 21);
     rect(x + 90, base - 60, 30, 60, trim);
     circle(x + 87, base - 83, 16, shade("#668f89", "#4b676d", dark));
-    sign("КАФЕ", x + 87, base - 79, "#fff0cf", 11);
     for (let i = 0; i < 10; i++) {
       rect(x + 8 + i * 16, base - 66, 16, 8, i % 2 ? "#eee0bf" : "#6b9c91");
       ellipse(x + 16 + i * 16, base - 57, 8, 4, i % 2 ? "#eee0bf" : "#6b9c91");
@@ -213,7 +202,6 @@ export function storefront(x: number, kind: number, dark: number) {
         );
     rect(x - 2, base - 155, 191, 8, trim);
     rect(x + 12, base - 94, 160, 28, "#543f53");
-    sign("РЕСТОРАН", x + 92, base - 74, "#edce8c", 15);
     for (const dx of [24, 116]) {
       circle(x + dx + 20, base - 39, 21, trim);
       windowPane(x + dx, base - 40, 40, 30, dark, dx);

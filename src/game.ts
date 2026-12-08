@@ -10,22 +10,18 @@ import { updatePawprints, heatHaze, drawPawprints, catShadow } from "./effects";
 import { collisionSystem } from "./collisions";
 import { dayCycle } from "./day-cycle";
 import { weather } from "./weather";
-import { c, rect } from "./graphics";
+import { c } from "./graphics";
 import { snowAurora, iceGlints } from "./snow";
 import { landscape } from "./scenery";
 import { backgroundLife } from "./wildlife";
 import { fish, cat } from "./sprites";
-import { text, transitionScene } from "./hud";
+import { drawHud, transitionScene } from "./hud";
 import { beachLightning } from "./beach-lightning";
 import { wind } from "./wind";
 import { drawCloudShadows } from "./cloud-shadows";
 import { civilization } from "./civilization";
 import { gradeWorld, gradedForeground } from "./story-color";
-import {
-  drawCivilization,
-  drawStoryCaption,
-  drawStoryEnding,
-} from "./story-scenery";
+import { drawCivilization, drawStoryEnding } from "./story-scenery";
 
 let startingWorld = 0;
 const maxLives = () => (civilization.enabled ? 9 : MAX_LIVES);
@@ -257,60 +253,8 @@ export function frame(t: number) {
   else drawForeground();
   c.save();
   if (storyActive) c.filter = `saturate(${civilization.current.saturation})`;
-  rect(10, 10, 940, 82, "#241c35bb");
-  text("СЧЁТ " + game.score, 26, 40);
-  text(
-    "♥".repeat(game.lives) + "♡".repeat(maxLives() - game.lives),
-    28,
-    120,
-    30,
-    "left",
-    "#ff839a",
-  );
-  text("СКОРОСТЬ ×" + (game.speed / 320).toFixed(1), 26, 70, 17);
-  text(
-    "ДЕНЬ " + (Math.floor(game.elapsed / 60) + 1) + " • " + worlds[game.world],
-    480,
-    40,
-    20,
-    "center",
-  );
-  text(lighting.label, 480, 70, 17, "center");
-  text("РЕКОРД " + Math.max(game.best, game.score), 934, 40, 20, "right");
-  text(
-    (storyActive ? "Следующая эпоха: " : "Новый мир: ") +
-      Math.ceil(60 - p) +
-      " с",
-    934,
-    70,
-    16,
-    "right",
-  );
-  if (storyActive) drawStoryCaption();
+  drawHud(maxLives());
   if (game.state === "transition") transitionScene();
-  else if (game.state !== "play" && game.state !== "ending") {
-    rect(210, 135, 540, 185, "#39233dee");
-    text(
-      game.state === "menu" ? "ПРИКЛЮЧЕНИЯ КОТА" : "ИГРА ОКОНЧЕНА",
-      480,
-      190,
-      32,
-      "center",
-      "#ffcf89",
-    );
-    text(
-      game.state === "menu"
-        ? storyActive
-          ? "ИСТОРИЯ ЦИВИЛИЗАЦИИ · 6 ЭПОХ"
-          : "Старт: " + worlds[game.world]
-        : "Твой результат: " + game.score,
-      480,
-      237,
-      19,
-      "center",
-    );
-    text("НАЖМИ ПРОБЕЛ ИЛИ ЭКРАН", 480, 281, 17, "center", "#ffcf89");
-  }
   c.restore();
   beachLightning.draw(
     !storyActive &&

@@ -76,5 +76,9 @@ const soundButton = document.querySelector<HTMLButtonElement>("#sound")!;
 soundButton.addEventListener("click", () => {
   const enabled = audio.toggle();
   soundButton.setAttribute("aria-pressed", String(enabled));
-  soundButton.textContent = enabled ? "♫ Звук: вкл." : "♫ Звук: выкл.";
+  soundButton.textContent = enabled ? "♫" : "♩";
+  soundButton.setAttribute(
+    "aria-label",
+    enabled ? "Выключить звук" : "Включить звук",
+  );
 });

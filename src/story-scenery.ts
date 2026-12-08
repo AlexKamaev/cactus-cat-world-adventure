@@ -68,9 +68,6 @@ function bake(kind: Landmark) {
     x.stroke();
     box(140, 208, 44, 12, "#414747");
     box(25, 204, 70, 16, "#8d593e");
-    x.fillStyle = "#ece0b1";
-    x.font = "bold 10px sans-serif";
-    x.fillText("БЕНЗИН", 29, 216);
   } else {
     box(25, 176, 235, 44, "#666957");
     box(43, 158, 194, 28, "#7c8068");
@@ -224,21 +221,6 @@ export function drawCivilization(
   c.restore();
 }
 
-export function drawStoryCaption() {
-  const era = civilization.current;
-  c.save();
-  c.fillStyle = "#191b1dcc";
-  c.fillRect(20, H - 49, 920, 35);
-  c.fillStyle = "#eee9de";
-  c.font = "bold 15px system-ui";
-  c.textAlign = "left";
-  c.fillText(era.title, 34, H - 26);
-  c.globalAlpha = era.captionOpacity;
-  c.font = "14px system-ui";
-  c.fillText(era.caption, 295, H - 26);
-  c.restore();
-}
-
 export function drawStoryEnding(seconds: number) {
   c.save();
   // One deliberate flash, followed by the distant blast and an expanding front.
@@ -268,16 +250,5 @@ export function drawStoryEnding(seconds: number) {
   }
   c.fillStyle = `rgba(0,0,0,${Math.max(0, Math.min(1, (seconds - 1.8) / 1.4))})`;
   c.fillRect(0, 0, W, H);
-  if (seconds > 4) {
-    c.globalAlpha = Math.min(1, (seconds - 4) / 2);
-    c.textAlign = "center";
-    c.fillStyle = "#dedede";
-    c.font = "bold 27px system-ui";
-    c.fillText("ЗДЕСЬ БЫЛ ЖИВОЙ МИР", W / 2, 214);
-    c.font = "17px system-ui";
-    c.fillText("Конец истории", W / 2, 255);
-    if (seconds >= 8)
-      c.fillText("Пробел — начать заново · В меню — выбрать режим", W / 2, 310);
-  }
   c.restore();
 }

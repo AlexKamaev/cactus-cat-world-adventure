@@ -7,7 +7,6 @@
   </head>
   <body>
     <main>
-      <h1>🐾 Cactus Cat: World Adventure</h1>
       <label id="mode-picker" class="level-picker" for="game-mode">
         Режим
         <select id="game-mode">
@@ -29,11 +28,18 @@
         height="480"
         aria-label="Игра про бегущего кота"
       ></canvas>
-      <p>Пробел / ↑ / касание — прыжок · 🐟 Рыбка возвращает сердечко</p>
-      <button id="jump">ИГРАТЬ / ПРЫЖОК</button
-      ><button id="menu" class="sound" type="button" hidden>В меню</button>
-      <button id="sound" class="sound" type="button" aria-pressed="true">
-        ♫ Звук: вкл.
+      <button id="jump" aria-label="Играть / прыгнуть">↑</button
+      ><button id="menu" class="sound" type="button" aria-label="В меню" hidden>
+        ⌂
+      </button>
+      <button
+        id="sound"
+        class="sound"
+        type="button"
+        aria-pressed="true"
+        aria-label="Выключить звук"
+      >
+        ♫
       </button>
     </main>
     <script type="module" src="/src/main.ts"></script>
