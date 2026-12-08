@@ -1,5 +1,6 @@
 import { c, rect, line, circle, ellipse, tri, shade } from "./graphics";
 import { G, W } from "./config";
+import { wind } from "./wind";
 
 function hash(value: number) {
   let h = Math.imul(value + 113, 0x45d9f3b);
@@ -239,7 +240,7 @@ export function burningBin(x: number, dark: number, time: number) {
     line(x + dx, base - 21, x + dx, base - 4, 1, "#92a097");
   rect(x - 15, base - 29, 30, 5, "#39484d");
   for (let i = 0; i < 4; i++) {
-    const sway = Math.sin(time * (8 + i) + i * 2) * 4,
+    const sway = Math.sin(time * (8 + i) + i * 2) * 4 + wind.current.bend * 2,
       height = 17 + Math.sin(time * 11 + i) * 7;
     const fx = x - 10 + i * 6;
     tri(
@@ -257,7 +258,7 @@ export function burningBin(x: number, dark: number, time: number) {
     c.save();
     c.globalAlpha = (1 - age) * 0.23;
     ellipse(
-      x + Math.sin(age * 4 + i) * 8 + age * 18,
+      x + Math.sin(age * 4 + i) * 8 + age * wind.current.drift * 1.2,
       base - 45 - age * 65,
       7 + age * 14,
       5 + age * 10,

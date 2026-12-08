@@ -1,5 +1,6 @@
 import { c, line, shade } from "./graphics";
 import { G, W } from "./config";
+import { wind } from "./wind";
 
 type LeafColor = "green" | "highlight";
 interface Crown {
@@ -113,6 +114,7 @@ export function drawRiverTree(
   c.save();
   c.translate(x, G - 25 - (2 - layer) * 8);
   c.scale(tree.scale, tree.scale);
+  c.transform(1, 0, -wind.current.bend * 0.008, 1, 0, 0);
   line(0, 0, lean, -height + 26, variant === 3 ? 7 : 11, trunk);
   c.strokeStyle = trunk;
   c.lineWidth = 4;

@@ -11,6 +11,7 @@ import {
 } from "./graphics";
 import { W, H, G } from "./config";
 import { parallax } from "./parallax";
+import { wind } from "./wind";
 
 function polygon(points: readonly (readonly number[])[]) {
   const path = new Path2D();
@@ -220,7 +221,7 @@ export function volcanoForeground(
     c.save();
     c.globalAlpha = (1 - rise) * 0.1;
     ellipse(
-      x + rise * 10,
+      x + rise * wind.current.bend * 7,
       G + 4 - rise * 36,
       5 + rise * 11,
       3 + rise * 7,

@@ -3,6 +3,7 @@ import { c, rect, line, ellipse, circle, tri, shade, mod } from "./graphics";
 import { W, H, G } from "./config";
 import { parallax } from "./parallax";
 import type { WeatherFrame } from "./types";
+import { wind } from "./wind";
 
 function grassPath(dark: number, time: number, travel: number) {
   const view = parallax.sample(180, travel);
@@ -16,7 +17,9 @@ function grassPath(dark: number, time: number, travel: number) {
   for (let i = 0; i < 46; i++) {
     const x = view.x("riverGrass", i * 23),
       height = 4 + ((i * 7) % 6),
-      sway = Math.sin(time * 1.8 + i) * 1.1;
+      sway =
+        Math.sin(time * 1.8 + i) * (0.85 + 0.3 * wind.current.gust) +
+        wind.current.bend * 0.6;
     const left = blades[i % 3 ? 0 : 1],
       right = blades[i % 3 ? 3 : 2];
     left.moveTo(x, G + 2);
@@ -75,7 +78,9 @@ function reeds(x: number, dark: number, time: number, index: number) {
   for (let j = 0; j < 7; j++) {
     const base = x + j * 5,
       height = 24 + ((j * 13 + index * 7) % 28),
-      sway = Math.sin(time * 1.4 + index + j * 0.4) * 3;
+      sway =
+        Math.sin(time * 1.4 + index + j * 0.4) * (2 + wind.current.gust) +
+        wind.current.bend * 2;
     line(base, root, base + sway, root - height, 1.5, green);
     line(base, root - 2, base - 9 + sway, root - height * 0.65, 2, green);
     if (j % 2 === 0)

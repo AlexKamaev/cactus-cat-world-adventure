@@ -2,6 +2,7 @@ import type { Paint, WeatherFrame } from "./types";
 import { W, H, worldDefinitions, type WeatherKind } from "./config";
 import { shade, createLinearGradientCache } from "./graphics";
 import { fogSprite } from "./fog-sprite";
+import { wind } from "./wind";
 
 export const weather = createWeatherSystem(W, H);
 
@@ -130,12 +131,7 @@ function createWeatherSystem(width: number, height: number) {
   function sample(runSpeed: number, time: number, travel: number) {
     if (runSpeed === lastSpeed && time === lastTime && travel === lastDistance)
       return state;
-    const boost = Math.max(0, Math.min(1, (runSpeed - 320) / 1280)),
-      windTime = time + travel / 700;
-    const gust =
-      (0.55 +
-        0.45 * (0.5 + 0.5 * Math.sin(time * 0.65 + Math.sin(time * 0.21)))) *
-      (1 + 1.15 * boost);
+    const { boost, gust, windTime } = wind.sample(runSpeed, time, travel);
     const count = Math.round(150 + 410 * boost);
     for (let i = 0; i < count; i++) {
       const seed = seeds[i],

@@ -17,6 +17,8 @@ import { backgroundLife } from "./wildlife";
 import { fish, cat } from "./sprites";
 import { text, transitionScene } from "./hud";
 import { beachLightning } from "./beach-lightning";
+import { wind } from "./wind";
+import { drawCloudShadows } from "./cloud-shadows";
 
 let startingWorld = 0;
 export function selectStartingWorld(world: number) {
@@ -86,6 +88,7 @@ export function update(dt: number) {
   game.speed = Math.min(1600, 320 + (game.elapsed % 60) * 22);
   game.distance += game.speed * dt;
   game.score = Math.floor(game.distance / 10);
+  wind.sample(game.speed, game.clock, game.distance);
   game.landingTime = Math.max(0, game.landingTime - dt);
   landingEffects.update(dt, game.speed);
   const motion = stepJump(game.y, game.vy, dt);
@@ -154,6 +157,7 @@ export function frame(t: number) {
     );
     if (game.transitionTime >= TRANSITION_SECONDS) game.state = "play";
   }
+  wind.sample(game.speed, game.clock, game.distance);
   const lighting = dayCycle.sample(game.elapsed),
     p = lighting.phase,
     dark = lighting.dark;
@@ -163,6 +167,7 @@ export function frame(t: number) {
   dayCycle.draw(c, lighting, game.clock);
   snowAurora(dark);
   landscape(dark, weatherState);
+  drawCloudShadows(dark, game.clock, game.distance);
   if (game.world === 2) city.haze(dark, p, false);
   heatHaze(dark);
   backgroundLife.draw({

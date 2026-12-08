@@ -13,6 +13,7 @@ import { W, G, H } from "./config";
 import { game } from "./state";
 import { dayCycle } from "./day-cycle";
 import { parallax } from "./parallax";
+import { wind } from "./wind";
 const groundGradient = createLinearGradientCache(0, G, 0, H, [0, 0.5, 1]);
 const auroraGradients = Array.from({ length: 3 }, () =>
   createLinearGradientCache(0, 105, 0, 246, [0, 0.48, 1]),
@@ -74,6 +75,10 @@ function snowyPine(
   depth: number,
 ) {
   if (x + h * 0.275 < -2 || x - h * 0.275 > W + 2) return;
+  c.save();
+  c.translate(x, base);
+  c.transform(1, 0, -wind.current.bend * 0.004, 1, 0, 0);
+  c.translate(-x, -base);
   rect(x - 4, base - h * 0.3, 8, h * 0.3, shade("#7e6d6a", "#454b65", dark));
   const needles = shade(
     depth ? "#417c78" : "#86a9b8",
@@ -103,6 +108,7 @@ function snowyPine(
     c.closePath();
     c.fill();
   }
+  c.restore();
 }
 
 function frozenLake(x: number, dark: number) {
@@ -204,7 +210,10 @@ function snowyCabin(x: number, dark: number) {
     c.save();
     c.globalAlpha = (1 - rise) * 0.15;
     ellipse(
-      41 + Math.sin(game.clock * 0.7 + i) * 7 - rise * 14,
+      41 +
+        Math.sin(game.clock * 0.7 + i) * 7 -
+        rise * 14 +
+        wind.current.bend * rise * 8,
       -119 - rise * 52,
       6 + rise * 9,
       4 + rise * 8,

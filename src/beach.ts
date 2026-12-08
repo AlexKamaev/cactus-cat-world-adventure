@@ -10,6 +10,7 @@ import {
 import { W, H, G } from "./config";
 import { parallax } from "./parallax";
 import { beachShips } from "./beach-ships";
+import { wind } from "./wind";
 
 function polygon(points: number[][]) {
   const p = new Path2D();
@@ -137,7 +138,10 @@ export function beachLandscape(
   beachShips(dark, phase, time, travel);
   for (let i = 0; i < 22; i++) {
     const x = view.x("beachWaves", i * 97) + Math.sin(time * 0.3 + i) * 8,
-      y = 253 + (i % 5) * 22 + Math.sin(time * 0.9 + i) * 2;
+      y =
+        253 +
+        (i % 5) * 22 +
+        Math.sin(time * 0.9 + i) * (1.5 + wind.current.gust * 0.5);
     if (x < -110 || x > W + 110) continue;
     c.save();
     c.translate(x, y);
@@ -148,7 +152,7 @@ export function beachLandscape(
     c.restore();
   }
   lighthouse(view.x("beachLighthouse", 780), dark, time);
-  const surge = Math.sin(time * 0.8) * 3;
+  const surge = Math.sin(time * 0.8) * (2 + wind.current.gust);
   c.save();
   c.translate(0, G - 18 + surge);
   c.fillStyle = shade("#c5c69c", "#6a7e8f", dark);

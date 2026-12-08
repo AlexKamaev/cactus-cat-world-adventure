@@ -14,6 +14,7 @@ import {
 import { W, H, G } from "./config";
 import { parallax } from "./parallax";
 import { dayCycle } from "./day-cycle";
+import { wind } from "./wind";
 const fogGradient = createLinearGradientCache(0, 0, 0, H, [0, 0.65, 1]);
 
 interface Puff {
@@ -69,7 +70,7 @@ function update(dt: number, time: number, travel: number, dark = 0) {
   for (const puff of puffs)
     if (puff.age < puff.life) {
       puff.age += dt * (1 + dark * 0.4);
-      puff.x += puff.vx * dt;
+      puff.x += (puff.vx + wind.current.drift * 0.35) * dt;
       puff.y += puff.vy * dt;
       puff.size += dt * 14;
     }

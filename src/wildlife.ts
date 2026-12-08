@@ -1,5 +1,6 @@
 import { city } from "./city";
 import { beachLife } from "./beach-life";
+import { wind } from "./wind";
 import { riverLife } from "./river-life";
 import { volcanoLife } from "./volcano-life";
 import { volcanoForeground } from "./volcano";
@@ -140,11 +141,14 @@ export const backgroundLife = (() => {
 
   function desertDetails(dark: number, time: number, travel: number) {
     {
-      const x = mod(2300 - time * 180, 4400) - 60,
+      const x = mod(2300 - wind.current.windTime * 150, 4400) - 60,
         radius = 11;
       c.save();
-      c.translate(x, G + 13 - Math.abs(Math.sin(time * 5)) * 4);
-      c.rotate(-time * 4);
+      c.translate(
+        x,
+        G + 13 - Math.abs(Math.sin(time * 5)) * (3 + wind.current.gust),
+      );
+      c.rotate(-wind.current.windTime * 3.5);
       c.strokeStyle = shade("#9c784d", "#a28c80", dark);
       c.lineWidth = 1;
       c.globalAlpha = 0.75;
