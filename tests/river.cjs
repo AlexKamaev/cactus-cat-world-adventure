@@ -38,7 +38,7 @@ module.exports = async function checkRiver(page) {
         Object.assign(game, {
           state: "play",
           world: 3,
-          elapsed: 185,
+          elapsed: 65,
           clock,
           distance: 0,
           y: 0,

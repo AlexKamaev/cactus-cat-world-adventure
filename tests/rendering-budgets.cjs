@@ -11,7 +11,7 @@ module.exports = async function checkRenderingCaches(page) {
       Object.assign(game, {
         state: "play",
         world,
-        elapsed: world * 60 + 44,
+        elapsed: world * 20 + 14,
         clock: 100,
         distance: 35000,
         last: null,

@@ -7,7 +7,7 @@ module.exports = async function checkRiverRendering(page) {
     Object.assign(game, {
       state: "play",
       world: 3,
-      elapsed: 224,
+      elapsed: 74,
       clock: 100,
       distance: 35000,
       last: null,

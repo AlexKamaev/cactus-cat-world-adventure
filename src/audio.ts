@@ -1,3 +1,4 @@
+import { createMusicDecay } from "./music-decay";
 /** Starts only in a user gesture; browser audio failure never interrupts the game. */
 const track = new Audio(`${import.meta.env.BASE_URL}audio/theme.mp3`);
 track.loop = true;
@@ -7,6 +8,14 @@ let context: AudioContext | undefined;
 let enabled = true;
 let unlocked = false;
 let storySilent = false;
+let musicPollution = 0;
+let decay: ReturnType<typeof createMusicDecay> | undefined;
+function updateDecay() {
+  decay?.(
+    musicPollution,
+    enabled && unlocked && !storySilent && !document.hidden,
+  );
+}
 let thunderBuffer: AudioBuffer | undefined;
 const thunders = new Set<() => void>();
 function prepareThunder(ctx: AudioContext) {
@@ -30,6 +39,8 @@ function unlock(): void {
   unlocked = true;
   if (!enabled || storySilent) return;
   context ??= new AudioContext();
+  decay ??= createMusicDecay(context, track);
+  updateDecay();
   prepareThunder(context);
   void context.resume().catch(() => {});
   void track.play().catch(() => {});
@@ -42,6 +53,7 @@ function toggle(): boolean {
     track.pause();
     for (const stop of thunders) stop();
   }
+  updateDecay();
   return enabled;
 }
 
@@ -124,6 +136,7 @@ function landing(world: number, impact: number): void {
 }
 
 document.addEventListener("visibilitychange", () => {
+  updateDecay();
   if (document.hidden) {
     track.pause();
     for (const stop of thunders) stop();
@@ -137,7 +150,9 @@ export const audio = {
   landing,
   thunder,
   storyMix(pollution: number, ending = false) {
+    musicPollution = pollution;
     storySilent = ending;
+    updateDecay();
     track.volume = 0.12 * (1 - 0.8 * pollution);
     if (ending) {
       track.pause();

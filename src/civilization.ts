@@ -1,6 +1,6 @@
-import { worlds } from "./config";
+import { worlds, LEVEL_SECONDS } from "./config";
 
-export const WORLD_SECONDS = 60;
+export const WORLD_SECONDS = LEVEL_SECONDS;
 export const EPOCH_SECONDS = worlds.length * WORLD_SECONDS;
 export const STORY_DURATION = 6 * EPOCH_SECONDS;
 export const NUCLEAR_SECONDS = 8;

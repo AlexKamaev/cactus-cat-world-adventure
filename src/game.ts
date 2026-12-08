@@ -5,7 +5,13 @@ import { landingEffects } from "./landing-effects";
 import type { Obstacle, Fish } from "./types";
 import { game } from "./state";
 import { obstacleSystem } from "./obstacles";
-import { MAX_LIVES, W, TRANSITION_SECONDS, worlds } from "./config";
+import {
+  MAX_LIVES,
+  W,
+  TRANSITION_SECONDS,
+  worlds,
+  LEVEL_SECONDS,
+} from "./config";
 import { updatePawprints, heatHaze, drawPawprints, catShadow } from "./effects";
 import { collisionSystem } from "./collisions";
 import { dayCycle } from "./day-cycle";
@@ -41,7 +47,7 @@ export function returnToMenu() {
   game.state = "menu";
   game.lives = maxLives();
   game.world = game.previousWorld = civilization.enabled ? 0 : startingWorld;
-  game.elapsed = game.world * 60;
+  game.elapsed = game.world * LEVEL_SECONDS;
   game.obstacles = [];
   game.fishes = [];
   game.y = game.vy = 0;
@@ -59,7 +65,7 @@ export function selectStartingWorld(world: number) {
   startingWorld = world;
   beachLightning.reset(true);
   game.world = game.previousWorld = world;
-  game.elapsed = world * 60;
+  game.elapsed = world * LEVEL_SECONDS;
   city.reset();
 }
 
@@ -79,7 +85,7 @@ export function jump() {
     landingEffects.reset();
     game.distance = game.score = game.y = game.vy = 0;
     game.world = game.previousWorld = civilization.enabled ? 0 : startingWorld;
-    game.elapsed = game.world * 60;
+    game.elapsed = game.world * LEVEL_SECONDS;
     game.transitionTime = game.landingTime = 0;
     game.speed = 320;
     game.obstacles = [];
@@ -107,13 +113,13 @@ export function update(dt: number) {
   }
   if (civilization.enabled) game.elapsed = civilization.elapsed;
   else game.elapsed += dt;
-  let next = Math.floor(game.elapsed / 60) % worlds.length;
+  let next = Math.floor(game.elapsed / LEVEL_SECONDS) % worlds.length;
   if (next !== game.world) {
     beachLightning.reset();
     game.previousWorld = game.world;
     game.world = next;
     if (!civilization.enabled)
-      game.elapsed = Math.floor(game.elapsed / 60) * 60;
+      game.elapsed = Math.floor(game.elapsed / LEVEL_SECONDS) * LEVEL_SECONDS;
     city.reset();
     landingEffects.reset();
     game.landingTime = 0;
@@ -129,7 +135,10 @@ export function update(dt: number) {
     return;
   }
   game.invulnerable = Math.max(0, game.invulnerable - dt);
-  game.speed = Math.min(1600, 320 + (game.elapsed % 60) * 22);
+  game.speed = Math.min(
+    1600,
+    320 + (game.elapsed % LEVEL_SECONDS) * (60 / LEVEL_SECONDS) * 22,
+  );
   game.distance += game.speed * dt;
   game.score = Math.floor(game.distance / 10);
   wind.sample(game.speed, game.clock, game.distance);
@@ -232,7 +241,7 @@ export function frame(t: number) {
     audio.storyMix(civilization.current.pollution);
   wind.sample(game.speed, game.clock, game.distance);
   const lighting = dayCycle.sample(game.elapsed),
-    p = game.elapsed % 60,
+    p = game.elapsed % LEVEL_SECONDS,
     dark = lighting.dark;
   const weatherState = weather.supports(game.world)
     ? weather.sample(game.speed, game.clock, game.distance)

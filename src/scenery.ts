@@ -5,7 +5,7 @@ import { snowLandscape } from "./snow";
 import { riverLandscape } from "./river";
 import type { WeatherFrame } from "./types";
 import { volcanoLandscape } from "./volcano";
-import { worldDefinitions, type WorldId } from "./config";
+import { worldDefinitions, LEVEL_SECONDS, type WorldId } from "./config";
 import { beachLandscape } from "./beach";
 import { civilization } from "./civilization";
 import { storyCityTerrain } from "./story-architecture";
@@ -20,22 +20,32 @@ const scenes: Record<
   city: (dark) =>
     civilization.enabled
       ? storyCityTerrain(dark, game.clock, game.distance)
-      : city.landscape(dark, game.elapsed % 60, game.clock, game.distance),
+      : city.landscape(
+          dark,
+          game.elapsed % LEVEL_SECONDS,
+          game.clock,
+          game.distance,
+        ),
   river: (dark, weather) =>
     riverLandscape(
       dark,
-      game.elapsed % 60,
+      game.elapsed % LEVEL_SECONDS,
       game.clock,
       game.distance,
       weather,
       !civilization.enabled || civilization.current.cabins,
     ),
   volcano: (dark) =>
-    volcanoLandscape(dark, game.elapsed % 60, game.clock, game.distance),
+    volcanoLandscape(
+      dark,
+      game.elapsed % LEVEL_SECONDS,
+      game.clock,
+      game.distance,
+    ),
   beach: (dark) =>
     beachLandscape(
       dark,
-      game.elapsed % 60,
+      game.elapsed % LEVEL_SECONDS,
       game.clock,
       game.distance,
       civilization.enabled ? civilization.current : undefined,

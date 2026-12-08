@@ -40,7 +40,7 @@ module.exports = async function checkVolcano(page) {
       Object.assign(game, {
         state: "play",
         world,
-        elapsed: world * 60 + phase,
+        elapsed: world * 20 + phase / 3,
         clock: 5 + phase,
         distance: 35000,
         y: 0,
@@ -61,7 +61,7 @@ module.exports = async function checkVolcano(page) {
       );
     }
     Object.assign(game, {
-      elapsed: world * 60 + 1,
+      elapsed: world * 20 + 1,
       obstacles: [obstacles[0]],
       y: 0,
       vy: 0,

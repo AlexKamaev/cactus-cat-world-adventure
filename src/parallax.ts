@@ -1,4 +1,4 @@
-import { W } from "./config";
+import { W, LEVEL_SECONDS } from "./config";
 import { mod } from "./graphics";
 
 export const parallax = (() => {
@@ -62,7 +62,7 @@ export const parallax = (() => {
   };
   function sample(seconds: number, travel: number) {
     if (seconds === lastTime && travel === lastTravel) return view;
-    const phase = seconds % 60;
+    const phase = (seconds % LEVEL_SECONDS) * (60 / LEVEL_SECONDS);
     localTravel = 320 * phase + 11 * phase * phase;
     worldTravel = travel;
     lastTime = seconds;

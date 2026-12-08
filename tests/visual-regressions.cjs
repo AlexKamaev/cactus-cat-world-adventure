@@ -41,7 +41,7 @@ module.exports = async function checkVisualRegressions(page) {
     city.reset();
     Object.assign(game, {
       world: 2,
-      elapsed: 120,
+      elapsed: 40,
       clock: 2.7,
       distance: 0,
       y: 0,

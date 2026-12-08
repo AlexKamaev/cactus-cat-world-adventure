@@ -25,6 +25,7 @@ module.exports = async function checkCivilization(browser, url) {
         civilization,
         sampleCivilization,
         EPOCH_SECONDS,
+        WORLD_SECONDS,
         STORY_DURATION,
       } = await import("/src/civilization.ts");
       const { canvas, c } = await import("/src/graphics.ts");
@@ -66,7 +67,8 @@ module.exports = async function checkCivilization(browser, url) {
       try {
         for (let epoch = 0; epoch < 6; epoch++)
           for (let world = 0; world < 6; world++) {
-            civilization.elapsed = epoch * EPOCH_SECONDS + world * 60 + 25;
+            civilization.elapsed =
+              epoch * EPOCH_SECONDS + world * WORLD_SECONDS + WORLD_SECONDS / 2;
             game.elapsed = civilization.elapsed;
             game.world = world;
             game.state = "play";
@@ -82,7 +84,8 @@ module.exports = async function checkCivilization(browser, url) {
         c.fillText = nativeText;
       }
       // In the end epoch, only the cat and the four explosion regions may contain color.
-      civilization.elapsed = 5 * EPOCH_SECONDS + 310;
+      civilization.elapsed =
+        5 * EPOCH_SECONDS + 5 * WORLD_SECONDS + WORLD_SECONDS / 2;
       game.elapsed = civilization.elapsed;
       game.world = 5;
       game.clock = 10;
@@ -113,7 +116,7 @@ module.exports = async function checkCivilization(browser, url) {
       for (let slot = 0; slot < 36; slot++) {
         game.state = "play";
         game.world = slot % 6;
-        civilization.elapsed = slot * 60 + 59.99;
+        civilization.elapsed = (slot + 1) * WORLD_SECONDS - 0.01;
         game.elapsed = civilization.elapsed;
         engine.update(0.02);
         boundaries.push([game.state, game.world, civilization.current.chapter]);
@@ -171,7 +174,7 @@ module.exports = async function checkCivilization(browser, url) {
     assert.deepEqual(result.immortalCollision, [9, "play", 1.5, 0]);
     assert.equal(result.samples[0].saturation, 1.18);
     assert.equal(result.samples[5].saturation, 0);
-    assert.equal(result.duration, 2160);
+    assert.equal(result.duration, 720);
     for (const sample of result.samples.slice(0, 3)) {
       assert.equal(sample.pollution, 0);
       assert.equal(sample.industry, 0);
@@ -205,14 +208,14 @@ module.exports = async function checkCivilization(browser, url) {
     );
     assert.ok(result.colorfulCat > 500);
     assert.ok(result.colorfulExplosions > 500);
-    assert.equal(result.paused, 2110);
+    assert.equal(result.paused, 710);
     for (let slot = 0; slot < 35; slot++)
       assert.deepEqual(result.boundaries[slot], [
         "transition",
         (slot + 1) % 6,
         Math.floor((slot + 1) / 6),
       ]);
-    assert.deepEqual(result.finalState, ["ending", 5, 2160, true]);
+    assert.deepEqual(result.finalState, ["ending", 5, 720, true]);
     assert.equal(result.blockedRestart, "ending");
     assert.deepEqual(result.finalPixel, [0, 0, 0, 255]);
     assert.deepEqual(result.epilogue.slice(0, 6), ["epilogue", 42, 0, 0, 0, 0]);
@@ -227,7 +230,7 @@ module.exports = async function checkCivilization(browser, url) {
       const { game } = await import("/src/state.ts");
       const { update } = await import("/src/game.ts");
       const { civilization } = await import("/src/civilization.ts");
-      game.elapsed = 359.99;
+      game.elapsed = 119.99;
       update(0.02);
       return [civilization.enabled, game.state, game.world, game.lives];
     });

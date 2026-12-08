@@ -11,6 +11,9 @@ module.exports = async function checkLevelMenu(browser, url) {
       window.requestAnimationFrame = () => 1;
     });
     await page.goto(url);
+    const levelSeconds = await page.evaluate(
+      async () => (await import("/src/config.ts")).LEVEL_SECONDS,
+    );
     const worldCount = await page.locator("#starting-level option").count();
     assert.equal(worldCount, 6);
     for (let world = 0; world < worldCount; world++) {
@@ -21,7 +24,13 @@ module.exports = async function checkLevelMenu(browser, url) {
           const { game } = await import("/src/state.ts");
           return [game.state, game.world, game.elapsed, game.lives, game.score];
         });
-      assert.deepEqual(await readState(), ["menu", world, world * 60, 3, 0]);
+      assert.deepEqual(await readState(), [
+        "menu",
+        world,
+        world * levelSeconds,
+        3,
+        0,
+      ]);
       assert.ok(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -32,18 +41,24 @@ module.exports = async function checkLevelMenu(browser, url) {
         await page.keyboard.press("Space");
       } else if (world === 2) await page.locator("canvas").tap();
       else await page.locator("#jump").tap();
-      assert.deepEqual(await readState(), ["play", world, world * 60, 3, 0]);
+      assert.deepEqual(await readState(), [
+        "play",
+        world,
+        world * levelSeconds,
+        3,
+        0,
+      ]);
       assert.equal(await page.locator("#level-picker").isVisible(), false);
       await page.evaluate(async () => {
         const { game } = await import("/src/state.ts");
         const { update } = await import("/src/game.ts");
-        game.elapsed += 59.99;
+        game.elapsed += (await import("/src/config.ts")).LEVEL_SECONDS - 0.01;
         update(0.02);
       });
       assert.deepEqual((await readState()).slice(0, 3), [
         "transition",
         (world + 1) % worldCount,
-        (world + 1) * 60,
+        (world + 1) * levelSeconds,
       ]);
     }
     for (const skin of ["ginger", "gray", "black", "white", "silver"]) {
@@ -62,7 +77,8 @@ module.exports = async function checkLevelMenu(browser, url) {
       await page.evaluate(async () => {
         const { game } = await import("/src/state.ts");
         const { update } = await import("/src/game.ts");
-        game.elapsed = 179.99;
+        game.elapsed =
+          3 * (await import("/src/config.ts")).LEVEL_SECONDS - 0.01;
         update(0.02);
       });
       assert.equal(

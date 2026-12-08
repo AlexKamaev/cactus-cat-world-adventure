@@ -208,13 +208,13 @@ server.stderr.on("data", (chunk) => {
       const { city, game, frame, update } = window.api;
       city.reset();
       const opacity = [0, 10, 20, 25].map((p) => city.opacity(p));
-      const nightOpacity = city.opacity(44);
+      const nightOpacity = city.opacity(14);
       city.update(0.3, 0, 0);
       const smoke = city.activePuffs;
       Object.assign(game, {
         state: "play",
         world: 2,
-        elapsed: 140,
+        elapsed: 46,
         y: 0,
         vy: 0,
         spawn: 1e6,
@@ -226,7 +226,7 @@ server.stderr.on("data", (chunk) => {
       frame(0);
       const backgroundOnly =
         game.obstacles.length === 0 && game.fishes.length === 0;
-      game.elapsed = 179.99;
+      game.elapsed = 59.99;
       update(0.02);
       return {
         opacity,
@@ -249,18 +249,18 @@ server.stderr.on("data", (chunk) => {
     assert.equal(city.reset, 0);
 
     for (const [seconds, world] of [
-      [60, 1],
-      [120, 2],
-      [180, 3],
-      [240, 4],
-      [300, 5],
-      [360, 0],
+      [20, 1],
+      [40, 2],
+      [60, 3],
+      [80, 4],
+      [100, 5],
+      [120, 0],
     ]) {
       await page.evaluate((seconds) => {
         const { game, update } = window.api;
         Object.assign(game, {
           state: "play",
-          world: Math.floor(seconds / 60) - 1,
+          world: Math.floor(seconds / 20) - 1,
           elapsed: seconds - 0.01,
           lives: 2,
           obstacles: [],
@@ -316,6 +316,7 @@ server.stderr.on("data", (chunk) => {
     await require("./rendering-budgets.cjs")(page);
     await require("./volcano.cjs")(page);
     await require("./civilization.cjs")(browser, url);
+    await require("./music-decay.cjs")(browser, url);
     assert.deepEqual(errors, []);
     console.log(
       "PASS: music playback/mute, keyboard/touch, jump, five coats, 2004 legacy collision cases, six worlds and transitions, shared weather, decorative wildlife, volcanic obstacles, rendering caches, mobile layout, no browser errors.",

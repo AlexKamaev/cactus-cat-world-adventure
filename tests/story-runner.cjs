@@ -36,6 +36,7 @@ server.stderr.on("data", (c) => (output += c));
     if (!ready) throw new Error("Vite startup timeout: " + output);
     browser = await chromium.launch({ channel: "chrome", headless: true });
     await require("./civilization.cjs")(browser, url);
+    await require("./music-decay.cjs")(browser, url);
     await require("./level-menu.cjs")(browser, url);
     console.log("PASS: existing six-world menu and five skins");
   } finally {

@@ -11,7 +11,7 @@ import {
   mod,
   createLinearGradientCache,
 } from "./graphics";
-import { W, H, G } from "./config";
+import { W, H, G, LEVEL_SECONDS } from "./config";
 import { parallax } from "./parallax";
 import { dayCycle } from "./day-cycle";
 import { wind } from "./wind";
@@ -103,7 +103,7 @@ function opacity(phase: number) {
     nightClearing *
     Math.min(
       MAX_SMOG_OPACITY,
-      Math.max(pollution, (Math.max(0, phase) / 60) ** 1.35) * 0.97,
+      Math.max(pollution, (Math.max(0, phase) / LEVEL_SECONDS) ** 1.35) * 0.97,
     )
   );
 }
