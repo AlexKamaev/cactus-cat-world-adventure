@@ -4,6 +4,23 @@ module.exports = async function checkVolcano(page) {
     const { game, frame, weather, update } = window.api;
     const { obstacleSystem } = await import("/src/obstacles.ts");
     const { worldDefinitions } = await import("/src/config.ts");
+    const { volcanoLife } = await import("/src/volcano-life.ts");
+    const { c } = await import("/src/graphics.ts");
+    const batFrames = [];
+    const translate = c.translate;
+    try {
+      for (const time of [3, 4]) {
+        const positions = [];
+        c.translate = function (x, y) {
+          if (y === 141 || y === 183) positions.push({ x, y });
+          return translate.call(this, x, y);
+        };
+        volcanoLife(1, time, 0);
+        batFrames.push(positions);
+      }
+    } finally {
+      c.translate = translate;
+    }
     const world = worldDefinitions.findIndex((w) => w.id === "volcano");
     obstacleSystem.reset();
     const obstacles = Array.from({ length: 10 }, () =>
@@ -53,6 +70,7 @@ module.exports = async function checkVolcano(page) {
     });
     update(0.01);
     return {
+      batFrames,
       world,
       valid,
       counts,
@@ -63,6 +81,19 @@ module.exports = async function checkVolcano(page) {
     };
   });
   assert.equal(result.world, 4);
+  assert.equal(result.batFrames[0].length, 2);
+  assert.equal(result.batFrames[1].length, 2);
+  for (let i = 0; i < 2; i++)
+    assert.equal(
+      result.batFrames[0][i].y,
+      result.batFrames[1][i].y,
+      "Bats fly at a fixed altitude",
+    );
+  assert.ok(
+    result.batFrames[1][0].x > result.batFrames[0][0].x &&
+      result.batFrames[1][1].x < result.batFrames[0][1].x,
+    "Bats travel sideways in opposite directions",
+  );
   assert.equal(result.valid, true);
   assert.equal(result.supports, true);
   assert.deepEqual(result.counts, [150, 560]);

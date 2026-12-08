@@ -1,3 +1,5 @@
+import { volcanoPeaks } from "./volcano-peaks";
+import { smokeSprite } from "./smoke-sprite";
 import {
   c,
   rect,
@@ -16,48 +18,7 @@ function polygon(points: readonly (readonly number[])[]) {
   path.closePath();
   return path;
 }
-const peaks = Array.from({ length: 6 }, (_, i) => {
-  const width = 390 + (i % 3) * 75,
-    height = 137 + (i % 3) * 27;
-  return {
-    width,
-    height,
-    body: polygon([
-      [-width / 2, 0],
-      [-width * 0.23, -height * 0.6],
-      [-42, -height],
-      [27, -height + 7],
-      [width * 0.21, -height * 0.52],
-      [width / 2, 0],
-    ]),
-    face: polygon([
-      [27, -height + 7],
-      [width * 0.21, -height * 0.52],
-      [width / 2, 0],
-      [width * 0.02, 0],
-      [-5, -height + 10],
-    ]),
-    lava: polygon([
-      [-24, -height + 4],
-      [-4, -height + 8],
-      [-14, -height * 0.65],
-      [18, -height * 0.48],
-      [7, -height * 0.21],
-      [29, -2],
-      [9, -2],
-      [-11, -height * 0.23],
-      [0, -height * 0.46],
-      [-29, -height * 0.66],
-    ]),
-    rim: polygon([
-      [-43, -height],
-      [-20, -height - 4],
-      [28, -height + 6],
-      [14, -height + 13],
-      [-23, -height + 8],
-    ]),
-  };
-});
+const peaks = volcanoPeaks;
 const rocks = Array.from({ length: 7 }, (_, i) =>
   polygon([
     [-68, 0],
@@ -105,7 +66,7 @@ function mountain(
   c.translate(x, layer ? G - 17 : G - 45);
   c.scale(scale, scale);
   c.fillStyle = shade(
-    layer ? "#635568" : "#8e7a8f",
+    layer ? model.color : shade(model.color, "#ac9aad", 0.3),
     layer ? "#302b45" : "#46415a",
     dark,
   );
@@ -117,29 +78,57 @@ function mountain(
   );
   c.fill(model.face);
   c.save();
-  c.globalAlpha = 0.6 + dark * 0.3 + Math.sin(time * 1.2 + index) * 0.07;
-  c.fillStyle = "#ed704d";
-  c.fill(model.lava);
+  c.clip(model.body);
+  for (const flow of model.flows) {
+    c.globalAlpha = 0.8 + dark * 0.12 + Math.sin(time * 0.8 + index) * 0.04;
+    c.strokeStyle = "#733b3e";
+    c.lineWidth = 3;
+    c.stroke(flow.ribbon);
+    c.fillStyle = "#ed784b";
+    c.fill(flow.ribbon);
+    c.globalAlpha = 0.35 + dark * 0.15;
+    c.strokeStyle = "#ffc77b";
+    c.lineWidth = 1.3;
+    c.lineCap = "round";
+    c.stroke(flow.core);
+    // Hot patches travel down the cached channel instead of rebuilding it.
+    for (let patch = 0; patch < 3; patch++) {
+      const u = (time * (0.055 + index * 0.004) + patch / 3 + index * 0.07) % 1;
+      const position = u * (flow.points.length - 1),
+        i = Math.min(flow.points.length - 2, Math.floor(position)),
+        blend = position - i;
+      const a = flow.points[i],
+        b = flow.points[i + 1];
+      c.globalAlpha = Math.sin(u * Math.PI) * (0.4 + dark * 0.2);
+      ellipse(
+        a.x + (b.x - a.x) * blend,
+        a.y + (b.y - a.y) * blend,
+        a.width * 0.65,
+        2.8,
+        "#ffd48b",
+      );
+    }
+  }
   c.restore();
   c.fillStyle = shade("#c17d69", "#b1696b", dark);
   c.fill(model.rim);
   c.save();
   c.globalAlpha = 0.2 + dark * 0.18;
-  ellipse(-5, -model.height + 3, 32, 5, "#ffb077");
+  ellipse(model.crater, -model.height + 5, model.radius * 0.85, 5, "#ffb077");
   c.restore();
-  for (let puff = 0; puff < 6; puff++) {
-    const rise = (time * 0.12 + puff / 6 + index * 0.13) % 1;
-    c.save();
-    c.globalAlpha = (1 - rise) * 0.2;
-    ellipse(
-      -5 + rise * 35 + Math.sin(time * 0.6 + puff) * 7,
-      -model.height - 8 - rise * 100,
-      15 + rise * 30,
-      9 + rise * 18,
-      shade("#766c7c", "#7c697c", dark),
-    );
-    c.restore();
+  c.save();
+  for (let puff = 0; puff < 16; puff++) {
+    const rise = (time * 0.065 + puff / 16 + index * 0.13) % 1,
+      size = 11 + rise * 46;
+    const px =
+      model.crater +
+      rise * (53 + index * 5) +
+      Math.sin(time * 0.45 + puff * 2.1) * rise * 12;
+    const py = -model.height - 4 - rise * 147;
+    c.globalAlpha = Math.min(1, rise * 9) * (1 - rise) * 0.72;
+    c.drawImage(smokeSprite, px - size * 1.3, py - size, size * 2.6, size * 2);
   }
+  c.restore();
   c.restore();
 }
 export function volcanoLandscape(

@@ -1,4 +1,4 @@
-import { c, line, ellipse, circle, shade, mod } from "./graphics";
+import { c, line, ellipse, circle, shade, mod, tri } from "./graphics";
 import { G, W } from "./config";
 
 export function volcanoLife(dark: number, time: number, travel: number) {
@@ -27,28 +27,33 @@ export function volcanoLife(dark: number, time: number, travel: number) {
   c.restore();
   if (dark < 0.35) return;
   for (let i = 0; i < 2; i++) {
-    const bx = mod(200 + i * 1100 + time * (46 + i * 8), W + 1800) - 150,
-      by = 141 + i * 42 + Math.sin(time * 0.9 + i) * 8,
+    const direction = i % 2 ? -1 : 1;
+    const bx =
+        mod(200 + i * 1100 + time * (46 + i * 8) * direction, W + 1800) - 150,
+      by = 141 + i * 42,
       flap = Math.sin(time * 6 + i) * 9;
+    if (bx < -35 || bx > W + 35) continue;
     c.save();
     c.globalAlpha = dark * 0.85;
     c.translate(bx, by);
+    c.scale(direction, 1);
     c.fillStyle = "#242336";
     c.beginPath();
-    c.moveTo(0, 1);
-    c.quadraticCurveTo(-10, -14 - flap, -24, -5 - flap);
-    c.lineTo(-17, 4);
-    c.lineTo(-9, 1);
-    c.lineTo(-4, 6);
-    c.lineTo(0, 2);
-    c.lineTo(4, 6);
-    c.lineTo(9, 1);
-    c.lineTo(17, 4);
-    c.lineTo(24, -5 - flap);
-    c.quadraticCurveTo(10, -14 - flap, 0, 1);
+    c.moveTo(0, 0);
+    c.quadraticCurveTo(-4, -12 - flap, -19, -10 - flap);
+    c.lineTo(-15, -2);
+    c.lineTo(-10, -4);
+    c.lineTo(-8, 1);
+    c.lineTo(-3, 0);
+    c.lineTo(0, 3);
+    c.lineTo(4, 0);
+    c.quadraticCurveTo(9, -9 - flap * 0.65, 4, -11 - flap * 0.65);
+    c.quadraticCurveTo(0, -5, 0, 0);
     c.fill();
-    ellipse(0, 2, 3, 5, "#242336");
-    circle(0, -3, 3, "#242336");
+    ellipse(0, 1, 6, 3, "#242336");
+    circle(6, -1, 3, "#242336");
+    ellipse(9, 0, 3, 1.5, "#242336");
+    tri(4, -2, 5, -7, 7, -3, "#242336");
     c.restore();
   }
 }

@@ -1,3 +1,4 @@
+import { smokeSprite } from "./smoke-sprite";
 import { house, storefront, burningBin } from "./city-buildings";
 import {
   c,
@@ -43,15 +44,7 @@ const random = () => {
   seed = (seed * 1664525 + 1013904223) >>> 0;
   return seed / 4294967296;
 };
-const smoke = document.createElement("canvas");
-smoke.width = smoke.height = 96;
-const smokeContext = smoke.getContext("2d")!;
-const smokeGradient = smokeContext.createRadialGradient(48, 48, 3, 48, 48, 46);
-smokeGradient.addColorStop(0, "#62616b80");
-smokeGradient.addColorStop(0.5, "#72717b40");
-smokeGradient.addColorStop(1, "#72717b00");
-smokeContext.fillStyle = smokeGradient;
-smokeContext.fillRect(0, 0, 96, 96);
+const smoke = smokeSprite;
 
 function carPose(index: number, time: number, travel: number) {
   const direction = index % 2 === 0 ? 1 : -1;
