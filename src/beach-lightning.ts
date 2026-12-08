@@ -1,5 +1,6 @@
 import { canvas, c } from "./graphics";
 import { W, H } from "./config";
+import { audio } from "./audio";
 
 const DURATION_MS = 100;
 const bolts = Array.from({ length: 4 }, (_, variant) => {
@@ -34,8 +35,26 @@ const bolts = Array.from({ length: 4 }, (_, variant) => {
   ctx.strokeStyle = "#ffffff";
   ctx.lineWidth = 1.2;
   ctx.stroke(path);
-  return sprite;
+  return { sprite, tipX: points[points.length - 1][0] };
 });
+const reflection = document.createElement("canvas");
+reflection.width = 160;
+reflection.height = 48;
+const reflectionContext = reflection.getContext("2d")!;
+reflectionContext.strokeStyle = "#d3e9ff";
+reflectionContext.lineWidth = 1.4;
+reflectionContext.shadowColor = "#a2caff";
+reflectionContext.shadowBlur = 5;
+for (let row = 0; row < 11; row++) {
+  const y = 3 + row * 4,
+    center = 80 + Math.sin(row * 1.9) * 5,
+    width = 4 + row * 2.5;
+  reflectionContext.globalAlpha = (1 - row / 12) * 0.8;
+  reflectionContext.beginPath();
+  reflectionContext.moveTo(center - width, y);
+  reflectionContext.quadraticCurveTo(center, y - 1.5, center + width, y);
+  reflectionContext.stroke();
+}
 const snapshot = document.createElement("canvas");
 snapshot.width = W;
 snapshot.height = H;
@@ -52,6 +71,8 @@ let night = -1,
   expiresAt = 0,
   generation = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
+let startedAt = 0;
+let cancelThunder: (() => void) | undefined;
 let bolt = bolts[0],
   x = 0;
 function restore() {
@@ -63,6 +84,8 @@ function restore() {
   c.restore();
 }
 function reset(newRun = false) {
+  cancelThunder?.();
+  cancelThunder = undefined;
   if (newRun) firstNightPending = true;
   generation++;
   if (timer !== undefined) clearTimeout(timer);
@@ -75,6 +98,10 @@ function reset(newRun = false) {
 }
 function draw(eligible: boolean, nightIndex: number, nowMs: number) {
   if (!eligible) {
+    if (night !== -1) {
+      cancelThunder?.();
+      cancelThunder = undefined;
+    }
     // The game has already painted a fresh frame; never restore an older scene here.
     if (timer !== undefined) clearTimeout(timer);
     timer = undefined;
@@ -105,6 +132,11 @@ function draw(eligible: boolean, nightIndex: number, nowMs: number) {
     bolt = bolts[Math.floor(random() * bolts.length)];
     x = 120 + random() * (W - 440);
     expiresAt = now + DURATION_MS;
+    startedAt = now;
+    cancelThunder = audio.thunder(
+      0.45 + random() * 0.75,
+      0.6 + random() * 0.25,
+    );
     const token = ++generation;
     timer = setTimeout(() => {
       if (token !== generation || expiresAt === 0) return;
@@ -113,15 +145,40 @@ function draw(eligible: boolean, nightIndex: number, nowMs: number) {
       timer = undefined;
     }, DURATION_MS);
   }
-  if (!expiresAt) return;
+  if (!expiresAt) {
+    if (remaining > 0 && nextStrike - nowMs <= 30) {
+      c.save();
+      c.globalAlpha = 0.1 * (1 - Math.max(0, nextStrike - nowMs) / 30);
+      c.fillStyle = "#10182a";
+      c.fillRect(0, 0, W, H);
+      c.restore();
+    }
+    return;
+  }
   // Only rare strikes copy the canvas. Ordinary frames do no bitmap work.
   snapshotContext.drawImage(canvas, 0, 0);
   c.save();
-  c.globalAlpha = 0.6;
-  c.fillStyle = "#000000";
+  const age = now - startedAt;
+  const intensity =
+    age < 20
+      ? 1
+      : age < 38
+        ? 0.08
+        : age < 65
+          ? 0.65
+          : 0.65 * Math.max(0, 1 - (age - 65) / 35);
+  c.globalAlpha = 0.23 * intensity;
+  c.fillStyle = "#c9e0ff";
   c.fillRect(0, 0, W, H);
-  c.globalAlpha = 1;
-  c.drawImage(bolt, x, 8);
+  c.globalAlpha = intensity;
+  c.drawImage(bolt.sprite, x, 8);
+  c.globalAlpha = 0.8 * intensity;
+  c.save();
+  c.beginPath();
+  c.rect(0, 222, W, 158);
+  c.clip();
+  c.drawImage(reflection, x + bolt.tipX - 80, 336);
+  c.restore();
   c.restore();
 }
 export const beachLightning = { draw, reset };
