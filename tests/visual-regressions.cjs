@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 module.exports = async function checkVisualRegressions(page) {
   const result = await page.evaluate(async () => {
     const { cat } = await import("/src/sprites.ts");
+    const { catSkins } = await import("/src/cat-skins.ts");
     const { c } = await import("/src/graphics.ts");
     const { game, city, frame } = window.api;
     Object.assign(game, {
@@ -12,13 +13,30 @@ module.exports = async function checkVisualRegressions(page) {
       landingTime: 0,
       invulnerable: 0,
     });
-    c.fillStyle = "white";
-    c.fillRect(0, 0, 960, 480);
-    cat();
-    const paws = c.getImageData(113, 272, 40, 10).data;
-    let pawOutline = 0;
-    for (let i = 0; i < paws.length; i += 4)
-      if (paws[i] < 190 && paws[i + 1] < 110 && paws[i + 2] < 65) pawOutline++;
+    const pawSamples = catSkins.map((skin) => {
+      game.skin = skin.id;
+      c.fillStyle = "white";
+      c.fillRect(0, 0, 960, 480);
+      cat();
+      const pixels = c.getImageData(113, 272, 40, 10).data;
+      const rgb = (color) =>
+        color
+          .slice(1)
+          .match(/../g)
+          .map((n) => parseInt(n, 16));
+      const paw = rgb(skin.paws),
+        stripe = rgb(skin.stripes),
+        fur = rgb(skin.fur);
+      let visible = 0,
+        outline = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (paw.every((v, j) => pixels[i + j] === v)) visible++;
+        if (stripe.every((v, j) => pixels[i + j] === v)) outline++;
+      }
+      const body = Array.from(c.getImageData(133, 258, 1, 1).data).slice(0, 3);
+      return { id: skin.id, visible, outline, body, fur };
+    });
+    game.skin = "ginger";
 
     city.reset();
     Object.assign(game, {
@@ -34,7 +52,17 @@ module.exports = async function checkVisualRegressions(page) {
       obstacles: [],
       fishes: [],
     });
-    frame(0);
+    const drawnText = [];
+    const fillText = c.fillText;
+    c.fillText = function (text, ...args) {
+      drawnText.push(String(text));
+      return fillText.call(this, text, ...args);
+    };
+    try {
+      frame(0);
+    } finally {
+      c.fillText = fillText;
+    }
     const overlap = Array.from(c.getImageData(140, 375, 1, 1).data);
 
     city.reset();
@@ -56,19 +84,32 @@ module.exports = async function checkVisualRegressions(page) {
     let visibleRat = 0;
     for (let i = 3; i < ratPixels.length; i += 4)
       if (ratPixels[i] > 128) visibleRat++;
-    return { pawOutline, overlap, contrast, visibleRat };
+    return {
+      pawSamples,
+      overlap,
+      contrast,
+      visibleRat,
+      smogLabel: drawnText.some((t) => t.includes("СМОГ")),
+    };
   });
   assert.ok(
-    result.pawOutline > 30,
-    `Tucked paws need visible outlines: ${JSON.stringify(result)}`,
+    result.pawSamples.every((p) => p.visible > 30 && p.outline === 0),
+    `Tucked paws must be visible without outlines for every skin: ${JSON.stringify(result.pawSamples)}`,
   );
+  for (const skin of result.pawSamples)
+    assert.deepEqual(
+      skin.body,
+      skin.fur,
+      `${skin.id}: body uses selected coat`,
+    );
+  assert.equal(result.smogLabel, false, "Smog label is hidden");
   assert.ok(
     result.overlap[2] > result.overlap[0],
     `Car must cover cat at overlap: ${JSON.stringify(result)}`,
   );
   assert.ok(
-    result.contrast.every((value) => value < 0.08),
-    `Late smoke must obscure the whole map: ${JSON.stringify(result)}`,
+    result.contrast.every((value) => value > 0.69 && value < 0.73),
+    `Late smoke must preserve visibility at the 30% cap: ${JSON.stringify(result)}`,
   );
   assert.ok(
     result.visibleRat > 200,

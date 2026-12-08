@@ -236,8 +236,8 @@ server.stderr.on("data", (chunk) => {
       };
     });
     assert.equal(city.opacity[0], 0);
-    assert.ok(city.opacity.at(-1) > 0.7);
-    assert.ok(city.opacity.every((n, i, a) => i === 0 || n > a[i - 1]));
+    assert.ok(Math.abs(city.opacity.at(-1) - 0.97 * 0.3) < 0.0001);
+    assert.ok(city.opacity.every((n, i, a) => i === 0 || n >= a[i - 1]));
     assert.ok(city.smoke > 0 && city.backgroundOnly);
     assert.equal(city.world, 3);
     assert.equal(city.reset, 0);
@@ -305,7 +305,7 @@ server.stderr.on("data", (chunk) => {
     await require("./level-menu.cjs")(browser, url);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: music playback/mute, keyboard/touch, asymmetric jump, visible tucked paws, landing particles, 2004 legacy collision cases, foreground cars, full-screen dense smoke, visible rats, all four menu choices and timed transitions, mobile layout, no browser errors.",
+      "PASS: music playback/mute, keyboard/touch, asymmetric jump, five selectable coats with outline-free tucked paws, landing particles, 2004 legacy collision cases, foreground cars, capped smoke without label, visible rats, all four menu choices and timed transitions, mobile layout, no browser errors.",
     );
   } finally {
     await browser?.close();

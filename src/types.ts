@@ -1,3 +1,5 @@
+import type { CatSkinId } from "./cat-skins";
+
 export interface Obstacle {
   x: number;
   h: number;
@@ -17,6 +19,7 @@ export interface Pawprint {
   age: number;
 }
 export interface GameState {
+  skin: CatSkinId;
   transitionTime: number;
   previousWorld: number;
   pawprints: Pawprint[];

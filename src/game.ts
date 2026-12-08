@@ -193,15 +193,6 @@ export function frame(t: number) {
     "left",
     "#ff839a",
   );
-  if (game.world === 2)
-    text(
-      "СМОГ " + Math.round((city.opacity(p) / 0.97) * 100) + "%",
-      934,
-      120,
-      17,
-      "right",
-      "#e4c79e",
-    );
   text("СКОРОСТЬ ×" + (game.speed / 320).toFixed(1), 26, 70, 17);
   text(
     "ДЕНЬ " + (Math.floor(game.elapsed / 60) + 1) + " • " + worlds[game.world],

@@ -3,6 +3,15 @@ import "./style.css";
 import { jump, frame, selectStartingWorld } from "./game";
 import { canvas } from "./graphics";
 import { game } from "./state";
+import { catSkins } from "./cat-skins";
+
+const skinPicker = document.querySelector<HTMLLabelElement>("#skin-picker")!;
+const skinSelect = document.querySelector<HTMLSelectElement>("#cat-skin")!;
+for (const skin of catSkins) skinSelect.add(new Option(skin.label, skin.id));
+skinSelect.addEventListener("change", () => {
+  const skin = catSkins.find((skin) => skin.id === skinSelect.value);
+  if (game.state === "menu" && skin) game.skin = skin.id;
+});
 
 const levelPicker = document.querySelector<HTMLLabelElement>("#level-picker")!;
 const levelSelect =
@@ -13,6 +22,7 @@ levelSelect.addEventListener("change", () =>
 function handleJump() {
   jump();
   levelPicker.hidden = game.state !== "menu";
+  skinPicker.hidden = game.state !== "menu";
 }
 
 window.addEventListener("keydown", (e) => {

@@ -12,6 +12,8 @@ interface Puff {
   life: number;
   size: number;
 }
+const SMOKE_STRENGTH = 0.3;
+const MAX_SMOG_OPACITY = 0.97 * SMOKE_STRENGTH;
 const puffs: Puff[] = Array.from({ length: 480 }, () => ({
   x: 0,
   y: 0,
@@ -84,7 +86,7 @@ function update(dt: number, time: number, travel: number) {
 }
 function opacity(phase: number) {
   return Math.min(
-    0.97,
+    MAX_SMOG_OPACITY,
     Math.max(pollution, (Math.max(0, phase) / 60) ** 1.35) * 0.97,
   );
 }
@@ -170,7 +172,8 @@ function foreground(dark: number, time: number, travel: number) {
     if (puff.age < puff.life) {
       c.save();
       const fadeIn = Math.min(1, puff.age / 0.25);
-      c.globalAlpha = fadeIn * (1 - puff.age / puff.life) * 0.85;
+      c.globalAlpha =
+        fadeIn * (1 - puff.age / puff.life) * 0.85 * SMOKE_STRENGTH;
       c.drawImage(
         smoke,
         puff.x - puff.size,

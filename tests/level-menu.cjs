@@ -43,6 +43,32 @@ module.exports = async function checkLevelMenu(browser, url) {
         (world + 1) * 60,
       ]);
     }
+    for (const skin of ["ginger", "gray", "black", "white", "silver"]) {
+      await page.goto(url);
+      assert.equal(await page.locator("#cat-skin option").count(), 5);
+      await page.locator("#cat-skin").selectOption(skin);
+      await page.locator("#starting-level").selectOption("2");
+      assert.equal(
+        await page.evaluate(
+          async () => (await import("/src/state.ts")).game.skin,
+        ),
+        skin,
+      );
+      await page.locator("#jump").tap();
+      assert.equal(await page.locator("#skin-picker").isVisible(), false);
+      await page.evaluate(async () => {
+        const { game } = await import("/src/state.ts");
+        const { update } = await import("/src/game.ts");
+        game.elapsed = 179.99;
+        update(0.02);
+      });
+      assert.equal(
+        await page.evaluate(
+          async () => (await import("/src/state.ts")).game.skin,
+        ),
+        skin,
+      );
+    }
   } finally {
     await page.close();
   }

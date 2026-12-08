@@ -1,5 +1,6 @@
 import type { GameState } from "./types";
 export const game: GameState = {
+  skin: "ginger",
   transitionTime: 0,
   previousWorld: 0,
   pawprints: [],
