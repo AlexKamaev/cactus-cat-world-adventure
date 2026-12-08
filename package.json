@@ -1,0 +1,31 @@
+{
+  "name": "cactus-cat-world-adventure",
+  "version": "1.0.0",
+  "description": "Браузерная игра на TypeScript и Vite про кота, который бежит через пустыню, снежный лес, город и реку.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node tests/e2e.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlexKamaev/cactus-cat-world-adventure.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/AlexKamaev/cactus-cat-world-adventure/issues"
+  },
+  "homepage": "https://github.com/AlexKamaev/cactus-cat-world-adventure#readme",
+  "devDependencies": {
+    "playwright": "^1.65.2",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "private": true
+}

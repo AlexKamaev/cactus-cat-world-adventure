@@ -1,0 +1,254 @@
+import type { Paint, WeatherFrame } from "./types";
+import { W, H } from "./config";
+import { shade } from "./graphics";
+
+export const weather = createWeatherSystem(W, H);
+
+function createWeatherSystem(width: number, height: number) {
+  const seeds = Array.from({ length: 560 }, () => ({
+    x: Math.random() * (width + 160),
+    y: Math.random() * height,
+    depth: 0.3 + Math.random() * 0.7,
+    length: 5 + Math.random() * 18,
+  }));
+  const points = seeds.map((seed, index) => ({
+    x: 0,
+    y: 0,
+    depth: seed.depth,
+    length: 0,
+    radius: 0.7 + seed.depth,
+    flakeRadius: 0.8 + (index % 5) * 0.32,
+    index,
+  }));
+  const clouds = Array.from({ length: 10 }, () => ({ x: 0, y: 0, opacity: 0 }));
+  const wrap = (a: number, b: number) => ((a % b) + b) % b;
+  type Style = {
+    shape: string;
+    cloudShape: string;
+    particle: string[];
+    haze: string[][];
+    veil: string[];
+    cloud: string[];
+  };
+  type Colors = {
+    dark: number;
+    particle: string;
+    haze: string[];
+    veil: string;
+    cloud: string;
+  };
+  const styles: Record<number, Style> = {
+    0: {
+      shape: "sand",
+      cloudShape: "cloud",
+      particle: ["#bd834b", "#c59c70"],
+      haze: [
+        ["#e6b57222", "#b1865322"],
+        ["#edc28766", "#bd8e5a44"],
+        ["#dca96744", "#8e664333"],
+      ],
+      veil: ["#dbb685", "#826a7d"],
+      cloud: ["#ffe0a866", "#bd915b44"],
+    },
+    1: {
+      shape: "snow",
+      cloudShape: "ribbon",
+      particle: ["#f4fbff", "#f4fbff"],
+      haze: [
+        ["#d9eaff00", "#d9eaff00"],
+        ["#eaf7ff66", "#acbfd766"],
+        ["#d9eaff00", "#d9eaff00"],
+      ],
+      veil: ["#d8e9f2", "#8499b6"],
+      cloud: ["#edf8ff70", "#bfd2ea66"],
+    },
+  };
+  let lastSpeed = NaN,
+    lastTime = NaN,
+    lastDistance = NaN;
+  const state = { boost: 0, windTime: 0, gust: 0, count: 0, points, clouds };
+  const colorCache: Record<number, Colors | undefined> = {};
+  function colorsFor(kind: number, dark: number) {
+    const cached = colorCache[kind];
+    if (cached?.dark === dark) return cached;
+    const style = styles[kind];
+    return (colorCache[kind] = {
+      dark,
+      particle: shade(style.particle[0], style.particle[1], dark),
+      haze: style.haze.map((colors: string[]) =>
+        shade(colors[0], colors[1], dark),
+      ),
+      veil: shade(style.veil[0], style.veil[1], dark),
+      cloud: shade(style.cloud[0], style.cloud[1], dark),
+    });
+  }
+  function sample(runSpeed: number, time: number, travel: number) {
+    if (runSpeed === lastSpeed && time === lastTime && travel === lastDistance)
+      return state;
+    const boost = Math.max(0, Math.min(1, (runSpeed - 320) / 1280)),
+      windTime = time + travel / 700;
+    const gust =
+      (0.55 +
+        0.45 * (0.5 + 0.5 * Math.sin(time * 0.65 + Math.sin(time * 0.21)))) *
+      (1 + 1.15 * boost);
+    const count = Math.round(150 + 410 * boost);
+    for (let i = 0; i < count; i++) {
+      const seed = seeds[i],
+        point = points[i];
+      point.x =
+        wrap(seed.x - windTime * (150 + seed.depth * 350), width + 160) - 80;
+      point.y = wrap(
+        seed.y + time * (12 + seed.depth * 15) + Math.sin(time * 1.2 + i) * 7,
+        height,
+      );
+      point.length =
+        seed.length *
+        (0.6 + Math.min(gust, 1.3)) *
+        seed.depth *
+        (1 + 1.1 * boost);
+    }
+    for (let i = 0; i < clouds.length; i++) {
+      clouds[i].x = wrap(i * 271 - windTime * (35 + i * 9), width + 600) - 300;
+      clouds[i].y = 200 + (i % 3) * 75 + Math.sin(time * 0.5 + i) * 25;
+      clouds[i].opacity =
+        i < 5 ? 1 : Math.max(0, Math.min(1, boost * 5 - (i - 5)));
+    }
+    lastSpeed = runSpeed;
+    lastTime = time;
+    lastDistance = travel;
+    // A frame view reuses its point buffers; both draw layers consume this same view.
+    state.boost = boost;
+    state.windTime = windTime;
+    state.gust = gust;
+    state.count = count;
+    return state;
+  }
+  function stroke(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    toX: number,
+    toY: number,
+    width: number,
+    color: Paint,
+  ) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(toX, toY);
+    ctx.stroke();
+  }
+  function dot(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    r: number,
+    color: Paint,
+  ) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function draw(
+    ctx: CanvasRenderingContext2D,
+    kind: number,
+    foreground: boolean,
+    weatherState: WeatherFrame | null,
+    dark: number,
+  ) {
+    const style = styles[kind];
+    if (!style || !weatherState) return;
+    const { boost, gust, count, points, clouds } = weatherState,
+      colors = colorsFor(kind, dark),
+      tint = colors.particle;
+    ctx.save();
+    if (!foreground) {
+      const haze = ctx.createLinearGradient(0, 0, 0, height);
+      haze.addColorStop(0, colors.haze[0]);
+      haze.addColorStop(0.7, colors.haze[1]);
+      haze.addColorStop(1, colors.haze[2]);
+      ctx.globalAlpha = Math.min(1, gust);
+      ctx.fillStyle = haze;
+      ctx.fillRect(0, 0, width, height);
+      ctx.globalAlpha = 0.32 * boost;
+      ctx.fillStyle = colors.veil;
+      ctx.fillRect(0, 0, width, height);
+      for (const cloud of clouds) {
+        if (cloud.opacity === 0) continue;
+        ctx.globalAlpha = Math.min(1, gust) * cloud.opacity;
+        if (style.cloudShape === "cloud") {
+          const gradient = ctx.createRadialGradient(
+            cloud.x,
+            cloud.y,
+            10,
+            cloud.x,
+            cloud.y,
+            230,
+          );
+          gradient.addColorStop(0, colors.cloud);
+          gradient.addColorStop(1, "#e5bb8000");
+          ctx.fillStyle = gradient;
+          ctx.fillRect(cloud.x - 230, cloud.y - 230, 460, 460);
+        } else {
+          ctx.fillStyle = colors.cloud;
+          ctx.beginPath();
+          ctx.ellipse(
+            cloud.x,
+            cloud.y,
+            230,
+            10 + boost * 20,
+            0,
+            0,
+            Math.PI * 2,
+          );
+          ctx.fill();
+        }
+      }
+    }
+    for (let i = 0; i < count; i++) {
+      const point = points[i];
+      if (point.depth > 0.72 !== foreground) continue;
+      ctx.globalAlpha = Math.min(
+        foreground ? 0.48 : 0.75,
+        (foreground ? 0.24 : 0.35) * gust,
+      );
+      if (style.shape === "sand") {
+        stroke(
+          ctx,
+          point.x,
+          point.y,
+          point.x + point.length,
+          point.y - 2 * point.depth,
+          point.depth * 1.4,
+          tint,
+        );
+        if (i % 3 === 0) {
+          ctx.globalAlpha = Math.min(0.8, 0.45 * gust);
+          dot(ctx, point.x, point.y, point.radius, tint);
+        }
+      } else {
+        stroke(
+          ctx,
+          point.x,
+          point.y,
+          point.x + point.length,
+          point.y - 2 * point.depth,
+          0.7,
+          tint,
+        );
+        dot(
+          ctx,
+          point.x,
+          point.y,
+          point.flakeRadius * (foreground ? 1 : 0.7),
+          tint,
+        );
+      }
+    }
+    ctx.restore();
+  }
+  return { sample, draw };
+}
