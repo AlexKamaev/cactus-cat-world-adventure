@@ -17,7 +17,7 @@ export function createMusicDecay(
   const curve = new Float32Array(2048);
   for (let i = 0; i < curve.length; i++) {
     const value = (i * 2) / (curve.length - 1) - 1;
-    curve[i] = Math.tanh(value * 3);
+    curve[i] = Math.tanh(value * 9);
   }
   distortion.curve = curve;
   distortion.oversample = "2x";
@@ -49,9 +49,9 @@ export function createMusicDecay(
   for (let i = 0; i < samples.length; i++) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     const value = (seed / 4294967296) * 2 - 1;
-    if (seed % 14011 === 0) pop = value * 0.8;
-    samples[i] = value * 0.035 + pop;
-    pop *= 0.87;
+    if (seed % 6007 === 0) pop = value * 0.9;
+    samples[i] = value * 0.05 + pop;
+    pop *= 0.91;
   }
   noise.buffer = buffer;
   noise.loop = true;
@@ -66,17 +66,18 @@ export function createMusicDecay(
   return (pollution: number, audible: boolean) => {
     const amount = Math.max(0, Math.min(1, pollution));
     if (amount !== last) {
-      target(dry.gain, 1 - amount * 0.85);
-      target(wet.gain, amount * 0.45);
-      target(drive.gain, 1 + amount * 10);
-      target(filter.frequency, 18000 * (1 - amount) + 1300 * amount);
-      target(delay.delayTime, 0.005 + amount * 0.012);
-      target(depth.gain, amount * 0.003);
-      target(flutter.frequency, 0.9 + amount * 0.8);
+      target(dry.gain, 1 - amount * 0.98);
+      // Harder clipping has more energy; keep its output gain below the old mix.
+      target(wet.gain, amount * 0.14);
+      target(drive.gain, 1 + amount * 24);
+      target(filter.frequency, 18000 * (1 - amount) + 750 * amount);
+      target(delay.delayTime, 0.005 + amount * 0.023);
+      target(depth.gain, amount * 0.007);
+      target(flutter.frequency, 0.9 + amount * 3.1);
     }
     if (amount !== last || audible !== wasAudible) {
       crackle.gain.cancelScheduledValues(context.currentTime);
-      if (audible) target(crackle.gain, amount * amount * 0.018);
+      if (audible) target(crackle.gain, amount * amount * 0.03);
       else crackle.gain.setValueAtTime(0, context.currentTime);
     }
     last = amount;

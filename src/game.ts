@@ -25,19 +25,40 @@ import { drawHud, transitionScene } from "./hud";
 import { beachLightning } from "./beach-lightning";
 import { wind } from "./wind";
 import { drawCloudShadows } from "./cloud-shadows";
-import { civilization, NUCLEAR_SECONDS } from "./civilization";
+import {
+  civilization,
+  NUCLEAR_SECONDS,
+  EPOCH_SECONDS,
+  chapters,
+} from "./civilization";
 import { gradeWorld, gradedForeground } from "./story-color";
 import { drawCivilization, drawStoryEnding } from "./story-scenery";
 import { drawCemetery, drawWarExplosions } from "./story-finale";
 
 let startingWorld = 0;
+let startingEpoch = 0;
+const startingTime = () =>
+  (civilization.enabled ? startingEpoch * EPOCH_SECONDS : 0) +
+  startingWorld * LEVEL_SECONDS;
 const maxLives = () => (civilization.enabled ? 9 : MAX_LIVES);
 export function selectStory(enabled: boolean) {
   if (game.state !== "menu") return;
   civilization.enabled = enabled;
   game.lives = maxLives();
   civilization.reset();
-  if (enabled) selectStartingWorld(0);
+  selectStartingWorld(startingWorld);
+}
+
+export function selectStartingEpoch(epoch: number) {
+  if (
+    game.state !== "menu" ||
+    !Number.isInteger(epoch) ||
+    epoch < 0 ||
+    epoch >= chapters.length
+  )
+    return;
+  startingEpoch = epoch;
+  selectStartingWorld(startingWorld);
 }
 
 export function returnToMenu() {
@@ -46,8 +67,9 @@ export function returnToMenu() {
   audio.storyMix(0);
   game.state = "menu";
   game.lives = maxLives();
-  game.world = game.previousWorld = civilization.enabled ? 0 : startingWorld;
-  game.elapsed = game.world * LEVEL_SECONDS;
+  game.world = game.previousWorld = startingWorld;
+  game.elapsed = startingTime();
+  if (civilization.enabled) civilization.elapsed = game.elapsed;
   game.obstacles = [];
   game.fishes = [];
   game.y = game.vy = 0;
@@ -65,7 +87,8 @@ export function selectStartingWorld(world: number) {
   startingWorld = world;
   beachLightning.reset(true);
   game.world = game.previousWorld = world;
-  game.elapsed = world * LEVEL_SECONDS;
+  game.elapsed = startingTime();
+  if (civilization.enabled) civilization.elapsed = game.elapsed;
   city.reset();
 }
 
@@ -73,7 +96,7 @@ export function jump() {
   if (game.state === "ending" || game.state === "epilogue") return;
   if (game.state !== "play" && game.state !== "transition") {
     civilization.reset();
-    audio.storyMix(0);
+    audio.storyMix(civilization.enabled ? civilization.current.pollution : 0);
   }
   audio.unlock();
   if (game.state === "transition") return;
@@ -84,8 +107,10 @@ export function jump() {
     city.reset();
     landingEffects.reset();
     game.distance = game.score = game.y = game.vy = 0;
-    game.world = game.previousWorld = civilization.enabled ? 0 : startingWorld;
-    game.elapsed = game.world * LEVEL_SECONDS;
+    game.world = game.previousWorld = startingWorld;
+    game.elapsed = startingTime();
+    if (civilization.enabled) civilization.elapsed = game.elapsed;
+    audio.storyMix(civilization.enabled ? civilization.current.pollution : 0);
     game.transitionTime = game.landingTime = 0;
     game.speed = 320;
     game.obstacles = [];

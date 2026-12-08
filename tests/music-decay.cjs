@@ -48,8 +48,10 @@ module.exports = async function checkMusicDecay(browser, url) {
     );
     await page.waitForFunction(
       () =>
-        window.musicNodes.filters[0].frequency.value < 3000 &&
-        window.musicNodes.gains[4].gain.value > 0.01,
+        window.musicNodes.filters[0].frequency.value < 1400 &&
+        window.musicNodes.gains[2].gain.value > 0.006 &&
+        window.musicNodes.gains[3].gain.value > 23 &&
+        window.musicNodes.gains[4].gain.value > 0.025,
       null,
       { polling: 50 },
     );
@@ -58,7 +60,7 @@ module.exports = async function checkMusicDecay(browser, url) {
       window.musicNodes.shapers[0].curve.length,
       window.testTrack.volume,
     ]);
-    assert.ok(degraded[0] > 0.01);
+    assert.ok(degraded[0] > 0.025);
     assert.equal(degraded[1], 2048);
     assert.ok(degraded[2] < 0.03);
     await page.evaluate(async () => {

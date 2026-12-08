@@ -16,7 +16,8 @@ module.exports = async function checkCivilization(browser, url) {
   try {
     await page.goto(url);
     await page.locator("#game-mode").selectOption("story");
-    assert.equal(await page.locator("#level-picker").isVisible(), false);
+    assert.equal(await page.locator("#level-picker").isVisible(), true);
+    assert.equal(await page.locator("#epoch-picker").isVisible(), true);
     await page.locator("#jump").click();
     const result = await page.evaluate(async () => {
       const { game } = await import("/src/state.ts");
@@ -222,7 +223,36 @@ module.exports = async function checkCivilization(browser, url) {
     assert.ok(Math.abs(result.epilogue[6] - 1.05) < 0.0001);
     assert.equal(result.epilogue[7], true);
     await page.locator("#menu").click();
+    // Every epoch/world combination can be selected, previewed and started directly.
+    for (let epoch = 0; epoch < 6; epoch++)
+      for (let world = 0; world < 6; world++) {
+        await page.locator("#starting-epoch").selectOption(String(epoch));
+        await page.locator("#starting-level").selectOption(String(world));
+        const expected = epoch * 120 + world * 20;
+        const preview = await page.evaluate(async () => {
+          const { game } = await import("/src/state.ts");
+          const { civilization } = await import("/src/civilization.ts");
+          return [game.world, game.elapsed, civilization.current.chapter];
+        });
+        assert.deepEqual(preview, [world, expected, epoch]);
+        await page.locator("#jump").click();
+        assert.equal(await page.locator("#epoch-picker").isVisible(), false);
+        const started = await page.evaluate(async () => {
+          const { game } = await import("/src/state.ts");
+          const { civilization } = await import("/src/civilization.ts");
+          return [
+            game.state,
+            game.world,
+            game.elapsed,
+            civilization.elapsed,
+            game.lives,
+          ];
+        });
+        assert.deepEqual(started, ["play", world, expected, expected, 9]);
+        await page.locator("#menu").click();
+      }
     await page.locator("#game-mode").selectOption("classic");
+    assert.equal(await page.locator("#epoch-picker").isVisible(), false);
     assert.equal(await page.locator("#level-picker").isVisible(), true);
     await page.locator("#starting-level").selectOption("5");
     await page.locator("#jump").click();

@@ -5,6 +5,7 @@ import {
   frame,
   selectStartingWorld,
   selectStory,
+  selectStartingEpoch,
   returnToMenu,
 } from "./game";
 import { canvas } from "./graphics";
@@ -26,16 +27,22 @@ const levelSelect =
 const modePicker = document.querySelector<HTMLLabelElement>("#mode-picker")!;
 const modeSelect = document.querySelector<HTMLSelectElement>("#game-mode")!;
 const menuButton = document.querySelector<HTMLButtonElement>("#menu")!;
+const epochPicker = document.querySelector<HTMLLabelElement>("#epoch-picker")!;
+const epochSelect =
+  document.querySelector<HTMLSelectElement>("#starting-epoch")!;
+epochSelect.addEventListener("change", () =>
+  selectStartingEpoch(Number(epochSelect.value)),
+);
 modeSelect.addEventListener("change", () => {
   const story = modeSelect.value === "story";
   selectStory(story);
-  if (story) levelSelect.value = "0";
-  levelPicker.hidden = story;
+  epochPicker.hidden = !story;
 });
 menuButton.addEventListener("click", () => {
   returnToMenu();
   modePicker.hidden = skinPicker.hidden = false;
-  levelPicker.hidden = modeSelect.value === "story";
+  levelPicker.hidden = false;
+  epochPicker.hidden = modeSelect.value !== "story";
   menuButton.hidden = true;
 });
 for (const world of worldDefinitions)
@@ -53,6 +60,7 @@ function handleJump() {
   levelPicker.hidden = game.state !== "menu";
   skinPicker.hidden = game.state !== "menu";
   modePicker.hidden = game.state !== "menu";
+  epochPicker.hidden = game.state !== "menu" || modeSelect.value !== "story";
   menuButton.hidden = game.state === "menu";
 }
 
