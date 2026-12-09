@@ -141,12 +141,10 @@ module.exports = async function checkRiverSurface(browser, url) {
     );
     assert.equal(
       result.uploads.filter((item) => item.key === "gpu-details").length,
-      11,
+      0,
     );
     assert.ok(
-      result.uploads.every((item) =>
-        ["gpu-details", "gpu-foreground"].includes(item.key),
-      ),
+      result.uploads.every((item) => item.key === "gpu-foreground"),
       JSON.stringify(result.uploads),
     );
     assert.deepEqual(errors, []);

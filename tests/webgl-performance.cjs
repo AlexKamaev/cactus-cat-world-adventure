@@ -6,13 +6,17 @@ module.exports = async function measureWebGL(
 ) {
   const results = [];
   for (const phase of [5, 9, 14])
-    for (const backend of riverComparison
+    for (const backend of riverComparison === "animals"
       ? phase === 9
-        ? ["native-river", "bridge-river"]
-        : ["bridge-river", "native-river"]
-      : phase === 9
-        ? ["webgl", "canvas"]
-        : ["canvas", "webgl"]) {
+        ? ["sprite-life", "canvas-life"]
+        : ["canvas-life", "sprite-life"]
+      : riverComparison
+        ? phase === 9
+          ? ["native-river", "bridge-river"]
+          : ["bridge-river", "native-river"]
+        : phase === 9
+          ? ["webgl", "canvas"]
+          : ["canvas", "webgl"]) {
       const page = await browser.newPage();
       try {
         await page.goto(
@@ -26,6 +30,31 @@ module.exports = async function measureWebGL(
             const { civilization } = await import("/src/civilization.ts");
             await runtimeReady;
             civilization.enabled = false;
+            if (backend === "canvas-life") {
+              const scene = phaserGame.scene.getScene("world");
+              const { backgroundLife } = await import("/src/wildlife.ts");
+              const { dayCycle } = await import("/src/day-cycle.ts");
+              const { WebGLLayer } = await import("/src/webgl-layer.ts");
+              const lifeSync = scene.riverAnimals.sync.bind(scene.riverAnimals);
+              scene.riverAnimals.sync = () => lifeSync(false);
+              const layer = new WebGLLayer(
+                scene,
+                "benchmark-animals",
+                0.048,
+                () =>
+                  backgroundLife.draw({
+                    world: 3,
+                    dark: dayCycle.sample(game.elapsed).dark,
+                    time: game.clock,
+                    distance: game.distance,
+                  }),
+                () => true,
+                true,
+                { x: 0, y: 290, width: 960, height: 190 },
+              );
+              scene.add.existing(layer);
+              scene.gpuLayers.push(layer);
+            }
             if (backend === "bridge-river") {
               const scene = phaserGame.scene.getScene("world");
               const { drawSky, drawTerrain, drawForeground } =
@@ -38,6 +67,8 @@ module.exports = async function measureWebGL(
               scene.atmosphere.sync = () => atmosphereSync(false);
               const bankSync = scene.bank.sync.bind(scene.bank);
               scene.bank.sync = () => bankSync(false);
+              const lifeSync = scene.riverAnimals.sync.bind(scene.riverAnimals);
+              scene.riverAnimals.sync = () => lifeSync(false);
               for (const layer of scene.gpuLayers)
                 if (
                   [
@@ -85,7 +116,11 @@ module.exports = async function measureWebGL(
                   world: 3,
                   elapsed: 60 + phase,
                   clock: 100 + index / 60,
-                  distance: 35000 + index * 12,
+                  distance:
+                    (["canvas-life", "sprite-life"].includes(backend)
+                      ? 8000
+                      : 35000) +
+                    index * 12,
                   y: 0,
                   vy: 0,
                   last: null,
@@ -138,7 +173,11 @@ module.exports = async function measureWebGL(
       }
     }
   console.log(
-    (riverComparison ? "River bridge/native" : "WebGL/Canvas") +
+    (riverComparison === "animals"
+      ? "River animals Canvas/sprites"
+      : riverComparison
+        ? "River bridge/native"
+        : "WebGL/Canvas") +
       " real RAF diagnostic (no readback): " +
       JSON.stringify(results),
   );

@@ -323,6 +323,7 @@ server.stderr.on("data", (chunk) => {
     await require("./phaser-river-forest.cjs")(browser, url);
     await require("./forest-performance.cjs")(browser, url);
     await require("./phaser-rain.cjs")(browser, url);
+    await require("./phaser-river-life.cjs")(browser, url);
     await require("./phaser-river-surface.cjs")(browser, url);
     await require("./webgl.cjs")(browser, url);
     assert.deepEqual(errors, []);

@@ -1,0 +1,3 @@
+public/generated/river-life/*.png binary
+public/generated/river-life/*.json text eol=lf
+src/generated/river-life-atlases.ts text eol=lf

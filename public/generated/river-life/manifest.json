@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "sourceHash": "36ea6c443635d72808368a6d07c5ff5e3cb3c6d5d026068a1b24cc03ba2cbfde",
+  "assets": {
+    "crocodile": {
+      "key": "river-life-crocodile",
+      "width": 196,
+      "height": 40,
+      "rootX": 98,
+      "rootY": 28,
+      "count": 1,
+      "png": "generated/river-life/crocodile-26818b43e63b.png",
+      "json": "generated/river-life/crocodile-e6594e430b9e.json"
+    },
+    "wake": {
+      "key": "river-life-wake",
+      "width": 160,
+      "height": 24,
+      "rootX": 116,
+      "rootY": 12,
+      "count": 64,
+      "png": "generated/river-life/wake-e301048588ec.png",
+      "json": "generated/river-life/wake-63e51b236351.json"
+    },
+    "fish": {
+      "key": "river-life-fish",
+      "width": 36,
+      "height": 20,
+      "rootX": 18,
+      "rootY": 10,
+      "count": 2,
+      "png": "generated/river-life/fish-19b27eda2895.png",
+      "json": "generated/river-life/fish-5be5dc5e83a4.json"
+    },
+    "splash": {
+      "key": "river-life-splash",
+      "width": 68,
+      "height": 40,
+      "rootX": 34,
+      "rootY": 30,
+      "count": 65,
+      "png": "generated/river-life/splash-4b9144635597.png",
+      "json": "generated/river-life/splash-a4d905b6f20a.json"
+    },
+    "mosquito": {
+      "key": "river-life-mosquito",
+      "width": 8,
+      "height": 6,
+      "rootX": 4,
+      "rootY": 3,
+      "count": 1,
+      "png": "generated/river-life/mosquito-9d8aa70b153d.png",
+      "json": "generated/river-life/mosquito-16a23fc6e3c5.json"
+    },
+    "frog": {
+      "key": "river-life-frog",
+      "width": 44,
+      "height": 28,
+      "rootX": 22,
+      "rootY": 14,
+      "count": 4,
+      "png": "generated/river-life/frog-c1d1a1ccceb8.png",
+      "json": "generated/river-life/frog-f3f22a96ca8c.json"
+    },
+    "frog-shadow": {
+      "key": "river-life-frog-shadow",
+      "width": 24,
+      "height": 8,
+      "rootX": 12,
+      "rootY": 4,
+      "count": 1,
+      "png": "generated/river-life/frog-shadow-aadfa853ff4f.png",
+      "json": "generated/river-life/frog-shadow-73c792dba91a.json"
+    }
+  },
+  "files": {
+    "crocodile-26818b43e63b.png": "26818b43e63b39f23deb6461ba4b7777787d90519d622ece8e07e8b6bf1a8e70",
+    "crocodile-e6594e430b9e.json": "e6594e430b9e740e97e1b9d8c622c81369c4c333e0448e042ef57f69dc3b87a1",
+    "wake-e301048588ec.png": "e301048588ec3200265caa0c545b206200e29e841a37a9ee4703b385e0e9c4c3",
+    "wake-63e51b236351.json": "63e51b236351a241482715e1bf4cdd5f8c059bc2a077e5f0932ab614c2ec6d21",
+    "fish-19b27eda2895.png": "19b27eda289527d107a37782c7ce8f9ffb8e5dfebd7b56d0ee662b0a17bc90dc",
+    "fish-5be5dc5e83a4.json": "5be5dc5e83a45ce11c391d570cc0d89b574f0f64e3b5585b03db4af5353f2089",
+    "splash-4b9144635597.png": "4b9144635597dad27bdc61a681b97a7bf5e073072f07994af3926c928faa2649",
+    "splash-a4d905b6f20a.json": "a4d905b6f20ad5a194b05cc12c5c25052801a34c43a355ca4affa53d90089dc2",
+    "mosquito-9d8aa70b153d.png": "9d8aa70b153dc985bf20490894ebd1afdd031c60d4bd6acd92a7a6c54fcc0b67",
+    "mosquito-16a23fc6e3c5.json": "16a23fc6e3c5c9bef92c3405e254011b16c3eca0effa7bb82cceb84e54f83876",
+    "frog-c1d1a1ccceb8.png": "c1d1a1ccceb86a87608dfeea7cc884654220905174ff6ec5b464fe6c9ef7bde8",
+    "frog-f3f22a96ca8c.json": "f3f22a96ca8c56e70f58be24d5bd6a669d0c97bc8673941cdeb7b47936481b9d",
+    "frog-shadow-aadfa853ff4f.png": "aadfa853ff4fd48a0c9bf999b1cb0f49c0a4ddf8144c83aa306434efc2476494",
+    "frog-shadow-73c792dba91a.json": "73c792dba91a9da2f10581e442fa1101d46bd9703cf60ddfe56d01c394e01ab8"
+  }
+}

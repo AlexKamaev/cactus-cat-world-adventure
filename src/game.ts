@@ -294,14 +294,14 @@ export function drawTerrain(riverTrees = true, weatherParticles = true) {
 }
 
 /** Shared actors/story layer, separate from the native river surface. */
-export function drawTerrainDetails(weatherParticles = true, gpuRiver = false) {
+function drawTerrainDetails(weatherParticles = true) {
   if (game.state === "epilogue") return;
   const dark = dayCycle.sample(game.elapsed).dark;
   const p = game.elapsed % LEVEL_SECONDS;
   const weatherState = weather.supports(game.world)
     ? weather.sample(game.speed, game.clock, game.distance)
     : null;
-  if (!gpuRiver) drawCloudShadows(dark, game.clock, game.distance);
+  drawCloudShadows(dark, game.clock, game.distance);
   if (game.world === 2 && civilization.traffic) city.haze(dark, p, false);
   heatHaze(dark);
   backgroundLife.draw({
@@ -310,12 +310,20 @@ export function drawTerrainDetails(weatherParticles = true, gpuRiver = false) {
     time: game.clock,
     distance: game.distance,
   });
-  if (civilization.enabled)
-    drawCivilization(game.distance, game.clock, game.world, dark);
+  drawCivilizationLayer();
   drawPawprints(dark);
   iceGlints(dark);
-  if (!gpuRiver)
-    weather.draw(c, game.world, false, weatherState, dark, weatherParticles);
+  weather.draw(c, game.world, false, weatherState, dark, weatherParticles);
+}
+
+export function drawCivilizationLayer() {
+  if (civilization.enabled && game.state !== "epilogue")
+    drawCivilization(
+      game.distance,
+      game.clock,
+      game.world,
+      dayCycle.sample(game.elapsed).dark,
+    );
 }
 
 export function drawCatShadow() {

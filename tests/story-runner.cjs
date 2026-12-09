@@ -37,10 +37,12 @@ server.stderr.on("data", (c) => (output += c));
     browser = await chromium.launch({ channel: "chrome", headless: true });
     if (process.argv.includes("--webgl")) {
       await require("./phaser-rain.cjs")(browser, url);
+      await require("./phaser-river-life.cjs")(browser, url);
       await require("./phaser-river-surface.cjs")(browser, url);
       await require("./webgl.cjs")(browser, url);
       await require("./webgl-performance.cjs")(browser, url);
       await require("./webgl-performance.cjs")(browser, url, true);
+      await require("./webgl-performance.cjs")(browser, url, "animals");
       return;
     }
     await require("./civilization.cjs")(browser, url);

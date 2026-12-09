@@ -11,7 +11,7 @@ import {
   obstacleWorld,
   drawFishLayer,
   drawExplosionLayer,
-  drawTerrainDetails,
+  drawCivilizationLayer,
 } from "./game";
 import { displayCanvas, c } from "./graphics";
 import { game } from "./state";
@@ -48,6 +48,7 @@ import {
 } from "./river-light-pipeline";
 import { PhaserRiverBank } from "./phaser-river-bank";
 import { RiverReedPipeline, REED_PIPELINE } from "./river-reed-pipeline";
+import { PhaserRiverLife } from "./phaser-river-life";
 
 /** A bridge layer in the real scene display list; legacy scenery stays cached Canvas. */
 class CanvasLayer extends Phaser.GameObjects.Zone {
@@ -82,12 +83,16 @@ class WorldScene extends Phaser.Scene {
   private rain?: PhaserRain;
   private atmosphere?: PhaserRiverAtmosphere;
   private bank?: PhaserRiverBank;
+  private riverAnimals?: PhaserRiverLife;
   private readonly gpuLayers: WebGLLayer[] = [];
   private riverTrial() {
     return game.world === 3 && game.state !== "epilogue";
   }
   constructor(private readonly onJump: () => void) {
     super({ key: "world" });
+  }
+  preload() {
+    if (webglTrial) PhaserRiverLife.preload(this);
   }
   create() {
     this.obstacles = new PhaserObstacles(this);
@@ -156,6 +161,7 @@ class WorldScene extends Phaser.Scene {
       this.rain?.destroy();
       this.atmosphere?.destroy();
       this.bank?.destroy();
+      this.riverAnimals?.destroy();
     });
     if (!webglTrial) drawFrame(0);
     this.catSprite.setVisible(!webglTrial || this.riverTrial());
@@ -167,6 +173,7 @@ class WorldScene extends Phaser.Scene {
     this.rain = new PhaserRain(this);
     this.atmosphere = new PhaserRiverAtmosphere(this);
     this.bank = new PhaserRiverBank(this);
+    this.riverAnimals = new PhaserRiverLife(this);
     const river = () => this.riverTrial();
     const add = (
       key: string,
@@ -200,17 +207,9 @@ class WorldScene extends Phaser.Scene {
     const settlement = () =>
       civilization.enabled && civilization.current.settlement > 0;
     add(
-      "gpu-details",
-      0.05,
-      () => drawTerrainDetails(false, true),
-      () => river() && !settlement(),
-      true,
-      { x: 0, y: 290, width: W, height: H - 290 },
-    );
-    add(
       "gpu-story-details",
       0.05,
-      () => drawTerrainDetails(false, true),
+      drawCivilizationLayer,
       () => river() && settlement(),
     );
     add(
@@ -286,6 +285,7 @@ class WorldScene extends Phaser.Scene {
     this.rain?.sync(this.riverTrial(), dayCycle.sample(game.elapsed).dark);
     this.atmosphere?.sync(this.riverTrial());
     this.bank?.sync(this.riverTrial());
+    this.riverAnimals?.sync(this.riverTrial());
     this.catSprite.setVisible(!webglTrial || this.riverTrial());
     for (const layer of this.gpuLayers) layer.refresh();
   }
