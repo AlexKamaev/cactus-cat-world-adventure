@@ -23,11 +23,12 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run sprites:river
       - run: npm run sprites:cat
+      - run: npm run sprites:tree
       - name: Commit generated sprites to the selected branch
         env:
           TARGET_BRANCH: ${{ github.ref_name }}
         run: |
-          git add -- public/generated/river-life public/generated/cat src/generated/river-life-atlases.ts src/generated/cat-atlases.ts
+          git add -- public/generated/river-life public/generated/cat public/generated/tree src/generated/river-life-atlases.ts src/generated/cat-atlases.ts src/generated/tree-atlases.ts
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

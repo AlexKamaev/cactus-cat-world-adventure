@@ -1,6 +1,7 @@
 import { c, line, shade } from "./graphics";
 import { G, W } from "./config";
 import { wind } from "./wind";
+import { drawDetailedRiverTree } from "./detailed-river-tree";
 
 type LeafColor = "green" | "highlight";
 interface Crown {
@@ -128,6 +129,8 @@ export function drawRiverTreeShape(
   dark: number,
   lean: number,
 ) {
+  if (index === 2 && layer === 2 && drawDetailedRiverTree(c, dark, lean))
+    return;
   updateColors(dark);
   const tree = trees[layer * 24 + index],
     { variant, height } = tree;

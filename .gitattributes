@@ -4,3 +4,6 @@ src/generated/river-life-atlases.ts text eol=lf
 public/generated/cat/*.png binary
 public/generated/cat/*.json text eol=lf
 src/generated/cat-atlases.ts text eol=lf
+public/generated/tree/*.png binary
+public/generated/tree/*.json text eol=lf
+src/generated/tree-atlases.ts text eol=lf

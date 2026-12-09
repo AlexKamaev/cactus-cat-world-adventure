@@ -14,7 +14,9 @@
     "test": "node tests/e2e.cjs",
     "test:story": "node tests/story-runner.cjs",
     "test:production": "npm run build && node tests/production.cjs",
-    "test:webgl": "node tests/story-runner.cjs --webgl"
+    "test:webgl": "node tests/story-runner.cjs --webgl",
+    "sprites:tree": "node scripts/generate-river-sprites.cjs --tree",
+    "sprites:tree:check": "node scripts/generate-river-sprites.cjs --tree --check"
   },
   "repository": {
     "type": "git",

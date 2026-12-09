@@ -48,6 +48,8 @@ import { PhaserRiverBank } from "./phaser-river-bank";
 import { RiverReedPipeline, REED_PIPELINE } from "./river-reed-pipeline";
 import { PhaserRiverLife } from "./phaser-river-life";
 import { PhaserRiverGameplay } from "./phaser-river-gameplay";
+import { treeAtlases } from "./generated/tree-atlases";
+import { installDetailedTreeImage } from "./detailed-river-tree";
 
 /** A bridge layer in the real scene display list; legacy scenery stays cached Canvas. */
 class CanvasLayer extends Phaser.GameObjects.Zone {
@@ -93,12 +95,21 @@ class WorldScene extends Phaser.Scene {
   }
   preload() {
     CatSprite.preload(this);
+    this.load.image(
+      treeAtlases.detailed.key,
+      import.meta.env.BASE_URL + treeAtlases.detailed.png,
+    );
     if (webglTrial) {
       PhaserRiverLife.preload(this);
       PhaserRiverGameplay.preload(this);
     }
   }
   create() {
+    installDetailedTreeImage(
+      this.textures
+        .get(treeAtlases.detailed.key)
+        .getSourceImage() as HTMLImageElement,
+    );
     this.obstacles = new PhaserObstacles(this);
     if (webglTrial) {
       const renderer = this.game.renderer;
