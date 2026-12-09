@@ -6,12 +6,16 @@ import { wind } from "./wind";
 import { G, W } from "./config";
 import { webglTrial } from "./render-backend";
 import { FOREST_PIPELINE } from "./world-palette";
+import {
+  detailedTreeRevision,
+  setDetailedTreeActive,
+} from "./detailed-river-tree";
 
 const POSES = 5,
   CACHE_LIMIT = 32;
 const ATLAS_KEY = "river-forest-atlas",
-  CELL_W = 176,
-  CELL_H = 280;
+  CELL_W = 200,
+  CELL_H = 320;
 interface TreeTexture {
   key: string;
   day: HTMLCanvasElement;
@@ -24,6 +28,7 @@ interface TreeTexture {
   rootY: number;
   dark: number;
   lean: number;
+  revision: number;
   pose?: number;
   blend?: number;
 }
@@ -35,8 +40,8 @@ function buffer(width: number, height: number) {
 }
 function bakeTree(index: number, layer: number) {
   const tree = riverTreeInfo(index, layer),
-    rootX = Math.ceil(82 * tree.scale) + 3,
-    rootY = Math.ceil((tree.height + 72) * tree.scale) + 4,
+    rootX = Math.ceil(96 * tree.scale) + 3,
+    rootY = Math.ceil((tree.height * 1.5 + 16) * tree.scale) + 4,
     width = rootX * 2,
     height = rootY + 8;
   const day = buffer(width * POSES, height),
@@ -85,6 +90,10 @@ class ForestTextures {
     lean = Math.round(lean * 16) / 16;
     const key = `river-tree:${layer}:${index}`;
     let entry = this.entries.get(key);
+    if (entry && entry.revision !== detailedTreeRevision(index, layer)) {
+      this.evict(key, entry);
+      entry = undefined;
+    }
     if (entry) {
       this.entries.delete(key);
       this.entries.set(key, entry);
@@ -132,6 +141,7 @@ class ForestTextures {
         rootY,
         dark: NaN,
         lean: NaN,
+        revision: detailedTreeRevision(index, layer),
       };
       this.entries.set(key, entry);
     }
@@ -202,6 +212,11 @@ class WebGLForestTextures {
   get(index: number, layer: number, dark: number, lean: number): TreeTexture {
     const key = `river-gpu-tree:${layer}:${index}`;
     let entry = this.entries.get(key);
+    if (entry && entry.revision !== detailedTreeRevision(index, layer)) {
+      this.scene.textures.remove(key);
+      this.entries.delete(key);
+      entry = undefined;
+    }
     if (entry) {
       this.entries.delete(key);
       this.entries.set(key, entry);
@@ -224,6 +239,7 @@ class WebGLForestTextures {
         slot: -1,
         dark,
         lean,
+        revision: detailedTreeRevision(index, layer),
       };
       this.entries.set(key, entry);
     }
@@ -286,6 +302,9 @@ export class PhaserRiverForest {
               `${webglTrial ? "river-gpu-tree" : "river-tree"}:${layer}:${index}`,
             );
         }
+    setDetailedTreeActive(
+      new Set([...active].map((key) => key.split(":").slice(-2).join(":"))),
+    );
     this.textures.begin(active);
     // Exact shear decomposition into native Phaser container transforms: R * S * R.
     const shear = -wind.current.bend * 0.008;

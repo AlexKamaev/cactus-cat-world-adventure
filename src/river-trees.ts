@@ -129,8 +129,7 @@ export function drawRiverTreeShape(
   dark: number,
   lean: number,
 ) {
-  if (index === 2 && layer === 2 && drawDetailedRiverTree(c, dark, lean))
-    return;
+  if (drawDetailedRiverTree(c, dark, lean, index, layer)) return;
   updateColors(dark);
   const tree = trees[layer * 24 + index],
     { variant, height } = tree;

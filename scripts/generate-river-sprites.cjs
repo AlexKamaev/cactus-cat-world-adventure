@@ -16,6 +16,8 @@ const generatedPath = path.join(
 const inputs = trees
   ? [
       "src/detailed-river-tree.ts",
+      "src/river-tree-art.ts",
+      "src/river-trees.ts",
       "src/graphics.ts",
       "scripts/generate-river-sprites.cjs",
     ]
@@ -115,9 +117,7 @@ async function generate() {
     const atlases = await page.evaluate(
       async ({ cats, trees }) =>
         trees
-          ? (
-              await import("/src/detailed-river-tree.ts")
-            ).generateDetailedTreeAtlas()
+          ? (await import("/src/river-tree-art.ts")).generateDetailedTreeAtlas()
           : cats
             ? (await import("/src/cat-atlas-generator.ts")).generateCatAtlases()
             : (
@@ -158,7 +158,7 @@ async function generate() {
     fs.writeFileSync(generatedPath, generatedCode(assets));
     for (const file of fs.readdirSync(output)) {
       // Only stale generated files in this explicit output directory; no recursive deletion.
-      if (/^[a-z-]+-[a-f0-9]{12}\.(png|json)$/.test(file) && !files[file])
+      if (/^[a-z0-9-]+-[a-f0-9]{12}\.(png|json)$/.test(file) && !files[file])
         fs.unlinkSync(path.join(output, file));
     }
     console.log(
