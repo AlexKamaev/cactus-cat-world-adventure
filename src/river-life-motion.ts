@@ -34,6 +34,32 @@ const ducks = Array.from({ length: 4 }, () => ({
   visible: false,
 }));
 const fireflies = Array.from({ length: 12 }, () => ({ x: 0, y: 0, alpha: 0 }));
+const kingfisher = {
+  x: 0,
+  y: 0,
+  pose: 0,
+  rotation: 0,
+  flipX: false,
+  visible: false,
+};
+const perch = { x: 0, y: G + 52, visible: false };
+const turtles = Array.from({ length: 2 }, () => ({
+  x: 0,
+  y: 0,
+  logX: 0,
+  logY: 0,
+  pose: 0,
+  rotation: 0,
+  alpha: 1,
+  visible: false,
+  logVisible: false,
+}));
+const visitorSplashes = Array.from({ length: 4 }, () => ({
+  x: 0,
+  y: 0,
+  age: 0,
+  visible: false,
+}));
 const frame = {
   crocodiles,
   fishes,
@@ -43,6 +69,10 @@ const frame = {
   heron,
   ducks,
   fireflies,
+  kingfisher,
+  perch,
+  turtles,
+  visitorSplashes,
   wakePhase: 0,
 };
 let lastTime = NaN,
@@ -52,15 +82,76 @@ let lastTime = NaN,
 export function sampleRiverLife(time: number, travel: number) {
   if (time === lastTime && travel === lastTravel) return frame;
   frame.wakePhase = mod(time * 2, Math.PI * 2);
+  // A single bird watches, dives, brings back a fish, then leaves a long quiet gap.
+  const hunt = mod(time + 4, 40);
+  perch.x = mod(600 - travel * 0.16, 2800) - 60;
+  perch.visible = perch.x >= -90 && perch.x <= W + 90;
+  kingfisher.x = perch.x + 20;
+  kingfisher.y = perch.y - 92;
+  kingfisher.pose = hunt >= 14.3 ? 1 : 0;
+  kingfisher.rotation = 0;
+  kingfisher.flipX = false;
+  kingfisher.visible = hunt < 22 && !(hunt >= 12.8 && hunt < 13);
+  const flap = Math.floor(time * 12) % 4;
+  if (hunt >= 12 && hunt < 12.8) {
+    const u = (hunt - 12) / 0.8;
+    kingfisher.x += 80 * u;
+    kingfisher.y += 92 * u * u;
+    kingfisher.rotation = Math.atan2(184 * u, 80);
+    kingfisher.pose = 2 + flap;
+  } else if (hunt >= 13 && hunt < 14.3) {
+    const u = (hunt - 13) / 1.3,
+      rise = u * u * (3 - 2 * u);
+    kingfisher.x += 80 * (1 - rise);
+    kingfisher.y += 92 * (1 - rise);
+    kingfisher.flipX = true;
+    kingfisher.rotation = 0.7 * Math.sin(u * Math.PI);
+    kingfisher.pose = 6 + flap;
+  } else if (hunt >= 20 && hunt < 22) {
+    const u = (hunt - 20) / 2;
+    kingfisher.x += u * 330;
+    kingfisher.y -= u * 110;
+    kingfisher.rotation = -0.32;
+    kingfisher.pose = 6 + flap;
+  }
+  kingfisher.visible &&=
+    perch.visible && kingfisher.x >= -50 && kingfisher.x <= W + 50;
+  for (let i = 0; i < 2; i++) {
+    const splash = visitorSplashes[i];
+    splash.x = perch.x + 100;
+    splash.y = perch.y;
+    splash.age = (hunt - (i ? 13 : 12.8)) / 0.65;
+    splash.visible = perch.visible && splash.age >= 0 && splash.age < 1;
+    const turtle = turtles[i],
+      cycle = mod(time + i * 14, 40);
+    turtle.logX = mod(330 + i * 930 - travel * 0.18, 2400) - 65;
+    turtle.logY = G + 62 + i * 18;
+    turtle.logVisible = turtle.logX >= -90 && turtle.logX <= W + 90;
+    const slide = Math.max(0, Math.min(1, (cycle - 21) / 2.2));
+    const swim = Math.max(0, cycle - 23.2);
+    turtle.x = turtle.logX + slide * slide * 45 + swim * 12;
+    turtle.y =
+      turtle.logY -
+      6 +
+      slide * slide * 7 +
+      (swim > 0 ? Math.sin(time * 2 + i) : 0);
+    turtle.rotation = swim > 0 ? 0 : slide * 0.28;
+    turtle.pose = swim > 0 ? 1 : 0;
+    turtle.alpha = cycle < 28 ? 1 : Math.max(0, 1 - (cycle - 28) / 2);
+    turtle.visible = turtle.logVisible && cycle < 30 && turtle.x <= W + 45;
+    const entry = visitorSplashes[i + 2];
+    entry.x = turtle.logX + 45;
+    entry.y = turtle.logY + 1;
+    entry.age = (cycle - 23.2) / 0.65;
+    entry.visible = turtle.logVisible && entry.age >= 0 && entry.age < 1;
+  }
   const birdCycle = mod(time + 7, 38);
   const flight = Math.max(0, birdCycle - 27);
   heron.x = mod(820 - travel * 0.14, 3400) - 70 + flight * 78;
   heron.y =
     G -
     21 -
-    (flight > 0
-      ? Math.sin((Math.min(1, flight / 6) * Math.PI) / 2) * 140
-      : 0);
+    (flight > 0 ? Math.sin((Math.min(1, flight / 6) * Math.PI) / 2) * 140 : 0);
   heron.pose = flight > 0 ? 1 + (Math.floor(time * 9) % 8) : 0;
   heron.visible = birdCycle < 33 && heron.x >= -60 && heron.x <= W + 60;
   const familyX = mod(650 + time * 15 - travel * 0.12, 2600) - 100;

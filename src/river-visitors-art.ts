@@ -17,8 +17,104 @@ export const riverVisitorSpecs = {
   debris: { width: 48, height: 24, rootX: 24, rootY: 12, count: 3 },
   skater: { width: 64, height: 24, rootX: 32, rootY: 12, count: 4 },
   mist: { width: 480, height: 80, rootX: 240, rootY: 40, count: 1 },
+  kingfisher: { width: 72, height: 60, rootX: 36, rootY: 38, count: 10 },
+  "kingfisher-perch": {
+    width: 128,
+    height: 128,
+    rootX: 64,
+    rootY: 108,
+    count: 1,
+  },
+  turtle: { width: 76, height: 40, rootX: 38, rootY: 25, count: 2 },
+  "turtle-log": { width: 112, height: 42, rootX: 56, rootY: 22, count: 1 },
 } as const;
 export type RiverVisitorName = keyof typeof riverVisitorSpecs;
+
+function riverLog(dark: number, branch: boolean) {
+  const bark = shade("#7d6950", "#424858", dark);
+  const grain = shade("#b19b70", "#697186", dark);
+  ellipse(-3, 1, 45, 6, shade("#456e68", "#35465e", dark));
+  line(-40, -2, 37, -5, 10, bark);
+  ellipse(38, -5, 5, 5, grain);
+  ellipse(38, -5, 2.5, 3, bark);
+  line(-34, -5, 26, -7, 1.2, grain);
+  line(-25, 0, 18, -2, 1, grain);
+  line(-19, -6, -28, -17, 4, bark);
+  if (branch) {
+    line(-12, -5, 10, -54, 7, bark);
+    line(10, -54, 20, -92, 4, bark);
+    line(3, -42, -24, -68, 4, bark);
+    line(10, -85, 32, -92, 2.5, bark);
+    line(-10, -7, 9, -52, 1.2, grain);
+  }
+  line(-47, 7, 44, 5, 0.8, shade("#a6d3cf", "#5b7996", dark));
+}
+
+function kingfisher(pose: number, dark: number) {
+  const blue = shade("#258ead", "#376a85", dark),
+    wing = shade("#21607d", "#2b435f", dark);
+  const orange = shade("#da8d47", "#a37965", dark),
+    white = shade("#eee8c9", "#b3b9bc", dark);
+  const flying = pose >= 2,
+    fish = pose === 1 || pose >= 6;
+  tri(-8, -7, -23, -3, -11, -1, blue);
+  ellipse(0, -8, 11, flying ? 5 : 9, blue);
+  ellipse(4, -6, 7, flying ? 3 : 6, orange);
+  if (flying) {
+    const flap = Math.sin((((pose - 2) % 4) * Math.PI) / 2);
+    for (const side of [-1, 1]) {
+      c.fillStyle = side < 0 ? wing : blue;
+      c.beginPath();
+      c.moveTo(-6, -9);
+      c.quadraticCurveTo(-8, -16 + side * flap * 11, 9, -11 + side * flap * 22);
+      c.lineTo(12, -8 + side * flap * 13);
+      c.lineTo(4, -6);
+      c.closePath();
+      c.fill();
+    }
+  } else {
+    ellipse(-3, -9, 6, 8, wing);
+    line(-3, 0, -4, 3, 1.3, "#ad7850");
+    line(3, 0, 5, 3, 1.3, "#ad7850");
+  }
+  circle(9, -17, 7, blue);
+  ellipse(12, -12, 4, 3, white);
+  line(2, -21, 9, -23, 1.2, shade("#65c1c8", "#658f9e", dark));
+  tri(14, -18, 31, -15, 14, -14, shade("#344453", "#29364e", dark));
+  circle(12, -18, 1.2, "#172c38");
+  circle(12.4, -18.5, 0.4, white);
+  if (fish) {
+    ellipse(24, -8, 2.8, 6, shade("#b4d3c5", "#829daf", dark));
+    tri(24, -4, 20, 1, 27, 0, shade("#93b7b1", "#627f99", dark));
+    circle(24, -11, 0.65, "#304b53");
+  }
+}
+
+function turtle(pose: number, dark: number) {
+  const green = shade("#7c9158", "#50665b", dark),
+    shell = shade("#677c49", "#405746", dark);
+  const edge = shade("#435b3c", "#2d4142", dark),
+    light = shade("#a5ae6a", "#71816a", dark);
+  if (!pose)
+    for (const side of [-1, 1]) {
+      ellipse(-10, side * 4, 5, 2.3, green);
+      ellipse(10, side * 4, 5, 2.3, green);
+    }
+  tri(-17, -1, -25, 1, -17, 2, green);
+  ellipse(0, -3, 18, pose ? 5 : 10, edge);
+  ellipse(0, -5, 16, pose ? 4 : 9, shell);
+  for (let i = -1; i <= 1; i++) {
+    line(i * 8 - 4, pose ? -7 : -10, i * 8, -4, 0.8, light);
+    line(i * 8, -4, i * 8 + 5, -6, 0.8, edge);
+  }
+  ellipse(21, -3, 8, 4, green);
+  line(17, -3, 25, -3, 1, light);
+  circle(25, -5, 1, "#263f36");
+  if (pose) {
+    line(-27, 2, 28, 2, 0.8, shade("#9ecbc7", "#5e819b", dark));
+    line(-32, 5, 8, 5, 0.7, shade("#9ecbc7", "#5e819b", dark));
+  }
+}
 
 function heron(pose: number, dark: number) {
   const feather = shade("#b9c9cd", "#76889d", dark);
@@ -115,6 +211,10 @@ export function createRiverVisitorSheet(name: RiverVisitorName) {
       withRenderTarget(ctx, () => {
         if (name === "heron") heron(pose, dark);
         else if (name === "duck") duck(pose, dark);
+        else if (name === "kingfisher") kingfisher(pose, dark);
+        else if (name === "kingfisher-perch") riverLog(dark, true);
+        else if (name === "turtle-log") riverLog(dark, false);
+        else if (name === "turtle") turtle(pose, dark);
         else if (name === "underwater") {
           const color = shade("#225c67", "#203d55", dark);
           const tail = (pose - 1) * 2;

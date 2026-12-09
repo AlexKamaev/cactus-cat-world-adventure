@@ -2,6 +2,7 @@ import { c, ellipse } from "./graphics";
 import { G } from "./config";
 import { sampleRiverLife } from "./river-life-motion";
 import { drawRiverVisitor } from "./river-visitors-art";
+import { civilization } from "./civilization";
 import {
   drawRiverCrocodile,
   drawRiverFish,
@@ -11,10 +12,17 @@ import {
   drawRiverWake,
 } from "./river-life-art";
 
-function at(x: number, y: number, draw: () => void, rotation = 0) {
+function at(
+  x: number,
+  y: number,
+  draw: () => void,
+  rotation = 0,
+  flipX = false,
+) {
   c.save();
   c.translate(x, y);
   if (rotation) c.rotate(rotation);
+  if (flipX) c.scale(-1, 1);
   draw();
   c.restore();
 }
@@ -22,6 +30,45 @@ function at(x: number, y: number, draw: () => void, rotation = 0) {
 /** Canvas reference; movement remains shared with the native Phaser renderer. */
 export function riverLife(dark: number, time: number, travel: number) {
   const frame = sampleRiverLife(time, travel);
+  if (!civilization.enabled) {
+    if (frame.perch.visible)
+      at(frame.perch.x, frame.perch.y, () =>
+        drawRiverVisitor("kingfisher-perch", 0, dark),
+      );
+    for (const turtle of frame.turtles) {
+      if (turtle.logVisible)
+        at(turtle.logX, turtle.logY, () =>
+          drawRiverVisitor("turtle-log", 0, dark),
+        );
+      if (turtle.visible && dark < 0.7) {
+        c.save();
+        c.globalAlpha *= turtle.alpha * Math.min(1, (0.7 - dark) / 0.2);
+        at(
+          turtle.x,
+          turtle.y,
+          () => drawRiverVisitor("turtle", turtle.pose, dark),
+          turtle.rotation,
+        );
+        c.restore();
+      }
+    }
+    for (const splash of frame.visitorSplashes)
+      if (splash.visible && dark < 0.7)
+        at(splash.x, splash.y, () => drawRiverSplash(splash.age, dark));
+    const bird = frame.kingfisher;
+    if (bird.visible && dark < 0.7) {
+      c.save();
+      c.globalAlpha *= Math.min(1, (0.7 - dark) / 0.2);
+      at(
+        bird.x,
+        bird.y,
+        () => drawRiverVisitor("kingfisher", bird.pose, dark),
+        bird.rotation,
+        bird.flipX,
+      );
+      c.restore();
+    }
+  }
   if (frame.heron.visible)
     at(frame.heron.x, frame.heron.y, () =>
       drawRiverVisitor("heron", frame.heron.pose, dark),

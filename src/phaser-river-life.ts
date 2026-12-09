@@ -6,6 +6,7 @@ import { G, W } from "./config";
 import { RIVER_LIGHT_PIPELINE } from "./river-light-pipeline";
 import { dayCycle } from "./day-cycle";
 import { sampleRiverDetails } from "./river-water-details";
+import { civilization } from "./civilization";
 import {
   riverVisitorSpecs,
   createRiverVisitorSheet,
@@ -64,6 +65,13 @@ export class PhaserRiverLife {
   private readonly splashes: Phaser.GameObjects.Image[] = [];
   private readonly mosquitoes: Phaser.GameObjects.Image[] = [];
   private readonly heron: Phaser.GameObjects.Image;
+  private readonly kingfisher: Phaser.GameObjects.Image;
+  private readonly perch: Phaser.GameObjects.Image;
+  private readonly turtles: Array<{
+    body: Phaser.GameObjects.Image;
+    log: Phaser.GameObjects.Image;
+  }> = [];
+  private readonly visitorSplashes: Phaser.GameObjects.Image[] = [];
   private readonly ducks: Phaser.GameObjects.Image[] = [];
   private readonly fireflies: Phaser.GameObjects.Image[] = [];
   private readonly underwater: Phaser.GameObjects.Image[] = [];
@@ -106,6 +114,32 @@ export class PhaserRiverLife {
       { key: "river-life-heron", ...riverVisitorSpecs.heron },
       "heron",
     );
+    this.perch = this.image(
+      {
+        key: "river-life-kingfisher-perch",
+        ...riverVisitorSpecs["kingfisher-perch"],
+      },
+      "kingfisher-perch",
+    );
+    this.kingfisher = this.image(
+      { key: "river-life-kingfisher", ...riverVisitorSpecs.kingfisher },
+      "kingfisher",
+    );
+    for (let i = 0; i < 2; i++)
+      this.turtles.push({
+        log: this.image(
+          { key: "river-life-turtle-log", ...riverVisitorSpecs["turtle-log"] },
+          `turtle-log-${i}`,
+        ),
+        body: this.image(
+          { key: "river-life-turtle", ...riverVisitorSpecs.turtle },
+          `turtle-${i}`,
+        ),
+      });
+    for (let i = 0; i < 4; i++)
+      this.visitorSplashes.push(
+        this.image(riverLifeAtlases.splash, `visitor-splash-${i}`),
+      );
     for (const [name, count, depth, pool] of [
       ["underwater", 15, 0.0357, this.underwater],
       ["debris", 12, 0.037, this.debris],
@@ -203,6 +237,37 @@ export class PhaserRiverLife {
         .setVisible(point.visible);
     });
     const dark = dayCycle.sample(game.elapsed).dark;
+    const classic = !civilization.enabled,
+      daylight = Math.max(0, Math.min(1, (0.7 - dark) / 0.2));
+    this.perch
+      .setPosition(frame.perch.x, frame.perch.y)
+      .setVisible(classic && frame.perch.visible);
+    const bird = frame.kingfisher;
+    this.kingfisher
+      .setPosition(bird.x, bird.y)
+      .setFrame(bird.pose)
+      .setRotation(bird.rotation)
+      .setFlipX(bird.flipX)
+      .setAlpha(daylight)
+      .setVisible(classic && bird.visible && daylight > 0);
+    this.turtles.forEach((actor, i) => {
+      const p = frame.turtles[i];
+      actor.log.setPosition(p.logX, p.logY).setVisible(classic && p.logVisible);
+      actor.body
+        .setPosition(p.x, p.y)
+        .setFrame(p.pose)
+        .setRotation(p.rotation)
+        .setAlpha(p.alpha * daylight)
+        .setVisible(classic && p.visible && daylight > 0);
+    });
+    this.visitorSplashes.forEach((image, i) => {
+      const p = frame.visitorSplashes[i];
+      image.setVisible(classic && p.visible && daylight > 0).setAlpha(daylight);
+      if (p.visible)
+        image
+          .setPosition(p.x, p.y)
+          .setFrame(Math.max(0, Math.min(64, Math.round(p.age * 64))));
+    });
     const details = sampleRiverDetails(
       game.clock,
       game.distance,
