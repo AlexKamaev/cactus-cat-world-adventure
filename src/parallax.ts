@@ -69,5 +69,5 @@ export const parallax = (() => {
     lastTravel = travel;
     return view;
   }
-  return { sample };
+  return { sample, layer: (name: string) => layers[name] };
 })();

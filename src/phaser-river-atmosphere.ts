@@ -10,6 +10,7 @@ import { sampleRiverWater } from "./river-water";
 import { WORLD_PIPELINE } from "./world-palette";
 import { SKY_PIPELINE, WATER_PIPELINE, HAZE_PIPELINE } from "./river-pipelines";
 import { RIVER_LIGHT_PIPELINE } from "./river-light-pipeline";
+import { RIVER_LAYERS } from "./river-layers";
 
 /** Native sky, water and atmosphere. Source canvases are immutable after baking. */
 export class PhaserRiverAtmosphere {
@@ -38,7 +39,7 @@ export class PhaserRiverAtmosphere {
       .setOrigin(0)
       .setDisplaySize(W, H)
       .setPipeline(SKY_PIPELINE);
-    this.water = this.image(white, 0.035)
+    this.water = this.image(white, RIVER_LAYERS.water)
       .setOrigin(0)
       .setPosition(0, G - 22)
       .setDisplaySize(W, H - G + 22)
@@ -153,7 +154,7 @@ export class PhaserRiverAtmosphere {
     for (let i = 0; i <= 136; i++)
       ringTexture.add(i, 0, (i % 8) * 88, Math.floor(i / 8) * 28, 88, 28);
     this.rings = Array.from({ length: 35 }, () =>
-      this.image(ringKey, 0.036, 0).setDisplaySize(44, 14),
+      this.image(ringKey, RIVER_LAYERS.ripples, 0).setDisplaySize(44, 14),
     );
   }
 
@@ -176,6 +177,7 @@ export class PhaserRiverAtmosphere {
     const image = this.scene.add
       .image(0, 0, key, frame)
       .setDepth(depth)
+      .setScrollFactor(0)
       .setPipeline(WORLD_PIPELINE)
       .setVisible(false);
     image.setName(key);

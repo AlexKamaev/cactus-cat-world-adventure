@@ -47,6 +47,8 @@ import {
 import { PhaserRiverBank } from "./phaser-river-bank";
 import { RiverReedPipeline, REED_PIPELINE } from "./river-reed-pipeline";
 import { PhaserRiverLife } from "./phaser-river-life";
+import { riverHuts } from "./river";
+import { RIVER_LAYERS } from "./river-layers";
 import { PhaserRiverGameplay } from "./phaser-river-gameplay";
 import {
   configureDetailedTrees,
@@ -124,6 +126,16 @@ class WorldScene extends Phaser.Scene {
     if (webglTrial) this.createWebGLLayers();
     else {
       this.add.existing(
+        new CanvasLayer(this, RIVER_LAYERS.huts, () => {
+          if (
+            game.world === 3 &&
+            game.state !== "epilogue" &&
+            (!civilization.enabled || civilization.current.cabins)
+          )
+            riverHuts(dayCycle.sample(game.elapsed).dark, game.distance);
+        }).setName("river-huts"),
+      );
+      this.add.existing(
         new CanvasLayer(this, 0, () => {
           if (game.world === 3 && game.state !== "epilogue") drawSky();
           else drawScenery();
@@ -131,19 +143,16 @@ class WorldScene extends Phaser.Scene {
       );
       this.add.existing(
         new CanvasLayer(this, 0.05, () => {
-          if (game.world === 3 && game.state !== "epilogue") drawTerrain(false);
+          if (game.world === 3 && game.state !== "epilogue")
+            drawTerrain(false, true, () =>
+              this.forest.drawReflections(c, game.clock),
+            );
         }),
       );
       this.add.existing(
         new CanvasLayer(this, 0.1, () =>
           this.obstacles.drawShadows(dayCycle.sample(game.elapsed)),
         ).setName("obstacle-shadows"),
-      );
-      this.add.existing(
-        new CanvasLayer(this, 0.051, () => {
-          if (game.world === 3 && game.state !== "epilogue")
-            this.forest.drawReflections(c, game.clock);
-        }),
       );
       this.add.existing(new CanvasLayer(this, 0.2, drawCatShadow));
       this.add.existing(new CanvasLayer(this, 0.4, drawWorldGrade));
@@ -264,6 +273,10 @@ class WorldScene extends Phaser.Scene {
   update(time: number) {
     this.frameTime = time;
     advanceFrame(time);
+    this.cameras.main.setScroll(
+      webglTrial && this.riverTrial() ? game.distance : 0,
+      0,
+    );
     wind.sample(game.speed, game.clock, game.distance);
     this.forest.sync(
       game.world === 3 && game.state !== "epilogue",

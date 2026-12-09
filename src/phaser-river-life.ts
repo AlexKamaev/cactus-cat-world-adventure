@@ -9,6 +9,8 @@ import { sampleRiverDetails } from "./river-water-details";
 import { civilization } from "./civilization";
 import { createEnhancedRiverSheet, enhancedRiverArt } from "./river-life-art";
 import { RIVER_ART_REVISION } from "./river-art-style";
+import { RIVER_LAYERS, riverSurfaceDepth } from "./river-layers";
+import { bindRiverMotion } from "./phaser-parallax";
 import {
   riverVisitorSpecs,
   createRiverVisitorSheet,
@@ -171,10 +173,10 @@ export class PhaserRiverLife {
         this.image(riverLifeAtlases.splash, `visitor-splash-${i}`),
       );
     for (const [name, count, depth, pool] of [
-      ["underwater", 15, 0.0357, this.underwater],
-      ["debris", 12, 0.037, this.debris],
-      ["skater", 4, 0.039, this.skaters],
-      ["mist", 3, 0.049, this.mist],
+      ["underwater", 15, RIVER_LAYERS.underwater, this.underwater],
+      ["debris", 12, RIVER_LAYERS.surface, this.debris],
+      ["skater", 4, RIVER_LAYERS.surface, this.skaters],
+      ["mist", 3, RIVER_LAYERS.mist, this.mist],
     ] as const) {
       for (let i = 0; i < count; i++)
         pool.push(
@@ -247,7 +249,8 @@ export class PhaserRiverLife {
       .image(0, 0, art.key, frame)
       .setOrigin(art.rootX / art.width, art.rootY / art.height)
       .setDisplaySize(art.width, art.height)
-      .setDepth(0.048)
+      .setDepth(RIVER_LAYERS.flyingLife)
+      .setScrollFactor(0)
       .setName(`river-animal-${name}`)
       .setPipeline(RIVER_LIGHT_PIPELINE)
       .setVisible(false);
@@ -393,6 +396,61 @@ export class PhaserRiverLife {
         .setDisplaySize((24 * point.shadowRadius) / 10, 8)
         .setVisible(point.visible);
     });
+    this.heron.setDepth(
+      frame.heron.pose === 0 ? RIVER_LAYERS.shoreLife : RIVER_LAYERS.flyingLife,
+    );
+    this.perch.setDepth(riverSurfaceDepth(frame.perch.y));
+    this.ducks.forEach((image) => image.setDepth(riverSurfaceDepth(image.y)));
+    this.turtles.forEach((actor, i) => {
+      const p = frame.turtles[i];
+      actor.log.setDepth(riverSurfaceDepth(p.logY));
+      actor.body.setDepth(riverSurfaceDepth(Math.max(p.logY, p.y), 2));
+    });
+    this.crocodiles.forEach((actor, i) => {
+      actor.wake.setDepth(riverSurfaceDepth(frame.crocodiles[i].y));
+      actor.body.setDepth(riverSurfaceDepth(frame.crocodiles[i].y, 1));
+    });
+    this.fishes.forEach((image, i) =>
+      image.setDepth(riverSurfaceDepth(G + 43 + i * 32, 2)),
+    );
+    this.splashes.forEach((image) =>
+      image.setDepth(riverSurfaceDepth(image.y, 3)),
+    );
+    this.visitorSplashes.forEach((image) =>
+      image.setDepth(riverSurfaceDepth(image.y, 3)),
+    );
+    this.debris.forEach((image) => image.setDepth(riverSurfaceDepth(image.y)));
+    this.skaters.forEach((image) => image.setDepth(riverSurfaceDepth(image.y)));
+    const cameraX = this.scene.cameras.main.scrollX;
+    bindRiverMotion(this.heron, cameraX, 0.14);
+    bindRiverMotion(this.kingfisher, cameraX, 0.16);
+    bindRiverMotion(this.perch, cameraX, 0.16);
+    this.turtles.forEach((actor) => {
+      bindRiverMotion(actor.log, cameraX, 0.18);
+      bindRiverMotion(actor.body, cameraX, 0.18);
+    });
+    this.ducks.forEach((image) => bindRiverMotion(image, cameraX, 0.12));
+    this.crocodiles.forEach((actor) => {
+      bindRiverMotion(actor.wake, cameraX, 0.1);
+      bindRiverMotion(actor.body, cameraX, 0.1);
+    });
+    this.fishes.forEach((image) => bindRiverMotion(image, cameraX, 0.12));
+    this.splashes.forEach((image) => bindRiverMotion(image, cameraX, 0.12));
+    this.visitorSplashes.forEach((image, i) =>
+      bindRiverMotion(image, cameraX, i < 2 ? 0.16 : 0.18),
+    );
+    this.mosquitoes.forEach((image) => bindRiverMotion(image, cameraX, 0.08));
+    this.fireflies.forEach((image) => bindRiverMotion(image, cameraX, 0.16));
+    this.frogs.forEach((actor) => {
+      bindRiverMotion(actor.body, cameraX, 1);
+      bindRiverMotion(actor.shadow, cameraX, 1);
+    });
+    this.underwater.forEach((image) => bindRiverMotion(image, cameraX, 0.23));
+    this.debris.forEach((image, i) =>
+      bindRiverMotion(image, cameraX, 0.22 + (i % 3) * 0.04),
+    );
+    this.skaters.forEach((image) => bindRiverMotion(image, cameraX, 0.28));
+    this.mist.forEach((image) => bindRiverMotion(image, cameraX, 0.055));
   }
   destroy() {
     for (const image of this.images) image.destroy();

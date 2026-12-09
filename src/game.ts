@@ -287,14 +287,18 @@ export function drawSky() {
   snowAurora(dark);
 }
 
-export function drawTerrain(riverTrees = true, weatherParticles = true) {
+export function drawTerrain(
+  riverTrees = true,
+  weatherParticles = true,
+  reflections?: () => void,
+) {
   if (game.state === "epilogue") return;
   const lighting = dayCycle.sample(game.elapsed),
     dark = lighting.dark;
   const weatherState = weather.supports(game.world)
     ? weather.sample(game.speed, game.clock, game.distance)
     : null;
-  landscape(dark, weatherState, riverTrees);
+  landscape(dark, weatherState, riverTrees, reflections);
   drawTerrainDetails(weatherParticles);
 }
 

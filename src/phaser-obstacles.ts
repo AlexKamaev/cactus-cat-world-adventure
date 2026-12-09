@@ -168,6 +168,7 @@ export class PhaserObstacles {
             .sprite(0, 0, picture.key)
             .setDepth(0.3)
             .setName(`obstacle-${index}`);
+          sprite.setScrollFactor(0);
           this.pool.push(sprite);
           if (webglTrial) sprite.setPipeline(WORLD_PIPELINE);
         }
@@ -199,6 +200,7 @@ export class PhaserObstacles {
           const outer = this.scene.add
             .container(0, 0)
             .setDepth(0.1)
+            .setScrollFactor(0)
             .setName(`obstacle-shadow-${count}`);
           const inner = this.scene.add.container(0, 0);
           const image = this.scene.make

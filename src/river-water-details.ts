@@ -95,7 +95,7 @@ export function sampleRiverDetails(
 }
 
 function draw(
-  name: "underwater" | "debris" | "skater" | "mist",
+  name: "underwater" | "mist",
   x: number,
   y: number,
   pose: number,
@@ -114,18 +114,13 @@ function draw(
   drawRiverVisitor(name, pose, dark);
   c.restore();
 }
-export function drawRiverWaterDetails(
+export function drawRiverUnderwater(
   dark: number,
   time: number,
   travel: number,
   elapsed: number,
 ) {
   const frame = sampleRiverDetails(time, travel, elapsed, dark);
-  c.save();
-  c.beginPath();
-  c.rect(0, G - 22, W, 22);
-  c.rect(0, G + 16, W, 100);
-  c.clip();
   for (const p of frame.fish)
     draw(
       "underwater",
@@ -137,10 +132,14 @@ export function drawRiverWaterDetails(
       p.scale * p.direction,
       p.scale,
     );
-  for (const p of frame.debris)
-    draw("debris", p.x, p.y, p.pose, dark, 0.8, 1, 1, p.rotation);
-  for (const p of frame.skaters)
-    draw("skater", p.x, p.y, p.pose, dark, p.alpha);
-  c.restore();
+}
+
+export function drawRiverMist(
+  dark: number,
+  time: number,
+  travel: number,
+  elapsed: number,
+) {
+  const frame = sampleRiverDetails(time, travel, elapsed, dark);
   for (const p of frame.mist) draw("mist", p.x, p.y, 0, dark, p.alpha);
 }

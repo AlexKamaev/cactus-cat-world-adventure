@@ -34,6 +34,7 @@ export class PhaserRain {
           speed: 0,
         })
         .setDepth(depth)
+        .setScrollFactor(0)
         .setName(`rain-${index ? "front" : "back"}`)
         .setPipeline(WORLD_PIPELINE)
         .setActive(false)

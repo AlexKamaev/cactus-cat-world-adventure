@@ -10,6 +10,8 @@ import { wind } from "./wind";
 import { G, W } from "./config";
 import { webglTrial } from "./render-backend";
 import { FOREST_PIPELINE } from "./world-palette";
+import { RIVER_LAYERS } from "./river-layers";
+import { riverWorldX } from "./phaser-parallax";
 import {
   detailedTreeRevision,
   setDetailedTreeActive,
@@ -285,7 +287,11 @@ export class PhaserRiverForest {
     for (let layer = 0; layer < 3; layer++) {
       const outer = scene.add
         .container(0, RIVER_TREE_GROUND_Y)
-        .setDepth(0.01 + layer * 0.01)
+        .setDepth(RIVER_LAYERS.forest[layer])
+        .setScrollFactor(
+          webglTrial ? parallax.layer(`riverForest${layer}`).rate : 0,
+          0,
+        )
         .setName(`river-forest-${layer}`);
       const inner = scene.add.container(0, 0);
       outer.add(inner);
@@ -356,7 +362,16 @@ export class PhaserRiverForest {
             texture.rootX / texture.width,
             texture.rootY / texture.height,
           )
-          .setPosition(x, 0)
+          .setPosition(
+            webglTrial
+              ? riverWorldX(
+                  `riverForest${layer}`,
+                  index * 135 + (index % 3) * 21,
+                  distance,
+                )
+              : x,
+            0,
+          )
           .setVisible(true);
         if (webglTrial)
           image
@@ -367,7 +382,8 @@ export class PhaserRiverForest {
           if (!reflection) {
             reflection = this.scene.add
               .image(0, 0, texture.key, texture.pose)
-              .setDepth(0.0355 + layer * 0.00001)
+              .setDepth(RIVER_LAYERS.reflections + layer * 0.00001)
+              .setScrollFactor(parallax.layer(`riverForest${layer}`).rate, 0)
               .setPipeline(FOREST_PIPELINE)
               .setName(`river-reflection-${layer}-${index}`);
             reflections[index] = reflection;
@@ -378,7 +394,15 @@ export class PhaserRiverForest {
               texture.rootX / texture.width,
               texture.rootY / texture.height,
             )
-            .setPosition(x + Math.sin(time * 1.2 + index) * 1.5, G - 22)
+            .setPosition(
+              riverWorldX(
+                `riverForest${layer}`,
+                index * 135 + (index % 3) * 21,
+                distance,
+              ) +
+                Math.sin(time * 1.2 + index) * 1.5,
+              G - 22,
+            )
             .setScale(1 + Math.sin(time + index) * 0.012, -0.42)
             .setTint(Math.round((texture.blend ?? 0) * 255) << 16)
             .setAlpha(0.16 - layer * 0.015)

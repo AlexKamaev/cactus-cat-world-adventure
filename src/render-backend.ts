@@ -1,6 +1,6 @@
-/** Opt-in trial, with Canvas fallback on devices without WebGL. */
+/** WebGL by default; ?renderer=canvas explicitly selects the compatibility renderer. */
 export const webglRequested =
-  new URLSearchParams(location.search).get("renderer") === "webgl";
+  new URLSearchParams(location.search).get("renderer") !== "canvas";
 function available() {
   if (!webglRequested) return false;
   try {

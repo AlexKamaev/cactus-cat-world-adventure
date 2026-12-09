@@ -62,6 +62,7 @@ export class PhaserRiverGameplay {
       })
       .setName("river-landing-particles")
       .setDepth(1.8)
+      .setScrollFactor(0)
       .setPipeline(WORLD_PIPELINE)
       .setActive(false)
       .setVisible(false);
@@ -76,6 +77,7 @@ export class PhaserRiverGameplay {
           .setOrigin(art.rootX / art.width, art.rootY / art.height)
           .setDisplaySize(art.width, art.height)
           .setDepth(0.4)
+          .setScrollFactor(0)
           .setPipeline(WORLD_PIPELINE)
           .setName(`river-collectible-${i}`);
         this.fish.push(image);

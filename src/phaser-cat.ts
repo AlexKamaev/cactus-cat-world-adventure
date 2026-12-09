@@ -33,6 +33,7 @@ export class CatSprite extends Phaser.GameObjects.Sprite {
   constructor(scene: Phaser.Scene) {
     super(scene, 133, G, initialTexture(scene), "idle");
     this.setName("cat");
+    this.setScrollFactor(0);
     this.setDepth(1);
     this.setOrigin(
       CAT_CELL.bodyX / CAT_CELL.width,

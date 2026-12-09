@@ -4,13 +4,7 @@ import { sampleRiverLife } from "./river-life-motion";
 import { drawRiverVisitor } from "./river-visitors-art";
 import { civilization } from "./civilization";
 import { drawRiverStatic } from "./river-art-style";
-import {
-  drawRiverCrocodile,
-  drawRiverFish,
-  drawRiverMosquito,
-  drawRiverSplash,
-  drawRiverWake,
-} from "./river-life-art";
+import { drawRiverMosquito } from "./river-life-art";
 
 function at(
   x: number,
@@ -27,35 +21,20 @@ function at(
   c.restore();
 }
 
-/** Canvas reference; movement remains shared with the native Phaser renderer. */
+/** Standing shore animals sit behind reeds, separately from flying actors. */
+export function riverShoreLife(dark: number, time: number, travel: number) {
+  const bird = sampleRiverLife(time, travel).heron;
+  if (!bird.visible || bird.pose !== 0) return;
+  c.save();
+  c.globalAlpha *= bird.alpha;
+  at(bird.x, bird.y, () => drawRiverVisitor("heron", bird.pose, dark));
+  c.restore();
+}
+
+/** Water actors are painted by river-surface; airborne and path actors follow the bank. */
 export function riverLife(dark: number, time: number, travel: number) {
   const frame = sampleRiverLife(time, travel);
   if (!civilization.enabled) {
-    if (frame.perch.visible)
-      at(frame.perch.x, frame.perch.y, () =>
-        drawRiverVisitor("kingfisher-perch", 0, dark),
-      );
-    for (const turtle of frame.turtles) {
-      if (turtle.logVisible)
-        at(turtle.logX, turtle.logY, () =>
-          drawRiverVisitor("turtle-log", 0, dark),
-        );
-      if (turtle.visible && dark < 0.7) {
-        c.save();
-        c.globalAlpha *= turtle.alpha * Math.min(1, (0.7 - dark) / 0.2);
-        at(
-          turtle.x,
-          turtle.y,
-          () => drawRiverVisitor("turtle", turtle.pose, dark),
-          turtle.rotation,
-          turtle.flipX,
-        );
-        c.restore();
-      }
-    }
-    for (const splash of frame.visitorSplashes)
-      if (splash.visible && dark < 0.7)
-        at(splash.x, splash.y, () => drawRiverSplash(splash.age, dark));
     const bird = frame.kingfisher;
     if (bird.visible && dark < 0.7) {
       c.save();
@@ -70,7 +49,7 @@ export function riverLife(dark: number, time: number, travel: number) {
       c.restore();
     }
   }
-  if (frame.heron.visible) {
+  if (frame.heron.visible && frame.heron.pose !== 0) {
     c.save();
     c.globalAlpha *= frame.heron.alpha;
     at(frame.heron.x, frame.heron.y, () =>
@@ -78,32 +57,6 @@ export function riverLife(dark: number, time: number, travel: number) {
     );
     c.restore();
   }
-  for (const duck of frame.ducks)
-    if (duck.visible)
-      at(duck.x, duck.y, () => drawRiverVisitor("duck", duck.pose, dark));
-  for (const croc of frame.crocodiles)
-    if (croc.visible)
-      at(croc.x, croc.y, () => {
-        drawRiverWake(frame.wakePhase, dark);
-        drawRiverStatic("crocodile", 196, 40, 98, 28, dark, drawRiverCrocodile);
-      });
-  frame.fishes.forEach((fish, i) => {
-    if (fish.visible)
-      at(
-        fish.x,
-        fish.y,
-        () =>
-          drawRiverStatic(`fish-${i}`, 36, 20, 18, 10, dark, (light) =>
-            drawRiverFish(i, light),
-          ),
-        fish.rotation,
-      );
-    for (let j = 0; j < 2; j++) {
-      const splash = frame.splashes[i * 2 + j];
-      if (splash.visible)
-        at(splash.x, splash.y, () => drawRiverSplash(splash.age, dark));
-    }
-  });
   for (const point of frame.mosquitoes)
     at(point.x, point.y, () =>
       drawRiverStatic("mosquito", 8, 6, 4, 3, dark, drawRiverMosquito),

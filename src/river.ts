@@ -5,7 +5,9 @@ import { parallax } from "./parallax";
 import type { WeatherFrame } from "./types";
 import { wind } from "./wind";
 import { sampleRiverWater } from "./river-water";
-import { drawRiverWaterDetails } from "./river-water-details";
+import { drawRiverUnderwater, drawRiverMist } from "./river-water-details";
+import { drawRiverSurface } from "./river-surface";
+import { riverShoreLife } from "./river-life";
 import { game } from "./state";
 import { drawRiverStatic, riverVolume } from "./river-art-style";
 
@@ -252,14 +254,6 @@ export function drawRiverReeds(
     }
   }
 }
-function lily(x: number, y: number, dark: number, time: number, index: number) {
-  const bob = Math.sin(time * 1.9 + index) * 0.9;
-  c.save();
-  c.translate(x, y + bob);
-  c.rotate(Math.sin(time * 0.65 + index) * 0.04);
-  drawRiverLily(dark, index);
-  c.restore();
-}
 export function drawRiverLily(dark: number, index: number, closed = dark) {
   const variant = index % 3 ? 1 : index % 2 ? 3 : 0,
     pose = Math.round(closed * 5);
@@ -347,9 +341,11 @@ export function riverLandscape(
   weather: WeatherFrame | null,
   cabins = true,
   trees = true,
+  reflections?: () => void,
 ) {
   const view = parallax.sample(180 + phase, travel);
-  for (let layer = 0; trees && layer < 3; layer++)
+  for (let layer = 0; trees && layer < 3; layer++) {
+    if (layer === 2 && cabins) riverHuts(dark, travel);
     for (let i = 0; i < 24; i++)
       tree(
         view.x("riverForest" + layer, i * 135 + (i % 3) * 21),
@@ -358,15 +354,22 @@ export function riverLandscape(
         dark,
         time,
       );
-  for (let i = 0; cabins && i < 2; i++)
-    drawRiverCabin(view.x("riverHuts", 650 + i * 3300), dark, i);
+  }
   rect(0, G - 28, W, 13, shade("#7a9958", "#3f5b54", dark));
+  riverShoreLife(dark, time, travel);
   for (let i = 0; i < 12; i++)
     reeds(view.x("riverReeds", i * 160), dark, time, i);
   rect(0, G - 22, W, H - G + 22, shade("#49a9c9", "#294d77", dark));
+  reflections?.();
+  drawRiverUnderwater(dark, time, travel, game.elapsed);
   waterMotion(dark, time, travel, weather);
-  drawRiverWaterDetails(dark, time, travel, game.elapsed);
-  for (let i = 0; i < 10; i++)
-    lily(view.x("riverLilies", i * 190), G + 18 + (i % 4) * 21, dark, time, i);
+  drawRiverSurface(dark, time, travel, game.elapsed, drawRiverLily);
+  drawRiverMist(dark, time, travel, game.elapsed);
   grassPath(dark, time, travel);
+}
+
+export function riverHuts(dark: number, travel: number) {
+  const view = parallax.sample(180, travel);
+  for (let i = 0; i < 2; i++)
+    drawRiverCabin(view.x("riverHuts", 650 + i * 3300), dark, i);
 }

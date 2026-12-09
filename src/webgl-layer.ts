@@ -34,7 +34,7 @@ export class WebGLLayer extends Phaser.GameObjects.Image {
     this.buffer = buffer;
     this.context = buffer.getContext("2d")!;
     this.canvasTexture = texture;
-    this.setOrigin(0, 0).setDepth(depth);
+    this.setOrigin(0, 0).setDepth(depth).setScrollFactor(0);
     if (worldColor) this.setPipeline(WORLD_PIPELINE);
   }
   refresh() {

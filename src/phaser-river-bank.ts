@@ -15,6 +15,8 @@ import { G, W } from "./config";
 import { parallax } from "./parallax";
 import { civilization } from "./civilization";
 import { dayCycle } from "./day-cycle";
+import { RIVER_LAYERS, riverSurfaceDepth } from "./river-layers";
+import { riverWorldX } from "./phaser-parallax";
 
 /** Fixed immutable atlases: light/sway never repaint the river bank. */
 export class PhaserRiverBank {
@@ -31,12 +33,12 @@ export class PhaserRiverBank {
       c.translate(16, 118 - (G - 29));
       withRenderTarget(c, () => drawRiverCabin(0, dark, index));
     });
-    this.cabins = [0, 1].map((i) => this.image(cabin, i, 0.032));
+    this.cabins = [0, 1].map((i) => this.image(cabin, i, RIVER_LAYERS.huts));
     const bank = this.atlas("edge", 2, 13, 1, 1, (_, dark, c) => {
       c.fillStyle = shade("#7a9958", "#3f5b54", dark);
       c.fillRect(0, 0, 2, 13);
     });
-    this.image(bank, 0, 0.033)
+    this.image(bank, 0, RIVER_LAYERS.bank)
       .setPosition(0, G - 28)
       .setDisplaySize(W, 13);
     const lily = this.atlas("lilies", 36, 24, 18, 6, (index, dark, c) => {
@@ -49,7 +51,11 @@ export class PhaserRiverBank {
       );
     });
     this.lilies = Array.from({ length: 10 }, (_, i) =>
-      this.image(lily, i % 3 === 0 ? (i % 2 ? 6 : 0) : 12, 0.038),
+      this.image(
+        lily,
+        i % 3 === 0 ? (i % 2 ? 6 : 0) : 12,
+        RIVER_LAYERS.surface,
+      ),
     );
     const reed = this.atlas("reeds", 80, 72, 192, 16, (index, dark, c) => {
       const variant = Math.floor(index / 48),
@@ -68,7 +74,7 @@ export class PhaserRiverBank {
       );
     });
     this.reeds = Array.from({ length: 12 }, () =>
-      this.image(reed, 0, 0.034).setPipeline(REED_PIPELINE),
+      this.image(reed, 0, RIVER_LAYERS.reeds).setPipeline(REED_PIPELINE),
     );
     const strip = this.atlas("strip", 2, 16, 1, 1, (_, dark, c) => {
       c.fillStyle = shade("#577943", "#304b41", dark);
@@ -78,14 +84,18 @@ export class PhaserRiverBank {
       c.fillStyle = shade("#6c9848", "#365849", dark);
       c.fillRect(0, 0, 2, 4);
     });
-    this.image(strip, 0, 0.04).setPosition(0, G).setDisplaySize(W, 16);
+    this.image(strip, 0, RIVER_LAYERS.path)
+      .setPosition(0, G)
+      .setDisplaySize(W, 16);
     const grass = this.atlas("grass", 24, 18, 390, 26, (index, dark, c) => {
       const variant = Math.floor(index / 65),
         sway = -4 + (index % 65) / 8;
       c.translate(12, 12);
       withRenderTarget(c, () => drawRiverGrassBlade(variant, dark, sway));
     });
-    this.grass = Array.from({ length: 46 }, () => this.image(grass, 0, 0.041));
+    this.grass = Array.from({ length: 46 }, () =>
+      this.image(grass, 0, RIVER_LAYERS.grass),
+    );
     const patch = this.atlas("patch", 12, 4, 1, 1, (_, dark, c) => {
       c.fillStyle = shade("#91b962", "#537664", dark);
       c.beginPath();
@@ -93,8 +103,17 @@ export class PhaserRiverBank {
       c.fill();
     });
     this.patches = Array.from({ length: 12 }, () =>
-      this.image(patch, 0, 0.042),
+      this.image(patch, 0, RIVER_LAYERS.grassPatches),
     );
+    for (const [pool, layer] of [
+      [this.cabins, "riverHuts"],
+      [this.lilies, "riverLilies"],
+      [this.reeds, "riverReeds"],
+      [this.grass, "riverGrass"],
+      [this.patches, "riverGrass"],
+    ] as const)
+      for (const image of pool)
+        image.setScrollFactor(parallax.layer(layer).rate, 0);
   }
   private atlas(
     name: string,
@@ -142,6 +161,7 @@ export class PhaserRiverBank {
       .image(0, 0, key, frame)
       .setOrigin(0)
       .setDepth(depth)
+      .setScrollFactor(0)
       .setVisible(false)
       .setPipeline(RIVER_LIGHT_PIPELINE);
     image.setName(key);
@@ -155,7 +175,10 @@ export class PhaserRiverBank {
     this.cabins.forEach((image, i) => {
       const x = view.x("riverHuts", 650 + i * 3300);
       image
-        .setPosition(x - 16, G - 29 - 118)
+        .setPosition(
+          riverWorldX("riverHuts", 650 + i * 3300, game.distance) - 16,
+          G - 29 - 118,
+        )
         .setVisible(
           (!civilization.enabled || civilization.current.cabins) &&
             x >= -180 &&
@@ -169,11 +192,12 @@ export class PhaserRiverBank {
             Math.round(dayCycle.sample(game.elapsed).dark * 5),
         )
         .setPosition(
-          view.x("riverLilies", i * 190),
+          riverWorldX("riverLilies", i * 190, game.distance),
           G + 18 + (i % 4) * 21 + Math.sin(game.clock * 1.9 + i) * 0.9,
         )
         .setOrigin(17 / 36, 13 / 24)
-        .setRotation(Math.sin(game.clock * 0.65 + i) * 0.04),
+        .setRotation(Math.sin(game.clock * 0.65 + i) * 0.04)
+        .setDepth(riverSurfaceDepth(image.y)),
     );
     const gust = Math.max(0, Math.min(1.99999, wind.current.gust - 0.5));
     this.reeds.forEach((image, i) => {
@@ -182,7 +206,10 @@ export class PhaserRiverBank {
       const pose = Math.floor(phase),
         gustPose = Math.floor(gust);
       image
-        .setPosition(x - 24, G - 19 - 68)
+        .setPosition(
+          riverWorldX("riverReeds", i * 160, game.distance) - 24,
+          G - 19 - 68,
+        )
         .setVisible(x >= -60 && x <= W + 60)
         .setFrame((i % 4) * 48 + gustPose * 16 + pose);
       image.setTint(
@@ -193,7 +220,10 @@ export class PhaserRiverBank {
     });
     this.grass.forEach((image, i) =>
       image
-        .setPosition(view.x("riverGrass", i * 23) - 12, G + 2 - 12)
+        .setPosition(
+          riverWorldX("riverGrass", i * 23, game.distance) - 12,
+          G + 2 - 12,
+        )
         .setFrame(
           (i % 6) * 65 +
             Math.max(
@@ -203,7 +233,10 @@ export class PhaserRiverBank {
         ),
     );
     this.patches.forEach((image, i) =>
-      image.setPosition(view.x("riverGrass", i * 4 * 23) + 2, G + 4),
+      image.setPosition(
+        riverWorldX("riverGrass", i * 4 * 23, game.distance) + 2,
+        G + 4,
+      ),
     );
   }
   destroy() {
