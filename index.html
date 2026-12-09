@@ -33,6 +33,17 @@
         Окрас кота
         <select id="cat-skin"></select>
       </label>
+      <label id="ambience-picker" class="level-picker" for="river-volume">
+        Звуки реки
+        <input
+          id="river-volume"
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          aria-label="Громкость звуков реки"
+        />
+      </label>
       <canvas
         id="game"
         width="960"

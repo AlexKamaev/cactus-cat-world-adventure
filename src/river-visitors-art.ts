@@ -13,6 +13,10 @@ export const riverVisitorSpecs = {
   heron: { width: 112, height: 100, rootX: 56, rootY: 78, count: 9 },
   duck: { width: 68, height: 42, rootX: 34, rootY: 28, count: 3 },
   firefly: { width: 24, height: 24, rootX: 12, rootY: 12, count: 1 },
+  underwater: { width: 48, height: 20, rootX: 24, rootY: 10, count: 3 },
+  debris: { width: 48, height: 24, rootX: 24, rootY: 12, count: 3 },
+  skater: { width: 64, height: 24, rootX: 32, rootY: 12, count: 4 },
+  mist: { width: 480, height: 80, rootX: 240, rootY: 40, count: 1 },
 } as const;
 export type RiverVisitorName = keyof typeof riverVisitorSpecs;
 
@@ -111,7 +115,50 @@ export function createRiverVisitorSheet(name: RiverVisitorName) {
       withRenderTarget(ctx, () => {
         if (name === "heron") heron(pose, dark);
         else if (name === "duck") duck(pose, dark);
-        else {
+        else if (name === "underwater") {
+          const color = shade("#225c67", "#203d55", dark);
+          const tail = (pose - 1) * 2;
+          ellipse(0, 0, 12, 3.4, color);
+          tri(-8, 0, -19, -4 + tail, -19, 4 + tail, color);
+          tri(-1, -2, -5, -6, 5, -2, color);
+        } else if (name === "debris") {
+          if (pose === 2) {
+            line(-16, 1, 15, -2, 2.5, shade("#79644c", "#47505a", dark));
+            line(2, -1, 7, -7, 1.3, shade("#79644c", "#47505a", dark));
+            line(-9, 0, -14, -4, 1.1, shade("#998564", "#596276", dark));
+          } else {
+            ellipse(
+              0,
+              0,
+              8,
+              3,
+              shade(pose ? "#b79249" : "#78985b", "#4c625b", dark),
+            );
+            line(-7, 1, 10, -1, 0.7, shade("#d0b875", "#778478", dark));
+          }
+          line(-17, 5, 9, 5, 0.6, shade("#a5d9d9", "#557b96", dark));
+        } else if (name === "skater") {
+          ctx.strokeStyle = shade("#a8d8d7", "#647f9a", dark);
+          ctx.globalAlpha = 0.35 * (1 - pose / 5);
+          ctx.beginPath();
+          ctx.ellipse(-8, 1, 5 + pose * 5, 1 + pose * 1.4, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          const color = shade("#455a4b", "#9aa8a8", dark);
+          for (const side of [-1, 1]) {
+            line(-1, 0, -9, side * 4, 0.6, color);
+            line(1, 0, 8, side * 4, 0.6, color);
+          }
+          ellipse(0, 0, 2.6, 0.9, color);
+        } else if (name === "mist") {
+          const haze = ctx.createRadialGradient(0, 0, 3, 0, 0, 230);
+          haze.addColorStop(0, shade("#e4efe8cc", "#acbdcfaa", dark));
+          haze.addColorStop(1, "#c9ddd800");
+          ctx.save();
+          ctx.scale(1, 0.16);
+          circle(0, 0, 230, haze);
+          ctx.restore();
+        } else {
           const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 10);
           glow.addColorStop(0, "#edffb1bb");
           glow.addColorStop(0.25, "#c7f57c55");

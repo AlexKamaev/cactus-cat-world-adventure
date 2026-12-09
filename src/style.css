@@ -72,3 +72,7 @@ button[hidden] {
   color: #ffcf89;
   font: inherit;
 }
+.level-picker input[type="range"] {
+  width: min(220px, 48vw);
+  accent-color: #ffbe70;
+}

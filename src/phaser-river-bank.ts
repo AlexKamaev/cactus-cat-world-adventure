@@ -14,6 +14,7 @@ import { game } from "./state";
 import { G, W } from "./config";
 import { parallax } from "./parallax";
 import { civilization } from "./civilization";
+import { dayCycle } from "./day-cycle";
 
 /** Fixed immutable atlases: light/sway never repaint the river bank. */
 export class PhaserRiverBank {
@@ -38,12 +39,17 @@ export class PhaserRiverBank {
     this.image(bank, 0, 0.033)
       .setPosition(0, G - 28)
       .setDisplaySize(W, 13);
-    const lily = this.atlas("lilies", 36, 24, 2, 2, (index, dark, c) => {
+    const lily = this.atlas("lilies", 36, 24, 18, 6, (index, dark, c) => {
       c.translate(17, 13);
-      withRenderTarget(c, () => drawRiverLily(dark, index));
+      // Six opening poses for each of pink, white and plain leaves.
+      const variant = Math.floor(index / 6),
+        opening = (index % 6) / 5;
+      withRenderTarget(c, () =>
+        drawRiverLily(dark, variant === 0 ? 0 : variant === 1 ? 3 : 1, opening),
+      );
     });
     this.lilies = Array.from({ length: 10 }, (_, i) =>
-      this.image(lily, i % 3 === 0 ? 0 : 1, 0.038),
+      this.image(lily, i % 3 === 0 ? (i % 2 ? 6 : 0) : 12, 0.038),
     );
     const reed = this.atlas("reeds", 80, 72, 192, 16, (index, dark, c) => {
       const variant = Math.floor(index / 48),
@@ -158,6 +164,10 @@ export class PhaserRiverBank {
     });
     this.lilies.forEach((image, i) =>
       image
+        .setFrame(
+          (i % 3 === 0 ? (i % 2 ? 6 : 0) : 12) +
+            Math.round(dayCycle.sample(game.elapsed).dark * 5),
+        )
         .setPosition(
           view.x("riverLilies", i * 190),
           G + 18 + (i % 4) * 21 + Math.sin(game.clock * 1.9 + i) * 0.9,

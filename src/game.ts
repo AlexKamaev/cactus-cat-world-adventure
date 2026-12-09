@@ -237,6 +237,11 @@ export function advanceFrame(t: number) {
   const rawDt = game.last === null ? 0 : Math.max(0, (t - game.last) / 1000),
     dt = Math.min(rawDt, 0.025);
   game.last = t;
+  audio.riverMix(
+    game.world === 3 && game.state === "play",
+    game.clock,
+    dayCycle.sample(game.elapsed).dark,
+  );
   if (game.state !== "ending") game.clock += dt;
   if (game.state === "play") update(dt);
   else if (game.state === "transition") {

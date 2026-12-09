@@ -5,6 +5,8 @@ import { parallax } from "./parallax";
 import type { WeatherFrame } from "./types";
 import { wind } from "./wind";
 import { sampleRiverWater } from "./river-water";
+import { drawRiverWaterDetails } from "./river-water-details";
+import { game } from "./state";
 
 function grassPath(dark: number, time: number, travel: number) {
   const view = parallax.sample(180, travel);
@@ -129,22 +131,24 @@ function lily(x: number, y: number, dark: number, time: number, index: number) {
   drawRiverLily(dark, index);
   c.restore();
 }
-export function drawRiverLily(dark: number, index: number) {
+export function drawRiverLily(dark: number, index: number, closed = dark) {
   ellipse(0, 0, 13, 4.5, shade("#527f54", "#355c57", dark));
   tri(0, 0, 11, -3, 15, 1, shade("#49a9c9", "#294d77", dark));
   line(-9, -1, -1, 0, 1, shade("#8cb276", "#56796e", dark));
   if (index % 3 === 0) {
+    const open = 1 - closed * 0.9;
+    const petal = shade(index % 2 ? "#f2eee0" : "#efc7df", "#aaa5bd", dark);
     for (let p = 0; p < 5; p++) {
       const angle = (p * Math.PI * 2) / 5;
       ellipse(
-        Math.cos(angle) * 3,
-        -4 + Math.sin(angle) * 1.4,
-        3.5,
-        2.5,
-        shade("#efc7df", "#bba6cd", dark),
+        Math.cos(angle) * 3 * open,
+        -4 + Math.sin(angle) * 1.4 * open - closed,
+        1 + 2.5 * open,
+        2.5 + closed,
+        petal,
       );
     }
-    circle(0, -5, 1.8, "#e7c879");
+    if (closed < 0.8) circle(0, -5, 1.8 * open, "#e7c879");
   }
 }
 function waterMotion(
@@ -204,6 +208,7 @@ export function riverLandscape(
     reeds(view.x("riverReeds", i * 160), dark, time, i);
   rect(0, G - 22, W, H - G + 22, shade("#49a9c9", "#294d77", dark));
   waterMotion(dark, time, travel, weather);
+  drawRiverWaterDetails(dark, time, travel, game.elapsed);
   for (let i = 0; i < 10; i++)
     lily(view.x("riverLilies", i * 190), G + 18 + (i % 4) * 21, dark, time, i);
   grassPath(dark, time, travel);

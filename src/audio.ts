@@ -1,4 +1,5 @@
 import { createMusicDecay } from "./music-decay";
+import { createRiverAmbience } from "./river-ambience";
 /** Starts only in a user gesture; browser audio failure never interrupts the game. */
 const track = new Audio(`${import.meta.env.BASE_URL}audio/theme.mp3`);
 track.loop = true;
@@ -10,6 +11,24 @@ let unlocked = false;
 let storySilent = false;
 let musicPollution = 0;
 let decay: ReturnType<typeof createMusicDecay> | undefined;
+let ambience: ReturnType<typeof createRiverAmbience> | undefined;
+let ambienceVolume = 0.5,
+  riverActive = false,
+  riverClock = 0,
+  riverDark = 0;
+try {
+  const saved = localStorage.getItem("river-ambience-volume");
+  if (saved !== null && Number.isFinite(Number(saved)))
+    ambienceVolume = Math.max(0, Math.min(1, Number(saved)));
+} catch {}
+function updateAmbience() {
+  ambience?.sample(
+    riverActive && enabled && unlocked && !storySilent && !document.hidden,
+    ambienceVolume,
+    riverClock,
+    riverDark,
+  );
+}
 function updateDecay() {
   decay?.(
     musicPollution,
@@ -40,6 +59,8 @@ function unlock(): void {
   if (!enabled || storySilent) return;
   context ??= new AudioContext();
   decay ??= createMusicDecay(context, track);
+  ambience ??= createRiverAmbience(context);
+  updateAmbience();
   updateDecay();
   prepareThunder(context);
   void context.resume().catch(() => {});
@@ -54,6 +75,7 @@ function toggle(): boolean {
     for (const stop of thunders) stop();
   }
   updateDecay();
+  updateAmbience();
   return enabled;
 }
 
@@ -137,6 +159,7 @@ function landing(world: number, impact: number): void {
 
 document.addEventListener("visibilitychange", () => {
   updateDecay();
+  updateAmbience();
   if (document.hidden) {
     track.pause();
     for (const stop of thunders) stop();
@@ -149,9 +172,27 @@ export const audio = {
   toggle,
   landing,
   thunder,
+  riverMix(active: boolean, clock: number, dark: number) {
+    riverActive = active;
+    riverClock = clock;
+    riverDark = dark;
+    updateAmbience();
+  },
+  ambienceVolume: () => ambienceVolume,
+  setAmbienceVolume(value: number) {
+    ambienceVolume = Math.max(
+      0,
+      Math.min(1, Number.isFinite(value) ? value : 0),
+    );
+    try {
+      localStorage.setItem("river-ambience-volume", String(ambienceVolume));
+    } catch {}
+    updateAmbience();
+  },
   storyMix(pollution: number, ending = false) {
     musicPollution = pollution;
     storySilent = ending;
+    updateAmbience();
     updateDecay();
     track.volume = 0.12 * (1 - 0.8 * pollution);
     if (ending) {

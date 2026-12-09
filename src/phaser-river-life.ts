@@ -5,6 +5,7 @@ import { game } from "./state";
 import { G, W } from "./config";
 import { RIVER_LIGHT_PIPELINE } from "./river-light-pipeline";
 import { dayCycle } from "./day-cycle";
+import { sampleRiverDetails } from "./river-water-details";
 import {
   riverVisitorSpecs,
   createRiverVisitorSheet,
@@ -65,6 +66,10 @@ export class PhaserRiverLife {
   private readonly heron: Phaser.GameObjects.Image;
   private readonly ducks: Phaser.GameObjects.Image[] = [];
   private readonly fireflies: Phaser.GameObjects.Image[] = [];
+  private readonly underwater: Phaser.GameObjects.Image[] = [];
+  private readonly debris: Phaser.GameObjects.Image[] = [];
+  private readonly skaters: Phaser.GameObjects.Image[] = [];
+  private readonly mist: Phaser.GameObjects.Image[] = [];
   private readonly frogs: Array<{
     body: Phaser.GameObjects.Image;
     shadow: Phaser.GameObjects.Image;
@@ -101,6 +106,20 @@ export class PhaserRiverLife {
       { key: "river-life-heron", ...riverVisitorSpecs.heron },
       "heron",
     );
+    for (const [name, count, depth, pool] of [
+      ["underwater", 15, 0.0357, this.underwater],
+      ["debris", 12, 0.037, this.debris],
+      ["skater", 4, 0.039, this.skaters],
+      ["mist", 3, 0.049, this.mist],
+    ] as const) {
+      for (let i = 0; i < count; i++)
+        pool.push(
+          this.image(
+            { key: `river-life-${name}`, ...riverVisitorSpecs[name] },
+            `${name}-${i}`,
+          ).setDepth(depth),
+        );
+    }
     for (let i = 0; i < 4; i++)
       this.ducks.push(
         this.image(
@@ -184,6 +203,46 @@ export class PhaserRiverLife {
         .setVisible(point.visible);
     });
     const dark = dayCycle.sample(game.elapsed).dark;
+    const details = sampleRiverDetails(
+      game.clock,
+      game.distance,
+      game.elapsed,
+      dark,
+    );
+    this.underwater.forEach((image, i) => {
+      const p = details.fish[i];
+      image
+        .setPosition(p.x, p.y)
+        .setFrame(p.pose)
+        .setDisplaySize(48 * p.scale, 20 * p.scale)
+        .setFlipX(p.direction < 0)
+        .setAlpha(p.alpha)
+        .setVisible(p.x > -40 && p.x < W + 40);
+    });
+    this.debris.forEach((image, i) => {
+      const p = details.debris[i];
+      image
+        .setPosition(p.x, p.y)
+        .setFrame(p.pose)
+        .setRotation(p.rotation)
+        .setAlpha(0.8)
+        .setVisible(p.x > -40 && p.x < W + 40);
+    });
+    this.skaters.forEach((image, i) => {
+      const p = details.skaters[i];
+      image
+        .setPosition(p.x, p.y)
+        .setFrame(p.pose)
+        .setAlpha(p.alpha)
+        .setVisible(p.x > -40 && p.x < W + 40);
+    });
+    this.mist.forEach((image, i) => {
+      const p = details.mist[i];
+      image
+        .setPosition(p.x, p.y)
+        .setAlpha(p.alpha)
+        .setVisible(p.alpha > 0.001 && p.x > -250 && p.x < W + 250);
+    });
     const night = Math.max(0, Math.min(1, (dark - 0.2) / 0.6));
     this.fireflies.forEach((image, i) => {
       const point = frame.fireflies[i];

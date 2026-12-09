@@ -26,6 +26,13 @@ const levelSelect =
 const modePicker = document.querySelector<HTMLLabelElement>("#mode-picker")!;
 const modeSelect = document.querySelector<HTMLSelectElement>("#game-mode")!;
 const menuButton = document.querySelector<HTMLButtonElement>("#menu")!;
+const ambiencePicker =
+  document.querySelector<HTMLLabelElement>("#ambience-picker")!;
+const riverVolume = document.querySelector<HTMLInputElement>("#river-volume")!;
+riverVolume.value = String(Math.round(audio.ambienceVolume() * 100));
+riverVolume.addEventListener("input", () =>
+  audio.setAmbienceVolume(Number(riverVolume.value) / 100),
+);
 const epochPicker = document.querySelector<HTMLLabelElement>("#epoch-picker")!;
 const epochSelect =
   document.querySelector<HTMLSelectElement>("#starting-epoch")!;
@@ -40,6 +47,7 @@ modeSelect.addEventListener("change", () => {
 menuButton.addEventListener("click", () => {
   returnToMenu();
   modePicker.hidden = skinPicker.hidden = false;
+  ambiencePicker.hidden = false;
   levelPicker.hidden = false;
   epochPicker.hidden = modeSelect.value !== "story";
   menuButton.hidden = true;
@@ -58,6 +66,7 @@ function handleJump() {
   jump();
   levelPicker.hidden = game.state !== "menu";
   skinPicker.hidden = game.state !== "menu";
+  ambiencePicker.hidden = game.state !== "menu";
   modePicker.hidden = game.state !== "menu";
   epochPicker.hidden = game.state !== "menu" || modeSelect.value !== "story";
   menuButton.hidden = game.state === "menu";

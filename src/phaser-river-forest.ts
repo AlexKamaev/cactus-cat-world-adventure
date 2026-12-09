@@ -1,5 +1,9 @@
 import Phaser from "phaser";
-import { drawRiverTreeShape, riverTreeInfo, RIVER_TREE_GROUND_Y } from "./river-trees";
+import {
+  drawRiverTreeShape,
+  riverTreeInfo,
+  RIVER_TREE_GROUND_Y,
+} from "./river-trees";
 import { withRenderTarget } from "./graphics";
 import { parallax } from "./parallax";
 import { wind } from "./wind";
@@ -269,6 +273,7 @@ interface ForestLayer {
   outer: Phaser.GameObjects.Container;
   inner: Phaser.GameObjects.Container;
   trees: Phaser.GameObjects.Image[];
+  reflections: Phaser.GameObjects.Image[];
 }
 export class PhaserRiverForest {
   private readonly textures: ForestTextures | WebGLForestTextures;
@@ -284,7 +289,7 @@ export class PhaserRiverForest {
         .setName(`river-forest-${layer}`);
       const inner = scene.add.container(0, 0);
       outer.add(inner);
-      this.layers.push({ outer, inner, trees: [] });
+      this.layers.push({ outer, inner, trees: [], reflections: [] });
     }
   }
   sync(visible: boolean, dark: number, time: number, distance: number) {
@@ -314,8 +319,9 @@ export class PhaserRiverForest {
       -Math.sin(angle) * stretch,
       Math.cos(angle) / stretch,
     );
-    this.layers.forEach(({ outer, inner, trees }, layer) => {
+    this.layers.forEach(({ outer, inner, trees, reflections }, layer) => {
       outer.setVisible(visible);
+      for (const reflection of reflections) reflection?.setVisible(false);
       if (!visible) return;
       outer.setRotation(angle).setScale(stretch, 1 / stretch);
       inner.setRotation(counterAngle);
@@ -356,13 +362,76 @@ export class PhaserRiverForest {
           image
             .setPipeline(FOREST_PIPELINE)
             .setTint(Math.round((texture.blend ?? 0) * 255) << 16);
+        if (webglTrial) {
+          let reflection = reflections[index];
+          if (!reflection) {
+            reflection = this.scene.add
+              .image(0, 0, texture.key, texture.pose)
+              .setDepth(0.0355 + layer * 0.00001)
+              .setPipeline(FOREST_PIPELINE)
+              .setName(`river-reflection-${layer}-${index}`);
+            reflections[index] = reflection;
+          }
+          reflection
+            .setTexture(texture.key, texture.pose)
+            .setOrigin(
+              texture.rootX / texture.width,
+              texture.rootY / texture.height,
+            )
+            .setPosition(x + Math.sin(time * 1.2 + index) * 1.5, G - 22)
+            .setScale(1 + Math.sin(time + index) * 0.012, -0.42)
+            .setTint(Math.round((texture.blend ?? 0) * 255) << 16)
+            .setAlpha(0.16 - layer * 0.015)
+            .setVisible(true);
+        }
         active.add(texture.key);
       }
     });
     this.textures.trim(active);
   }
+  /** Canvas reuses the already blended forest atlas; no extra tree cache or upload. */
+  drawReflections(ctx: CanvasRenderingContext2D, time: number) {
+    ctx.save();
+    for (let band = 0; band < 6; band++) {
+      const y = G - 22 + band * 16;
+      ctx.save();
+      ctx.beginPath();
+      // Keep the running path dry while reflecting into both visible water areas.
+      if (y < G) ctx.rect(0, y, W, Math.min(15, G - y));
+      if (y + 15 > G + 16)
+        ctx.rect(0, Math.max(y, G + 16), W, y + 15 - Math.max(y, G + 16));
+      ctx.clip();
+      const ripple = Math.sin(time * 1.4 + band * 1.8) * 2;
+      for (const { trees } of this.layers)
+        for (const image of trees) {
+          if (!image?.visible) continue;
+          const frame = image.frame;
+          ctx.save();
+          ctx.translate(image.x + ripple, G - 22);
+          ctx.scale(1, -0.42);
+          ctx.globalAlpha = 0.16 * (1 - band * 0.14);
+          ctx.drawImage(
+            frame.source.image as CanvasImageSource,
+            frame.cutX,
+            frame.cutY,
+            frame.cutWidth,
+            frame.cutHeight,
+            -image.displayOriginX,
+            -image.displayOriginY,
+            frame.width,
+            frame.height,
+          );
+          ctx.restore();
+        }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
   destroy() {
-    for (const { outer } of this.layers) outer.destroy();
+    for (const { outer, reflections } of this.layers) {
+      outer.destroy();
+      for (const reflection of reflections) reflection?.destroy();
+    }
     this.layers.length = 0;
     this.textures.destroy();
   }

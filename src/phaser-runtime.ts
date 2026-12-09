@@ -139,6 +139,12 @@ class WorldScene extends Phaser.Scene {
           this.obstacles.drawShadows(dayCycle.sample(game.elapsed)),
         ).setName("obstacle-shadows"),
       );
+      this.add.existing(
+        new CanvasLayer(this, 0.051, () => {
+          if (game.world === 3 && game.state !== "epilogue")
+            this.forest.drawReflections(c, game.clock);
+        }),
+      );
       this.add.existing(new CanvasLayer(this, 0.2, drawCatShadow));
       this.add.existing(new CanvasLayer(this, 0.4, drawWorldGrade));
     }
@@ -244,7 +250,12 @@ class WorldScene extends Phaser.Scene {
     );
   }
   private onKeyDown(event: KeyboardEvent) {
-    if (event.target instanceof HTMLSelectElement || event.repeat) return;
+    if (
+      event.target instanceof HTMLSelectElement ||
+      event.target instanceof HTMLInputElement ||
+      event.repeat
+    )
+      return;
     if (event.code === "Space" || event.code === "ArrowUp") {
       event.preventDefault();
       this.onJump();
