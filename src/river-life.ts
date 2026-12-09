@@ -1,6 +1,7 @@
 import { c, ellipse } from "./graphics";
 import { G } from "./config";
 import { sampleRiverLife } from "./river-life-motion";
+import { drawRiverVisitor } from "./river-visitors-art";
 import {
   drawRiverCrocodile,
   drawRiverFish,
@@ -21,6 +22,13 @@ function at(x: number, y: number, draw: () => void, rotation = 0) {
 /** Canvas reference; movement remains shared with the native Phaser renderer. */
 export function riverLife(dark: number, time: number, travel: number) {
   const frame = sampleRiverLife(time, travel);
+  if (frame.heron.visible)
+    at(frame.heron.x, frame.heron.y, () =>
+      drawRiverVisitor("heron", frame.heron.pose, dark),
+    );
+  for (const duck of frame.ducks)
+    if (duck.visible)
+      at(duck.x, duck.y, () => drawRiverVisitor("duck", duck.pose, dark));
   for (const croc of frame.crocodiles)
     if (croc.visible)
       at(croc.x, croc.y, () => {
@@ -43,4 +51,12 @@ export function riverLife(dark: number, time: number, travel: number) {
     ellipse(frog.x, G + 2, frog.shadowRadius, 2, "#294b3b33");
     at(frog.x, frog.y, () => drawRiverFrog(i, frog.stretch, dark));
   });
+  const night = Math.max(0, Math.min(1, (dark - 0.2) / 0.6));
+  if (night > 0)
+    for (const fly of frame.fireflies) {
+      c.save();
+      c.globalAlpha *= fly.alpha * night;
+      at(fly.x, fly.y, () => drawRiverVisitor("firefly", 0, dark));
+      c.restore();
+    }
 }

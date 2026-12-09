@@ -1,6 +1,7 @@
 /** Build-time only: this module is never imported by the game runtime. */
 import { withRenderTarget, ellipse, circle, line } from "./graphics";
 import { drawCollectibleFish } from "./collectible-fish-art";
+import { generateRiverVisitorAtlases } from "./river-visitors-art";
 import {
   drawRiverCrocodile,
   drawRiverFish,
@@ -69,6 +70,7 @@ function atlas(
 
 export function generateRiverLifeAtlases() {
   return [
+    ...generateRiverVisitorAtlases(),
     atlas("collectible", 64, 32, 24, 16, 1, 1, 2, () => drawCollectibleFish()),
     atlas("landing-grain", 12, 12, 6, 6, 2, 2, 4, (pose) => {
       if (pose) line(-2, 0, 2, 0, 0.6, "#ffffff");

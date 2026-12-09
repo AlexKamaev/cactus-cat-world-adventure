@@ -33,6 +33,7 @@ const inputs = trees
     : [
         "src/collectible-fish-art.ts",
         "src/river-life-art.ts",
+        "src/river-visitors-art.ts",
         "src/river-life-atlas-generator.ts",
         "src/graphics.ts",
         "src/config.ts",
