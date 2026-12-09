@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "sourceHash": "cdaf0798c9c96fd4f0bed429147851044f3e500e7da18be94bd42142da434b8c",
+  "assets": {
+    "detailed": {
+      "key": "river-detailed-tree",
+      "width": 172,
+      "height": 260,
+      "rootX": 86,
+      "rootY": 250,
+      "count": 1,
+      "png": "generated/tree/detailed-9242338dea92.png",
+      "json": "generated/tree/detailed-058d10227401.json"
+    }
+  },
+  "files": {
+    "detailed-9242338dea92.png": "9242338dea923ed52297b384e0833159e898e2244c8197cc4de1b18ed9a6eeb6",
+    "detailed-058d10227401.json": "058d1022740182d91c7b89ff962e0d2ecc5c8d578255d33ed3eefe8012b93ef4"
+  }
+}
