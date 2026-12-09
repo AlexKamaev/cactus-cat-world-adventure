@@ -191,6 +191,9 @@ module.exports = async function checkPhaserCat(browser, url) {
     assert.equal(result.sky[1], result.sky[2]);
     assert.deepEqual(result.children, [
       ["CanvasLayer", 0],
+      ["CanvasLayer", 0.1],
+      ["CanvasLayer", 0.2],
+      ["CanvasLayer", 0.4],
       ["Sprite", 1],
       ["CanvasLayer", 2],
     ]);

@@ -301,10 +301,25 @@ export const obstacleSystem = (() => {
       c.restore();
     } else kind.render(o, lighting, false);
   }
+  // Sprite baking uses the same source shapes, without the projected shadow pass.
+  function drawShape(
+    world: number,
+    o: Obstacle,
+    lighting: LightingState,
+    shadow = false,
+  ) {
+    const type = appearance(world, o);
+    if (type) types[type].render(o, lighting, shadow);
+  }
+  function appearance(world: number, o: Obstacle) {
+    return o.type && types[o.type] ? o.type : worldDefinitions[world]?.obstacle;
+  }
   return {
     create,
     hitbox,
     draw,
+    drawShape,
+    appearance,
     reset() {
       nextVariant = 0;
     },

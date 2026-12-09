@@ -223,7 +223,7 @@ export function update(dt: number) {
 }
 
 // Keep natural obstacles in places that have not yet been built by humans.
-function obstacleWorld() {
+export function obstacleWorld() {
   if (!civilization.enabled) return game.world;
   const chapter = civilization.current.chapter;
   return (game.world === 2 && chapter < 3) ||
@@ -265,7 +265,7 @@ export function advanceFrame(t: number) {
 }
 
 /** Existing cached Canvas renderers are retained during the staged engine migration. */
-export function drawBackground() {
+export function drawScenery() {
   if (game.state === "epilogue") {
     drawCemetery(game.distance);
     return;
@@ -294,17 +294,32 @@ export function drawBackground() {
   drawPawprints(dark);
   iceGlints(dark);
   weather.draw(c, game.world, false, weatherState, dark);
+}
+
+export function drawCatShadow() {
+  if (game.state !== "epilogue") catShadow(dayCycle.sample(game.elapsed).dark);
+}
+
+export function drawWorldGrade() {
+  if (game.state === "epilogue") return;
+  game.fishes.forEach(fish);
+  if (civilization.enabled) gradeWorld(civilization.current.saturation);
+  if (civilization.enabled && civilization.current.war)
+    drawWarExplosions(game.clock);
+}
+
+export function drawBackground() {
+  drawScenery();
+  if (game.state === "epilogue") return;
+  const lighting = dayCycle.sample(game.elapsed);
   game.obstacles.forEach((o: Obstacle) =>
     obstacleSystem.draw(obstacleWorld(), o, lighting, true),
   );
-  catShadow(dark);
+  drawCatShadow();
   game.obstacles.forEach((o: Obstacle) =>
     obstacleSystem.draw(obstacleWorld(), o, lighting),
   );
-  game.fishes.forEach(fish);
-  const storyActive = civilization.enabled;
-  if (storyActive) gradeWorld(civilization.current.saturation);
-  if (storyActive && civilization.current.war) drawWarExplosions(game.clock);
+  drawWorldGrade();
 }
 
 export function drawForeground(t: number) {
