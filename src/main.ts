@@ -2,13 +2,12 @@ import { audio } from "./audio";
 import "./style.css";
 import {
   jump,
-  frame,
   selectStartingWorld,
   selectStory,
   selectStartingEpoch,
   returnToMenu,
 } from "./game";
-import { canvas } from "./graphics";
+import { startRuntime } from "./phaser-runtime";
 import { game } from "./state";
 import { catSkins } from "./cat-skins";
 import { worldDefinitions } from "./config";
@@ -64,21 +63,11 @@ function handleJump() {
   menuButton.hidden = game.state === "menu";
 }
 
-window.addEventListener("keydown", (e) => {
-  if (e.target instanceof HTMLSelectElement) return;
-  if (["Space", "ArrowUp"].includes(e.code)) {
-    e.preventDefault();
-    if (!e.repeat) handleJump();
-  }
-});
-
-canvas.addEventListener("pointerdown", handleJump);
-
 document
   .querySelector<HTMLButtonElement>("#jump")!
   .addEventListener("click", handleJump);
 
-requestAnimationFrame(frame);
+startRuntime(handleJump);
 
 const soundButton = document.querySelector<HTMLButtonElement>("#sound")!;
 soundButton.addEventListener("click", () => {

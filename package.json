@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node tests/e2e.cjs",
-    "test:story": "node tests/story-runner.cjs"
+    "test:story": "node tests/story-runner.cjs",
+    "test:production": "npm run build && node tests/production.cjs"
   },
   "repository": {
     "type": "git",
@@ -28,5 +29,8 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   },
-  "private": true
+  "private": true,
+  "dependencies": {
+    "phaser": "3.90.0"
+  }
 }

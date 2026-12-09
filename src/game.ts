@@ -232,7 +232,8 @@ function obstacleWorld() {
     : game.world;
 }
 
-export function frame(t: number) {
+/** Advances simulation only; Phaser owns scheduling and calls this from Scene.update. */
+export function advanceFrame(t: number) {
   const rawDt = game.last === null ? 0 : Math.max(0, (t - game.last) / 1000),
     dt = Math.min(rawDt, 0.025);
   game.last = t;
@@ -257,13 +258,19 @@ export function frame(t: number) {
   }
   if (game.state === "epilogue") {
     game.distance += 42 * dt;
-    drawCemetery(game.distance);
-    cat();
-    requestAnimationFrame(frame);
     return;
   }
   if (civilization.enabled && game.state !== "ending")
     audio.storyMix(civilization.current.pollution);
+}
+
+/** Existing cached Canvas renderers are retained during the staged engine migration. */
+export function drawFrame(t: number) {
+  if (game.state === "epilogue") {
+    drawCemetery(game.distance);
+    cat();
+    return;
+  }
   wind.sample(game.speed, game.clock, game.distance);
   const lighting = dayCycle.sample(game.elapsed),
     p = game.elapsed % LEVEL_SECONDS,
@@ -332,5 +339,10 @@ export function frame(t: number) {
     t,
   );
   if (game.state === "ending") drawStoryEnding(civilization.endingTime);
-  requestAnimationFrame(frame);
+}
+
+/** Deterministic single step, also used by the repository's browser checks. */
+export function frame(t: number) {
+  advanceFrame(t);
+  drawFrame(t);
 }
