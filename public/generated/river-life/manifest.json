@@ -1,7 +1,27 @@
 {
   "version": 1,
-  "sourceHash": "36ea6c443635d72808368a6d07c5ff5e3cb3c6d5d026068a1b24cc03ba2cbfde",
+  "sourceHash": "7e04908c7783114cc1a6e3d9e6de7397d16411111f3e00df66e1da8b40e68015",
   "assets": {
+    "collectible": {
+      "key": "river-life-collectible",
+      "width": 64,
+      "height": 32,
+      "rootX": 24,
+      "rootY": 16,
+      "count": 1,
+      "png": "generated/river-life/collectible-bcc2755e00de.png",
+      "json": "generated/river-life/collectible-e8e532a902dc.json"
+    },
+    "landing-grain": {
+      "key": "river-life-landing-grain",
+      "width": 12,
+      "height": 12,
+      "rootX": 6,
+      "rootY": 6,
+      "count": 2,
+      "png": "generated/river-life/landing-grain-610940fd22e9.png",
+      "json": "generated/river-life/landing-grain-204bdc2d09db.json"
+    },
     "crocodile": {
       "key": "river-life-crocodile",
       "width": 196,
@@ -74,6 +94,10 @@
     }
   },
   "files": {
+    "collectible-bcc2755e00de.png": "bcc2755e00de17b19ce32d015ec8857e56791a9dae84a9c0b940dfa40e723fb2",
+    "collectible-e8e532a902dc.json": "e8e532a902dcc1cc11a7896784510200f2484a3f9043d6e91795d41ba714b82d",
+    "landing-grain-610940fd22e9.png": "610940fd22e90a2cb9009dc770d4299585a07e1c7a561a33707c6980532d911a",
+    "landing-grain-204bdc2d09db.json": "204bdc2d09dbe72ac239f5a4059a82e7821fa5ae2984a2200fe58aef3cedd108",
     "crocodile-26818b43e63b.png": "26818b43e63b39f23deb6461ba4b7777787d90519d622ece8e07e8b6bf1a8e70",
     "crocodile-e6594e430b9e.json": "e6594e430b9e740e97e1b9d8c622c81369c4c333e0448e042ef57f69dc3b87a1",
     "wake-e301048588ec.png": "e301048588ec3200265caa0c545b206200e29e841a37a9ee4703b385e0e9c4c3",

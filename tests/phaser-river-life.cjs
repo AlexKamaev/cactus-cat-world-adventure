@@ -199,7 +199,7 @@ module.exports = async function checkRiverAnimals(browser, url) {
         JSON.stringify(sample),
       );
     assert.equal(result.count, 29);
-    assert.equal(result.textures, 7);
+    assert.equal(result.textures, 9);
     assert.ok(
       result.imageSources && result.pixels < 1.1e6 && result.size <= 2048,
     );

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "sourceHash": "2eb697e1955dfb844623e8cb919e1b5991ab51a6f3482dabcfaaa2f6f0765514",
+  "assets": {
+    "ginger": {
+      "key": "cat-atlas-ginger",
+      "width": 128,
+      "height": 112,
+      "rootX": 64,
+      "rootY": 92,
+      "count": 38,
+      "png": "generated/cat/ginger-37be3cd3831a.png",
+      "json": "generated/cat/ginger-74dcc2c56254.json"
+    },
+    "gray": {
+      "key": "cat-atlas-gray",
+      "width": 128,
+      "height": 112,
+      "rootX": 64,
+      "rootY": 92,
+      "count": 38,
+      "png": "generated/cat/gray-926bbe7493a6.png",
+      "json": "generated/cat/gray-74dcc2c56254.json"
+    },
+    "black": {
+      "key": "cat-atlas-black",
+      "width": 128,
+      "height": 112,
+      "rootX": 64,
+      "rootY": 92,
+      "count": 38,
+      "png": "generated/cat/black-66dc9c5230e3.png",
+      "json": "generated/cat/black-74dcc2c56254.json"
+    },
+    "white": {
+      "key": "cat-atlas-white",
+      "width": 128,
+      "height": 112,
+      "rootX": 64,
+      "rootY": 92,
+      "count": 38,
+      "png": "generated/cat/white-122bc50e2a7c.png",
+      "json": "generated/cat/white-74dcc2c56254.json"
+    },
+    "silver": {
+      "key": "cat-atlas-silver",
+      "width": 128,
+      "height": 112,
+      "rootX": 64,
+      "rootY": 92,
+      "count": 38,
+      "png": "generated/cat/silver-164e265559ac.png",
+      "json": "generated/cat/silver-74dcc2c56254.json"
+    }
+  },
+  "files": {
+    "ginger-37be3cd3831a.png": "37be3cd3831a2d55b33fa898cf95daf5dab187ea4407af3555804a2910d53878",
+    "ginger-74dcc2c56254.json": "74dcc2c56254aab2627564ba3141cc195b41aacc901f7ecb27f8cf8390c616c2",
+    "gray-926bbe7493a6.png": "926bbe7493a6487990a80cab03d8feaa1dc3edc21e3c68bd7e5c3209a8106726",
+    "gray-74dcc2c56254.json": "74dcc2c56254aab2627564ba3141cc195b41aacc901f7ecb27f8cf8390c616c2",
+    "black-66dc9c5230e3.png": "66dc9c5230e37421debd1e485280840039df69be1dd33e48d52b1bcc37e799b0",
+    "black-74dcc2c56254.json": "74dcc2c56254aab2627564ba3141cc195b41aacc901f7ecb27f8cf8390c616c2",
+    "white-122bc50e2a7c.png": "122bc50e2a7c79d0b93049a8de0e33d6df17d4119b39566fab3cbf598adbdf62",
+    "white-74dcc2c56254.json": "74dcc2c56254aab2627564ba3141cc195b41aacc901f7ecb27f8cf8390c616c2",
+    "silver-164e265559ac.png": "164e265559ac73d6606ee46cd9b26328d680c665b7d5eb0215ec48854511548e",
+    "silver-74dcc2c56254.json": "74dcc2c56254aab2627564ba3141cc195b41aacc901f7ecb27f8cf8390c616c2"
+  }
+}

@@ -38,6 +38,7 @@ server.stderr.on("data", (c) => (output += c));
     if (process.argv.includes("--webgl")) {
       await require("./phaser-rain.cjs")(browser, url);
       await require("./phaser-river-life.cjs")(browser, url);
+      await require("./phaser-river-gameplay.cjs")(browser, url);
       await require("./phaser-river-surface.cjs")(browser, url);
       await require("./webgl.cjs")(browser, url);
       await require("./webgl-performance.cjs")(browser, url);

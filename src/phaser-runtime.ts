@@ -9,7 +9,6 @@ import {
   drawWorldGrade,
   drawForeground,
   obstacleWorld,
-  drawFishLayer,
   drawExplosionLayer,
   drawCivilizationLayer,
 } from "./game";
@@ -41,7 +40,6 @@ import {
   WATER_PIPELINE,
   HAZE_PIPELINE,
 } from "./river-pipelines";
-import { landingEffects } from "./landing-effects";
 import {
   RiverLightPipeline,
   RIVER_LIGHT_PIPELINE,
@@ -49,6 +47,7 @@ import {
 import { PhaserRiverBank } from "./phaser-river-bank";
 import { RiverReedPipeline, REED_PIPELINE } from "./river-reed-pipeline";
 import { PhaserRiverLife } from "./phaser-river-life";
+import { PhaserRiverGameplay } from "./phaser-river-gameplay";
 
 /** A bridge layer in the real scene display list; legacy scenery stays cached Canvas. */
 class CanvasLayer extends Phaser.GameObjects.Zone {
@@ -84,6 +83,7 @@ class WorldScene extends Phaser.Scene {
   private atmosphere?: PhaserRiverAtmosphere;
   private bank?: PhaserRiverBank;
   private riverAnimals?: PhaserRiverLife;
+  private riverGameplay?: PhaserRiverGameplay;
   private readonly gpuLayers: WebGLLayer[] = [];
   private riverTrial() {
     return game.world === 3 && game.state !== "epilogue";
@@ -92,7 +92,11 @@ class WorldScene extends Phaser.Scene {
     super({ key: "world" });
   }
   preload() {
-    if (webglTrial) PhaserRiverLife.preload(this);
+    CatSprite.preload(this);
+    if (webglTrial) {
+      PhaserRiverLife.preload(this);
+      PhaserRiverGameplay.preload(this);
+    }
   }
   create() {
     this.obstacles = new PhaserObstacles(this);
@@ -162,6 +166,7 @@ class WorldScene extends Phaser.Scene {
       this.atmosphere?.destroy();
       this.bank?.destroy();
       this.riverAnimals?.destroy();
+      this.riverGameplay?.destroy();
     });
     if (!webglTrial) drawFrame(0);
     this.catSprite.setVisible(!webglTrial || this.riverTrial());
@@ -174,6 +179,7 @@ class WorldScene extends Phaser.Scene {
     this.atmosphere = new PhaserRiverAtmosphere(this);
     this.bank = new PhaserRiverBank(this);
     this.riverAnimals = new PhaserRiverLife(this);
+    this.riverGameplay = new PhaserRiverGameplay(this);
     const river = () => this.riverTrial();
     const add = (
       key: string,
@@ -213,39 +219,12 @@ class WorldScene extends Phaser.Scene {
       () => river() && settlement(),
     );
     add(
-      "gpu-shadows",
-      0.1,
-      () => {
-        this.obstacles.drawShadows(dayCycle.sample(game.elapsed));
-        drawCatShadow();
-      },
-      () => river() && game.obstacles.length > 0,
-      true,
-      { x: 0, y: 376, width: W, height: 36 },
-    );
-    add(
-      "gpu-fish",
-      0.4,
-      drawFishLayer,
-      () => river() && game.fishes.length > 0,
-      true,
-      { x: 0, y: 160, width: W, height: 240 },
-    );
-    add(
       "gpu-explosions",
       0.5,
       drawExplosionLayer,
       () => river() && civilization.enabled && !!civilization.current.war,
       false,
       { x: 0, y: 200, width: W, height: 190 },
-    );
-    add(
-      "gpu-landing",
-      1.8,
-      () => landingEffects.draw(dayCycle.sample(game.elapsed).dark),
-      () => river() && landingEffects.count > 0,
-      true,
-      { x: 0, y: 290, width: 300, height: 160 },
     );
     add(
       "gpu-foreground",
@@ -280,12 +259,14 @@ class WorldScene extends Phaser.Scene {
       game.obstacles,
       dayCycle.sample(game.elapsed),
       game.state !== "epilogue" && (!webglTrial || this.riverTrial()),
+      webglTrial && this.riverTrial(),
     );
     this.catSprite.sync();
     this.rain?.sync(this.riverTrial(), dayCycle.sample(game.elapsed).dark);
     this.atmosphere?.sync(this.riverTrial());
     this.bank?.sync(this.riverTrial());
     this.riverAnimals?.sync(this.riverTrial());
+    this.riverGameplay?.sync(this.riverTrial());
     this.catSprite.setVisible(!webglTrial || this.riverTrial());
     for (const layer of this.gpuLayers) layer.refresh();
   }

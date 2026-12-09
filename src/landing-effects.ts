@@ -41,23 +41,25 @@ function update(dt: number, speed: number) {
   for (let i = grains.length - 1; i >= 0; i--)
     if (grains[i].age >= grains[i].life) grains.splice(i, 1);
 }
+function color(grain: Readonly<Grain>, dark: number) {
+  return grain.world === 1
+    ? shade("#f5fcff", "#bed3ef", dark)
+    : grain.world === 0 || grain.world === 5
+      ? shade("#d2a16b", "#b49a85", dark)
+      : grain.world === 4
+        ? grain.size < 1.2
+          ? "#ef9b60"
+          : shade("#857381", "#6d5b70", dark)
+        : "#aab0bb";
+}
 function draw(dark: number) {
   c.save();
   for (const grain of grains) {
     c.globalAlpha = (1 - grain.age / grain.life) * 0.65;
-    const color =
-      grain.world === 1
-        ? shade("#f5fcff", "#bed3ef", dark)
-        : grain.world === 0 || grain.world === 5
-          ? shade("#d2a16b", "#b49a85", dark)
-          : grain.world === 4
-            ? grain.size < 1.2
-              ? "#ef9b60"
-              : shade("#857381", "#6d5b70", dark)
-            : "#aab0bb";
-    circle(grain.x, grain.y, grain.size, color);
+    const tint = color(grain, dark);
+    circle(grain.x, grain.y, grain.size, tint);
     if (grain.world === 1)
-      line(grain.x - 2, grain.y, grain.x + 2, grain.y, 0.6, color);
+      line(grain.x - 2, grain.y, grain.x + 2, grain.y, 0.6, tint);
   }
   c.restore();
 }
@@ -65,6 +67,10 @@ export const landingEffects = {
   burst,
   update,
   draw,
+  color,
+  get particles(): ReadonlyArray<Readonly<Grain>> {
+    return grains;
+  },
   reset() {
     grains.length = 0;
   },

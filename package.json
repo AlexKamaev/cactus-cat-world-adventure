@@ -7,6 +7,8 @@
     "typecheck": "tsc --noEmit",
     "sprites:river": "node scripts/generate-river-sprites.cjs",
     "sprites:river:check": "node scripts/generate-river-sprites.cjs --check",
+    "sprites:cat": "node scripts/generate-river-sprites.cjs --cat",
+    "sprites:cat:check": "node scripts/generate-river-sprites.cjs --cat --check",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node tests/e2e.cjs",

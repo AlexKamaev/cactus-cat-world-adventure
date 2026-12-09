@@ -4,16 +4,27 @@ import { riverLifeAtlases } from "./generated/river-life-atlases";
 import { game } from "./state";
 import { G, W } from "./config";
 import { RIVER_LIGHT_PIPELINE } from "./river-light-pipeline";
+const ANIMAL_NAMES = [
+  "crocodile",
+  "wake",
+  "fish",
+  "splash",
+  "mosquito",
+  "frog",
+  "frog-shadow",
+] as const;
 
 /** Decorative river actors, fixed pools and immutable day/night source artwork. */
 export class PhaserRiverLife {
   static preload(scene: Phaser.Scene) {
-    for (const art of Object.values(riverLifeAtlases))
+    for (const name of ANIMAL_NAMES) {
+      const art = riverLifeAtlases[name];
       scene.load.atlas(
         art.key,
         import.meta.env.BASE_URL + art.png,
         import.meta.env.BASE_URL + art.json,
       );
+    }
   }
   private readonly images: Phaser.GameObjects.Image[] = [];
   private readonly keys: string[] = [];
@@ -30,7 +41,8 @@ export class PhaserRiverLife {
   }> = [];
 
   constructor(private readonly scene: Phaser.Scene) {
-    for (const art of Object.values(riverLifeAtlases)) {
+    for (const name of ANIMAL_NAMES) {
+      const art = riverLifeAtlases[name];
       if (!scene.textures.exists(art.key))
         throw new Error(`Missing generated river atlas: ${art.key}`);
       this.keys.push(art.key);

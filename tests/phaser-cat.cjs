@@ -43,6 +43,7 @@ module.exports = async function checkPhaserCat(browser, url) {
       const samples = [];
       for (const skin of catSkins) {
         game.skin = skin.id;
+        await hero.ready();
         c.clearRect(0, 0, 960, 480);
         phaserGame.step(0, 0);
         const rgb = (color) =>
@@ -70,11 +71,27 @@ module.exports = async function checkPhaserCat(browser, url) {
             .filter((key) => key.startsWith("cat-atlas-")).length,
         });
       }
+      const pngSource =
+        hero.texture.getSourceImage() instanceof HTMLImageElement;
+      game.skin = "gray";
+      hero.sync();
+      const keptVisible =
+        hero.visible && hero.texture.key === "cat-atlas-silver";
+      game.skin = "black";
+      hero.sync();
+      game.skin = "white";
+      hero.sync();
+      await hero.ready();
+      const rapidCoat = hero.texture.key;
+      const rapidCache = phaserGame.textures
+        .getTextureKeys()
+        .filter((key) => key.startsWith("cat-atlas-")).length;
       const dimensions = [
         hero.texture.getSourceImage().width,
         hero.texture.getSourceImage().height,
       ];
       game.skin = "ginger";
+      await hero.ready();
       game.y = game.vy = 0;
       const run = [];
       for (let i = 0; i < 16; i++) {
@@ -145,6 +162,10 @@ module.exports = async function checkPhaserCat(browser, url) {
         .map((item) => [item.type, item.depth]);
       return {
         type: hero.type,
+        pngSource,
+        keptVisible,
+        rapidCoat,
+        rapidCache,
         samples,
         dimensions,
         run,
@@ -163,6 +184,9 @@ module.exports = async function checkPhaserCat(browser, url) {
       };
     });
     assert.equal(result.type, "Sprite");
+    assert.ok(result.pngSource && result.keptVisible);
+    assert.equal(result.rapidCoat, "cat-atlas-white");
+    assert.equal(result.rapidCache, 1);
     for (const sample of result.samples) {
       assert.ok(sample.paws > 30, JSON.stringify(sample));
       assert.equal(sample.outlines, 0);

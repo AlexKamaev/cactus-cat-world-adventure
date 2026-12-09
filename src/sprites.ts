@@ -1,6 +1,7 @@
 import { drawCatArt } from "./cat-art";
 import type { Fish } from "./types";
-import { c, line, ellipse, circle, tri } from "./graphics";
+import { c } from "./graphics";
+import { drawCollectibleFish } from "./collectible-fish-art";
 import { game } from "./state";
 import { G } from "./config";
 import { getCatSkin } from "./cat-skins";
@@ -26,9 +27,6 @@ export function cat() {
 export function fish(f: Fish) {
   c.save();
   c.translate(f.x, G - f.h);
-  ellipse(0, 0, 17, 10, "#80dfed");
-  tri(12, 0, 27, -12, 27, 12, "#4fb3d0");
-  circle(-8, -2, 2.3, "#243650");
-  line(-1, -5, 4, 0, 2, "#d9ffff");
+  drawCollectibleFish();
   c.restore();
 }
