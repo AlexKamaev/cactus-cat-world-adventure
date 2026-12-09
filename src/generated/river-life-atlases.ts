@@ -30,6 +30,46 @@ export const riverLifeAtlases = {
     "png": "generated/river-life/firefly-9b25e8defdc6.png",
     "json": "generated/river-life/firefly-63d58e63a480.json"
   },
+  "underwater": {
+    "key": "river-life-underwater",
+    "width": 48,
+    "height": 20,
+    "rootX": 24,
+    "rootY": 10,
+    "count": 3,
+    "png": "generated/river-life/underwater-4a9b093f10f4.png",
+    "json": "generated/river-life/underwater-7bbcfe7d5a16.json"
+  },
+  "debris": {
+    "key": "river-life-debris",
+    "width": 48,
+    "height": 24,
+    "rootX": 24,
+    "rootY": 12,
+    "count": 3,
+    "png": "generated/river-life/debris-c6560bd0cb0d.png",
+    "json": "generated/river-life/debris-b25d7a20a5c3.json"
+  },
+  "skater": {
+    "key": "river-life-skater",
+    "width": 64,
+    "height": 24,
+    "rootX": 32,
+    "rootY": 12,
+    "count": 4,
+    "png": "generated/river-life/skater-29bc053fac7e.png",
+    "json": "generated/river-life/skater-251ebf0926e9.json"
+  },
+  "mist": {
+    "key": "river-life-mist",
+    "width": 480,
+    "height": 80,
+    "rootX": 240,
+    "rootY": 40,
+    "count": 1,
+    "png": "generated/river-life/mist-00a1ce71194a.png",
+    "json": "generated/river-life/mist-83e964359fca.json"
+  },
   "collectible": {
     "key": "river-life-collectible",
     "width": 64,
