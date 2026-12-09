@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceHash": "11e85448731a9584d63d58710f70b29a880b670bf2e37a4924341c5274199a44",
+  "sourceHash": "4888fddaa41996d1c58cbf743eed55e69aba5d8cdf12ab2dce7e08c13b12bd22",
   "assets": {
     "heron": {
       "key": "river-life-heron",
@@ -9,7 +9,7 @@
       "rootX": 64,
       "rootY": 80,
       "count": 13,
-      "png": "generated/river-life/heron-7b51473eaf5f.png",
+      "png": "generated/river-life/heron-051b576744b2.png",
       "json": "generated/river-life/heron-9ee5cb9f93fa.json"
     },
     "frog": {
@@ -19,7 +19,7 @@
       "rootX": 26,
       "rootY": 16,
       "count": 12,
-      "png": "generated/river-life/frog-610eadcdce5a.png",
+      "png": "generated/river-life/frog-d849c28737d6.png",
       "json": "generated/river-life/frog-0ace8d1a1add.json"
     },
     "duck": {
@@ -29,7 +29,7 @@
       "rootX": 34,
       "rootY": 28,
       "count": 3,
-      "png": "generated/river-life/duck-d6c6578dfadb.png",
+      "png": "generated/river-life/duck-2c9d2d4a3264.png",
       "json": "generated/river-life/duck-56182239d07d.json"
     },
     "firefly": {
@@ -39,7 +39,7 @@
       "rootX": 12,
       "rootY": 12,
       "count": 1,
-      "png": "generated/river-life/firefly-9b25e8defdc6.png",
+      "png": "generated/river-life/firefly-d6f63d7871da.png",
       "json": "generated/river-life/firefly-63d58e63a480.json"
     },
     "underwater": {
@@ -49,7 +49,7 @@
       "rootX": 24,
       "rootY": 10,
       "count": 3,
-      "png": "generated/river-life/underwater-4a9b093f10f4.png",
+      "png": "generated/river-life/underwater-17fd35272244.png",
       "json": "generated/river-life/underwater-7bbcfe7d5a16.json"
     },
     "debris": {
@@ -59,7 +59,7 @@
       "rootX": 24,
       "rootY": 12,
       "count": 3,
-      "png": "generated/river-life/debris-c6560bd0cb0d.png",
+      "png": "generated/river-life/debris-7c7271ca6971.png",
       "json": "generated/river-life/debris-b25d7a20a5c3.json"
     },
     "skater": {
@@ -69,7 +69,7 @@
       "rootX": 32,
       "rootY": 12,
       "count": 4,
-      "png": "generated/river-life/skater-29bc053fac7e.png",
+      "png": "generated/river-life/skater-b678ce38699d.png",
       "json": "generated/river-life/skater-251ebf0926e9.json"
     },
     "mist": {
@@ -89,7 +89,7 @@
       "rootX": 36,
       "rootY": 38,
       "count": 10,
-      "png": "generated/river-life/kingfisher-e17ae113f002.png",
+      "png": "generated/river-life/kingfisher-04f3f3f0a070.png",
       "json": "generated/river-life/kingfisher-dfe5d89e32af.json"
     },
     "kingfisher-perch": {
@@ -99,7 +99,7 @@
       "rootX": 64,
       "rootY": 108,
       "count": 1,
-      "png": "generated/river-life/kingfisher-perch-48fc50464850.png",
+      "png": "generated/river-life/kingfisher-perch-94302d22347d.png",
       "json": "generated/river-life/kingfisher-perch-a7fb4be1b30f.json"
     },
     "turtle": {
@@ -108,9 +108,9 @@
       "height": 40,
       "rootX": 38,
       "rootY": 25,
-      "count": 2,
-      "png": "generated/river-life/turtle-c2502534e8b4.png",
-      "json": "generated/river-life/turtle-79f0863b33f6.json"
+      "count": 5,
+      "png": "generated/river-life/turtle-ac477f04289b.png",
+      "json": "generated/river-life/turtle-3f7f414462e4.json"
     },
     "turtle-log": {
       "key": "river-life-turtle-log",
@@ -119,7 +119,7 @@
       "rootX": 56,
       "rootY": 22,
       "count": 1,
-      "png": "generated/river-life/turtle-log-cc05f4670874.png",
+      "png": "generated/river-life/turtle-log-f074890a00a6.png",
       "json": "generated/river-life/turtle-log-41b4121bd08b.json"
     },
     "collectible": {
@@ -129,7 +129,7 @@
       "rootX": 24,
       "rootY": 16,
       "count": 1,
-      "png": "generated/river-life/collectible-bcc2755e00de.png",
+      "png": "generated/river-life/collectible-20fc1c99a84d.png",
       "json": "generated/river-life/collectible-e8e532a902dc.json"
     },
     "landing-grain": {
@@ -149,7 +149,7 @@
       "rootX": 98,
       "rootY": 28,
       "count": 1,
-      "png": "generated/river-life/crocodile-26818b43e63b.png",
+      "png": "generated/river-life/crocodile-5b71b2470a64.png",
       "json": "generated/river-life/crocodile-e6594e430b9e.json"
     },
     "wake": {
@@ -169,7 +169,7 @@
       "rootX": 18,
       "rootY": 10,
       "count": 2,
-      "png": "generated/river-life/fish-19b27eda2895.png",
+      "png": "generated/river-life/fish-c83f38575cb4.png",
       "json": "generated/river-life/fish-5be5dc5e83a4.json"
     },
     "splash": {
@@ -189,7 +189,7 @@
       "rootX": 4,
       "rootY": 3,
       "count": 1,
-      "png": "generated/river-life/mosquito-9d8aa70b153d.png",
+      "png": "generated/river-life/mosquito-fb66a51c2a47.png",
       "json": "generated/river-life/mosquito-16a23fc6e3c5.json"
     },
     "frog-shadow": {
@@ -204,43 +204,43 @@
     }
   },
   "files": {
-    "heron-7b51473eaf5f.png": "7b51473eaf5f845e2ace4714f37da3416f6a5dd1a75f33fa7a0a2e1692542f78",
+    "heron-051b576744b2.png": "051b576744b272084b3bce4ea7b3459bb0f249f703f22811a7538f3462eacf94",
     "heron-9ee5cb9f93fa.json": "9ee5cb9f93fa2492fbae8e2c709f04bb588553affe1f0e3808a1e28f3912e97b",
-    "frog-610eadcdce5a.png": "610eadcdce5a903e6675e1ec11b5844a525ac5b15d1b315282a70cfab5b7aad0",
+    "frog-d849c28737d6.png": "d849c28737d6e620f1477aff1b9894364ad043032085ab583aa2d70cb11b8e78",
     "frog-0ace8d1a1add.json": "0ace8d1a1add89a3b48dc2d73b37490ee9ab1d8a86343c4f51a8c1bbfb8239b9",
-    "duck-d6c6578dfadb.png": "d6c6578dfadbf76127769c6162bcbb6d560266f33df19fe562713b7e9ccf4f54",
+    "duck-2c9d2d4a3264.png": "2c9d2d4a3264d83dd19e6599f259864fee5cb3e2157e76b235f94769bac6a311",
     "duck-56182239d07d.json": "56182239d07d8b2c3015181ae32aad3381a786a79503872a4137adec4a5e06a5",
-    "firefly-9b25e8defdc6.png": "9b25e8defdc638815b6b93ec854ab861c0392970e9beb190cbb24c4f8b3e92a9",
+    "firefly-d6f63d7871da.png": "d6f63d7871da26f4075f4969b8b8b5aca09b378e6eafbcec223a31733e6519d4",
     "firefly-63d58e63a480.json": "63d58e63a480cea4ddf980f7d8f2c247e9c827458e406c5f752efee3b8ea2be8",
-    "underwater-4a9b093f10f4.png": "4a9b093f10f4a6656cd884b70e2038bbf0867603a4021225a54d378e19a8b7ac",
+    "underwater-17fd35272244.png": "17fd35272244be1eb9932c7b8818eef847775c43ee9c6df58feae0794bd126d9",
     "underwater-7bbcfe7d5a16.json": "7bbcfe7d5a163c1096a434ebfe908aee5d2e33ed970d9f539a354f6293a5b824",
-    "debris-c6560bd0cb0d.png": "c6560bd0cb0d21b9f64b48ae1978e76e89b96b4d8378b7ae2bf189dd6e17dd98",
+    "debris-7c7271ca6971.png": "7c7271ca69710e0790c0a238417ae20d650a8f26623f2db75b469611465b1f63",
     "debris-b25d7a20a5c3.json": "b25d7a20a5c3fa7a630c1f6207420a5afc383c6a2d4dbe9aac4694cacbd38a48",
-    "skater-29bc053fac7e.png": "29bc053fac7e606c393db5a564c755e8e84dc02d4349a89e9f2d2f7d0c269f32",
+    "skater-b678ce38699d.png": "b678ce38699d0cf526aaa82fa6bd4247af7001c8f30c1ae527499941c6cc3166",
     "skater-251ebf0926e9.json": "251ebf0926e9e981af9862f68bc92dbc475b127eaba005c1d1988fcc54c867cc",
     "mist-00a1ce71194a.png": "00a1ce71194ae8b818a17558c874ad25f2e4fd431e4dad42a7cc926407e4b01f",
     "mist-83e964359fca.json": "83e964359fca1ceb5d9b4dbac4cc307613948208fd910cfda49d1812dfef64c9",
-    "kingfisher-e17ae113f002.png": "e17ae113f002e51240744f6b14f2acfd9c86149edad9d41b1994332f0378e15b",
+    "kingfisher-04f3f3f0a070.png": "04f3f3f0a0708c3da5f1eab9a7a9516d8220041f8e37e16fdd8fe6695a24c2fd",
     "kingfisher-dfe5d89e32af.json": "dfe5d89e32afac0bf7eb43a2eab1598ed4ebb8fb308d32721f0f026488b4a582",
-    "kingfisher-perch-48fc50464850.png": "48fc50464850ea1d53318d9ca4a998a5e91e04328f6e7600de9a93bd201ce17a",
+    "kingfisher-perch-94302d22347d.png": "94302d22347d204842e5c13a9f5c298ab6616b2c941eadeba3c221ce5901a690",
     "kingfisher-perch-a7fb4be1b30f.json": "a7fb4be1b30fa04551089a3dfb1d9945b16be72098887d6aa1e60b8df5dd7322",
-    "turtle-c2502534e8b4.png": "c2502534e8b48faa6d079010586b60ccc1bd3e293fa80f93fa5eb24a2ce2a204",
-    "turtle-79f0863b33f6.json": "79f0863b33f6c73faa67b4bea39551c46efe12fa4e9953a0749628199cb8c21b",
-    "turtle-log-cc05f4670874.png": "cc05f4670874cb92e822b29bac2e09561f998687207dd45ea72b55b2fe2be340",
+    "turtle-ac477f04289b.png": "ac477f04289be26273aa8cac6297797a6a82584c05677becadcce564cdf0a70b",
+    "turtle-3f7f414462e4.json": "3f7f414462e4b1cfec626bafd15deeb549f5d4ef380c2bd5c5105a119f20b657",
+    "turtle-log-f074890a00a6.png": "f074890a00a62173631ac05a3d6c2e8a0d8eec99606190e0d05b8cb10460bb68",
     "turtle-log-41b4121bd08b.json": "41b4121bd08b19198e1ec56fdaca81a01576f1030d138719a2f8735d9d19b76f",
-    "collectible-bcc2755e00de.png": "bcc2755e00de17b19ce32d015ec8857e56791a9dae84a9c0b940dfa40e723fb2",
+    "collectible-20fc1c99a84d.png": "20fc1c99a84db014ae4114e25d95d7f79fa91d3d0b14e4c663edb035f41a01e9",
     "collectible-e8e532a902dc.json": "e8e532a902dcc1cc11a7896784510200f2484a3f9043d6e91795d41ba714b82d",
     "landing-grain-610940fd22e9.png": "610940fd22e90a2cb9009dc770d4299585a07e1c7a561a33707c6980532d911a",
     "landing-grain-204bdc2d09db.json": "204bdc2d09dbe72ac239f5a4059a82e7821fa5ae2984a2200fe58aef3cedd108",
-    "crocodile-26818b43e63b.png": "26818b43e63b39f23deb6461ba4b7777787d90519d622ece8e07e8b6bf1a8e70",
+    "crocodile-5b71b2470a64.png": "5b71b2470a64ca2495d1c405a261a75b51722f86725ab9d9a9e5e80f4bbf3e31",
     "crocodile-e6594e430b9e.json": "e6594e430b9e740e97e1b9d8c622c81369c4c333e0448e042ef57f69dc3b87a1",
     "wake-e301048588ec.png": "e301048588ec3200265caa0c545b206200e29e841a37a9ee4703b385e0e9c4c3",
     "wake-63e51b236351.json": "63e51b236351a241482715e1bf4cdd5f8c059bc2a077e5f0932ab614c2ec6d21",
-    "fish-19b27eda2895.png": "19b27eda289527d107a37782c7ce8f9ffb8e5dfebd7b56d0ee662b0a17bc90dc",
+    "fish-c83f38575cb4.png": "c83f38575cb430d3fa898bfc10ee2bd7735cbfbe077022c86d91e1f2c059283e",
     "fish-5be5dc5e83a4.json": "5be5dc5e83a45ce11c391d570cc0d89b574f0f64e3b5585b03db4af5353f2089",
     "splash-4b9144635597.png": "4b9144635597dad27bdc61a681b97a7bf5e073072f07994af3926c928faa2649",
     "splash-a4d905b6f20a.json": "a4d905b6f20ad5a194b05cc12c5c25052801a34c43a355ca4affa53d90089dc2",
-    "mosquito-9d8aa70b153d.png": "9d8aa70b153dc985bf20490894ebd1afdd031c60d4bd6acd92a7a6c54fcc0b67",
+    "mosquito-fb66a51c2a47.png": "fb66a51c2a47aeb1e36710af10b30ba8c99156df0b17d0d6edd0b696bdc5cc48",
     "mosquito-16a23fc6e3c5.json": "16a23fc6e3c5c9bef92c3405e254011b16c3eca0effa7bb82cceb84e54f83876",
     "frog-shadow-aadfa853ff4f.png": "aadfa853ff4fd48a0c9bf999b1cb0f49c0a4ddf8144c83aa306434efc2476494",
     "frog-shadow-73c792dba91a.json": "73c792dba91a9da2f10581e442fa1101d46bd9703cf60ddfe56d01c394e01ab8"

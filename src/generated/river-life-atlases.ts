@@ -7,7 +7,7 @@ export const riverLifeAtlases = {
     "rootX": 64,
     "rootY": 80,
     "count": 13,
-    "png": "generated/river-life/heron-7b51473eaf5f.png",
+    "png": "generated/river-life/heron-051b576744b2.png",
     "json": "generated/river-life/heron-9ee5cb9f93fa.json"
   },
   "frog": {
@@ -17,7 +17,7 @@ export const riverLifeAtlases = {
     "rootX": 26,
     "rootY": 16,
     "count": 12,
-    "png": "generated/river-life/frog-610eadcdce5a.png",
+    "png": "generated/river-life/frog-d849c28737d6.png",
     "json": "generated/river-life/frog-0ace8d1a1add.json"
   },
   "duck": {
@@ -27,7 +27,7 @@ export const riverLifeAtlases = {
     "rootX": 34,
     "rootY": 28,
     "count": 3,
-    "png": "generated/river-life/duck-d6c6578dfadb.png",
+    "png": "generated/river-life/duck-2c9d2d4a3264.png",
     "json": "generated/river-life/duck-56182239d07d.json"
   },
   "firefly": {
@@ -37,7 +37,7 @@ export const riverLifeAtlases = {
     "rootX": 12,
     "rootY": 12,
     "count": 1,
-    "png": "generated/river-life/firefly-9b25e8defdc6.png",
+    "png": "generated/river-life/firefly-d6f63d7871da.png",
     "json": "generated/river-life/firefly-63d58e63a480.json"
   },
   "underwater": {
@@ -47,7 +47,7 @@ export const riverLifeAtlases = {
     "rootX": 24,
     "rootY": 10,
     "count": 3,
-    "png": "generated/river-life/underwater-4a9b093f10f4.png",
+    "png": "generated/river-life/underwater-17fd35272244.png",
     "json": "generated/river-life/underwater-7bbcfe7d5a16.json"
   },
   "debris": {
@@ -57,7 +57,7 @@ export const riverLifeAtlases = {
     "rootX": 24,
     "rootY": 12,
     "count": 3,
-    "png": "generated/river-life/debris-c6560bd0cb0d.png",
+    "png": "generated/river-life/debris-7c7271ca6971.png",
     "json": "generated/river-life/debris-b25d7a20a5c3.json"
   },
   "skater": {
@@ -67,7 +67,7 @@ export const riverLifeAtlases = {
     "rootX": 32,
     "rootY": 12,
     "count": 4,
-    "png": "generated/river-life/skater-29bc053fac7e.png",
+    "png": "generated/river-life/skater-b678ce38699d.png",
     "json": "generated/river-life/skater-251ebf0926e9.json"
   },
   "mist": {
@@ -87,7 +87,7 @@ export const riverLifeAtlases = {
     "rootX": 36,
     "rootY": 38,
     "count": 10,
-    "png": "generated/river-life/kingfisher-e17ae113f002.png",
+    "png": "generated/river-life/kingfisher-04f3f3f0a070.png",
     "json": "generated/river-life/kingfisher-dfe5d89e32af.json"
   },
   "kingfisher-perch": {
@@ -97,7 +97,7 @@ export const riverLifeAtlases = {
     "rootX": 64,
     "rootY": 108,
     "count": 1,
-    "png": "generated/river-life/kingfisher-perch-48fc50464850.png",
+    "png": "generated/river-life/kingfisher-perch-94302d22347d.png",
     "json": "generated/river-life/kingfisher-perch-a7fb4be1b30f.json"
   },
   "turtle": {
@@ -106,9 +106,9 @@ export const riverLifeAtlases = {
     "height": 40,
     "rootX": 38,
     "rootY": 25,
-    "count": 2,
-    "png": "generated/river-life/turtle-c2502534e8b4.png",
-    "json": "generated/river-life/turtle-79f0863b33f6.json"
+    "count": 5,
+    "png": "generated/river-life/turtle-ac477f04289b.png",
+    "json": "generated/river-life/turtle-3f7f414462e4.json"
   },
   "turtle-log": {
     "key": "river-life-turtle-log",
@@ -117,7 +117,7 @@ export const riverLifeAtlases = {
     "rootX": 56,
     "rootY": 22,
     "count": 1,
-    "png": "generated/river-life/turtle-log-cc05f4670874.png",
+    "png": "generated/river-life/turtle-log-f074890a00a6.png",
     "json": "generated/river-life/turtle-log-41b4121bd08b.json"
   },
   "collectible": {
@@ -127,7 +127,7 @@ export const riverLifeAtlases = {
     "rootX": 24,
     "rootY": 16,
     "count": 1,
-    "png": "generated/river-life/collectible-bcc2755e00de.png",
+    "png": "generated/river-life/collectible-20fc1c99a84d.png",
     "json": "generated/river-life/collectible-e8e532a902dc.json"
   },
   "landing-grain": {
@@ -147,7 +147,7 @@ export const riverLifeAtlases = {
     "rootX": 98,
     "rootY": 28,
     "count": 1,
-    "png": "generated/river-life/crocodile-26818b43e63b.png",
+    "png": "generated/river-life/crocodile-5b71b2470a64.png",
     "json": "generated/river-life/crocodile-e6594e430b9e.json"
   },
   "wake": {
@@ -167,7 +167,7 @@ export const riverLifeAtlases = {
     "rootX": 18,
     "rootY": 10,
     "count": 2,
-    "png": "generated/river-life/fish-19b27eda2895.png",
+    "png": "generated/river-life/fish-c83f38575cb4.png",
     "json": "generated/river-life/fish-5be5dc5e83a4.json"
   },
   "splash": {
@@ -187,7 +187,7 @@ export const riverLifeAtlases = {
     "rootX": 4,
     "rootY": 3,
     "count": 1,
-    "png": "generated/river-life/mosquito-9d8aa70b153d.png",
+    "png": "generated/river-life/mosquito-fb66a51c2a47.png",
     "json": "generated/river-life/mosquito-16a23fc6e3c5.json"
   },
   "frog-shadow": {
