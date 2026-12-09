@@ -265,10 +265,9 @@ export function advanceFrame(t: number) {
 }
 
 /** Existing cached Canvas renderers are retained during the staged engine migration. */
-export function drawFrame(t: number) {
+export function drawBackground() {
   if (game.state === "epilogue") {
     drawCemetery(game.distance);
-    cat();
     return;
   }
   wind.sample(game.speed, game.clock, game.distance);
@@ -306,7 +305,17 @@ export function drawFrame(t: number) {
   const storyActive = civilization.enabled;
   if (storyActive) gradeWorld(civilization.current.saturation);
   if (storyActive && civilization.current.war) drawWarExplosions(game.clock);
-  cat();
+}
+
+export function drawForeground(t: number) {
+  if (game.state === "epilogue") return;
+  const lighting = dayCycle.sample(game.elapsed),
+    p = game.elapsed % LEVEL_SECONDS,
+    dark = lighting.dark;
+  const weatherState = weather.supports(game.world)
+    ? weather.sample(game.speed, game.clock, game.distance)
+    : null;
+  const storyActive = civilization.enabled;
   const drawForeground = () => {
     landingEffects.draw(dark);
     backgroundLife.drawForeground(
@@ -341,6 +350,12 @@ export function drawFrame(t: number) {
   if (game.state === "ending") drawStoryEnding(civilization.endingTime);
 }
 
+/** Reference Canvas path retained for deterministic browser checks. */
+export function drawFrame(t: number) {
+  drawBackground();
+  cat();
+  drawForeground(t);
+}
 /** Deterministic single step, also used by the repository's browser checks. */
 export function frame(t: number) {
   advanceFrame(t);

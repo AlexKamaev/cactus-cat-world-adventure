@@ -1,9 +1,32 @@
 import Phaser from "phaser";
-import { advanceFrame, drawFrame } from "./game";
+import {
+  advanceFrame,
+  drawFrame,
+  drawBackground,
+  drawForeground,
+} from "./game";
 import { canvas, c } from "./graphics";
 import { game } from "./state";
 import { W, H } from "./config";
 import { beachLightning } from "./beach-lightning";
+import { CatSprite } from "./phaser-cat";
+
+/** A bridge layer in the real scene display list; legacy scenery stays cached Canvas. */
+class CanvasLayer extends Phaser.GameObjects.GameObject {
+  constructor(
+    scene: Phaser.Scene,
+    public depth: number,
+    private readonly draw: () => void,
+  ) {
+    super(scene, "CanvasLayer");
+  }
+  renderCanvas() {
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    this.draw();
+    c.restore();
+  }
+}
 
 let resolveReady: () => void;
 export const runtimeReady = new Promise<void>((resolve) => {
@@ -13,13 +36,17 @@ export let phaserGame: Phaser.Game;
 
 class WorldScene extends Phaser.Scene {
   private frameTime = 0;
+  private catSprite!: CatSprite;
   constructor(private readonly onJump: () => void) {
     super({ key: "world" });
   }
   create() {
-    // Render directly into the existing context after Phaser's camera pass.
-    // No full-screen texture upload or second display canvas is introduced.
-    this.events.on(Phaser.Scenes.Events.RENDER, this.paint, this);
+    this.add.existing(new CanvasLayer(this, 0, drawBackground));
+    this.catSprite = new CatSprite(this);
+    this.add.existing(this.catSprite);
+    this.add.existing(
+      new CanvasLayer(this, 2, () => drawForeground(this.frameTime)),
+    );
     this.input.on(Phaser.Input.Events.POINTER_DOWN, this.onJump);
     this.input.keyboard?.on("keydown", this.onKeyDown, this);
     const resume = () => {
@@ -32,7 +59,6 @@ class WorldScene extends Phaser.Scene {
     this.game.events.on(Phaser.Core.Events.VISIBLE, resume);
     this.game.events.on(Phaser.Core.Events.HIDDEN, hidden);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.events.off(Phaser.Scenes.Events.RENDER, this.paint, this);
       this.input.off(Phaser.Input.Events.POINTER_DOWN, this.onJump);
       this.input.keyboard?.off("keydown", this.onKeyDown, this);
       this.game.events.off(Phaser.Core.Events.VISIBLE, resume);
@@ -52,12 +78,7 @@ class WorldScene extends Phaser.Scene {
   update(time: number) {
     this.frameTime = time;
     advanceFrame(time);
-  }
-  private paint() {
-    c.save();
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    drawFrame(this.frameTime);
-    c.restore();
+    this.catSprite.sync();
   }
 }
 
