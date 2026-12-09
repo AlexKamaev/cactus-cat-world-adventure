@@ -70,6 +70,46 @@ export const riverLifeAtlases = {
     "png": "generated/river-life/mist-00a1ce71194a.png",
     "json": "generated/river-life/mist-83e964359fca.json"
   },
+  "kingfisher": {
+    "key": "river-life-kingfisher",
+    "width": 72,
+    "height": 60,
+    "rootX": 36,
+    "rootY": 38,
+    "count": 10,
+    "png": "generated/river-life/kingfisher-e17ae113f002.png",
+    "json": "generated/river-life/kingfisher-dfe5d89e32af.json"
+  },
+  "kingfisher-perch": {
+    "key": "river-life-kingfisher-perch",
+    "width": 128,
+    "height": 128,
+    "rootX": 64,
+    "rootY": 108,
+    "count": 1,
+    "png": "generated/river-life/kingfisher-perch-48fc50464850.png",
+    "json": "generated/river-life/kingfisher-perch-a7fb4be1b30f.json"
+  },
+  "turtle": {
+    "key": "river-life-turtle",
+    "width": 76,
+    "height": 40,
+    "rootX": 38,
+    "rootY": 25,
+    "count": 2,
+    "png": "generated/river-life/turtle-c2502534e8b4.png",
+    "json": "generated/river-life/turtle-79f0863b33f6.json"
+  },
+  "turtle-log": {
+    "key": "river-life-turtle-log",
+    "width": 112,
+    "height": 42,
+    "rootX": 56,
+    "rootY": 22,
+    "count": 1,
+    "png": "generated/river-life/turtle-log-cc05f4670874.png",
+    "json": "generated/river-life/turtle-log-41b4121bd08b.json"
+  },
   "collectible": {
     "key": "river-life-collectible",
     "width": 64,

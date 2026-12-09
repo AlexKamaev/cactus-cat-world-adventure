@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceHash": "959c2e77f2774509d8d93159a2b5de26e581e967638c997e4141af1532b91841",
+  "sourceHash": "30f7b370765443c3c8aa20ed2b5b8f08b8e747f47376a97649b3da1d48fc0b0d",
   "assets": {
     "heron": {
       "key": "river-life-heron",
@@ -71,6 +71,46 @@
       "count": 1,
       "png": "generated/river-life/mist-00a1ce71194a.png",
       "json": "generated/river-life/mist-83e964359fca.json"
+    },
+    "kingfisher": {
+      "key": "river-life-kingfisher",
+      "width": 72,
+      "height": 60,
+      "rootX": 36,
+      "rootY": 38,
+      "count": 10,
+      "png": "generated/river-life/kingfisher-e17ae113f002.png",
+      "json": "generated/river-life/kingfisher-dfe5d89e32af.json"
+    },
+    "kingfisher-perch": {
+      "key": "river-life-kingfisher-perch",
+      "width": 128,
+      "height": 128,
+      "rootX": 64,
+      "rootY": 108,
+      "count": 1,
+      "png": "generated/river-life/kingfisher-perch-48fc50464850.png",
+      "json": "generated/river-life/kingfisher-perch-a7fb4be1b30f.json"
+    },
+    "turtle": {
+      "key": "river-life-turtle",
+      "width": 76,
+      "height": 40,
+      "rootX": 38,
+      "rootY": 25,
+      "count": 2,
+      "png": "generated/river-life/turtle-c2502534e8b4.png",
+      "json": "generated/river-life/turtle-79f0863b33f6.json"
+    },
+    "turtle-log": {
+      "key": "river-life-turtle-log",
+      "width": 112,
+      "height": 42,
+      "rootX": 56,
+      "rootY": 22,
+      "count": 1,
+      "png": "generated/river-life/turtle-log-cc05f4670874.png",
+      "json": "generated/river-life/turtle-log-41b4121bd08b.json"
     },
     "collectible": {
       "key": "river-life-collectible",
@@ -178,6 +218,14 @@
     "skater-251ebf0926e9.json": "251ebf0926e9e981af9862f68bc92dbc475b127eaba005c1d1988fcc54c867cc",
     "mist-00a1ce71194a.png": "00a1ce71194ae8b818a17558c874ad25f2e4fd431e4dad42a7cc926407e4b01f",
     "mist-83e964359fca.json": "83e964359fca1ceb5d9b4dbac4cc307613948208fd910cfda49d1812dfef64c9",
+    "kingfisher-e17ae113f002.png": "e17ae113f002e51240744f6b14f2acfd9c86149edad9d41b1994332f0378e15b",
+    "kingfisher-dfe5d89e32af.json": "dfe5d89e32afac0bf7eb43a2eab1598ed4ebb8fb308d32721f0f026488b4a582",
+    "kingfisher-perch-48fc50464850.png": "48fc50464850ea1d53318d9ca4a998a5e91e04328f6e7600de9a93bd201ce17a",
+    "kingfisher-perch-a7fb4be1b30f.json": "a7fb4be1b30fa04551089a3dfb1d9945b16be72098887d6aa1e60b8df5dd7322",
+    "turtle-c2502534e8b4.png": "c2502534e8b48faa6d079010586b60ccc1bd3e293fa80f93fa5eb24a2ce2a204",
+    "turtle-79f0863b33f6.json": "79f0863b33f6c73faa67b4bea39551c46efe12fa4e9953a0749628199cb8c21b",
+    "turtle-log-cc05f4670874.png": "cc05f4670874cb92e822b29bac2e09561f998687207dd45ea72b55b2fe2be340",
+    "turtle-log-41b4121bd08b.json": "41b4121bd08b19198e1ec56fdaca81a01576f1030d138719a2f8735d9d19b76f",
     "collectible-bcc2755e00de.png": "bcc2755e00de17b19ce32d015ec8857e56791a9dae84a9c0b940dfa40e723fb2",
     "collectible-e8e532a902dc.json": "e8e532a902dcc1cc11a7896784510200f2484a3f9043d6e91795d41ba714b82d",
     "landing-grain-610940fd22e9.png": "610940fd22e90a2cb9009dc770d4299585a07e1c7a561a33707c6980532d911a",
