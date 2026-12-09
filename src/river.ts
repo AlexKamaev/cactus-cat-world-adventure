@@ -163,9 +163,10 @@ export function riverLandscape(
   travel: number,
   weather: WeatherFrame | null,
   cabins = true,
+  trees = true,
 ) {
   const view = parallax.sample(180 + phase, travel);
-  for (let layer = 0; layer < 3; layer++)
+  for (let layer = 0; trees && layer < 3; layer++)
     for (let i = 0; i < 24; i++)
       tree(
         view.x("riverForest" + layer, i * 135 + (i % 3) * 21),

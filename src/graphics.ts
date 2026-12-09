@@ -1,5 +1,12 @@
 import type { Paint } from "./types";
-export const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
+import { webglTrial } from "./render-backend";
+export const displayCanvas =
+  document.querySelector<HTMLCanvasElement>("#game")!;
+export let canvas = webglTrial
+  ? document.createElement("canvas")
+  : displayCanvas;
+canvas.width = 960;
+canvas.height = 480;
 export let c = canvas.getContext("2d")!;
 
 /** Redirect shared drawing helpers without changing any world renderer. */
@@ -8,11 +15,14 @@ export function withRenderTarget(
   draw: () => void,
 ) {
   const previous = c;
+  const previousCanvas = canvas;
   c = ctx;
+  canvas = ctx.canvas;
   try {
     draw();
   } finally {
     c = previous;
+    canvas = previousCanvas;
   }
 }
 

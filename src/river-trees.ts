@@ -107,14 +107,32 @@ export function drawRiverTree(
   if (x < -120 || x > W + 120) return;
   updateColors(dark);
   const tree = trees[layer * 24 + index],
-    { seed, variant, height } = tree,
-    color = colors[tree.color];
-  const trunk = trunks[variant === 3 ? 1 : 0],
-    lean = Math.sin(time * 0.55 + seed) * 1.2;
+    { seed } = tree;
+  const lean = Math.sin(time * 0.55 + seed) * 1.2;
   c.save();
   c.translate(x, G - 25 - (2 - layer) * 8);
   c.scale(tree.scale, tree.scale);
   c.transform(1, 0, -wind.current.bend * 0.008, 1, 0, 0);
+  drawRiverTreeShape(index, layer, dark, lean);
+  c.restore();
+}
+
+export function riverTreeInfo(index: number, layer: number) {
+  return trees[layer * 24 + index];
+}
+
+/** Untransformed source art used by the Phaser texture baker. */
+export function drawRiverTreeShape(
+  index: number,
+  layer: number,
+  dark: number,
+  lean: number,
+) {
+  updateColors(dark);
+  const tree = trees[layer * 24 + index],
+    { variant, height } = tree;
+  const color = colors[tree.color],
+    trunk = trunks[variant === 3 ? 1 : 0];
   line(0, 0, lean, -height + 26, variant === 3 ? 7 : 11, trunk);
   c.strokeStyle = trunk;
   c.lineWidth = 4;
@@ -143,5 +161,4 @@ export function drawRiverTree(
     c.lineWidth = 2;
     for (const path of tree.patches) c.stroke(path);
   }
-  c.restore();
 }

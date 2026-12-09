@@ -1,10 +1,22 @@
-import type { Paint, WeatherFrame } from "./types";
+import type { Paint, WeatherFrame, WeatherPoint } from "./types";
 import { W, H, worldDefinitions, type WeatherKind } from "./config";
 import { shade, createLinearGradientCache } from "./graphics";
 import { fogSprite } from "./fog-sprite";
 import { wind } from "./wind";
 
 export const weather = createWeatherSystem(W, H);
+const wrapRain = (value: number, span: number) =>
+  ((value % span) + span) % span;
+
+/** Same projection for the Canvas reference and native particle renderer. */
+export function rainPosition(
+  point: WeatherPoint,
+  target: { x: number; y: number },
+) {
+  target.y = wrapRain(((W - point.x) * H) / (W + 160), H);
+  target.x = wrapRain((point.y * W) / H - target.y * 0.22, W);
+  return target;
+}
 
 function createWeatherSystem(width: number, height: number) {
   const hazeGradients: Record<
@@ -113,6 +125,7 @@ function createWeatherSystem(width: number, height: number) {
     lastTime = NaN,
     lastDistance = NaN;
   const state = { boost: 0, windTime: 0, gust: 0, count: 0, points, clouds };
+  const rain = { x: 0, y: 0 };
   const colorCache: Record<number, Colors | undefined> = {};
   function colorsFor(kind: number, dark: number) {
     const cached = colorCache[kind];
@@ -252,6 +265,7 @@ function createWeatherSystem(width: number, height: number) {
     foreground: boolean,
     weatherState: WeatherFrame | null,
     dark: number,
+    particles = true,
   ) {
     const style = styleFor(kind);
     if (!style || !weatherState) return;
@@ -328,6 +342,10 @@ function createWeatherSystem(width: number, height: number) {
         }
       }
     }
+    if (!particles) {
+      ctx.restore();
+      return;
+    }
     if (style.shape === "ash") {
       drawAsh(ctx, foreground, weatherState, tint);
       ctx.restore();
@@ -362,8 +380,7 @@ function createWeatherSystem(width: number, height: number) {
       } else if (style.shape === "rain") {
         // Project the shared wind motion downward: the same particles, gusts,
         // density and speed progression drive all three weather styles.
-        const y = wrap(((width - point.x) * height) / (width + 160), height);
-        const x = wrap((point.y * width) / height - y * 0.22, width);
+        const { x, y } = rainPosition(point, rain);
         stroke(
           ctx,
           x,
@@ -397,6 +414,8 @@ function createWeatherSystem(width: number, height: number) {
   return {
     sample,
     draw,
+    rainTint: (dark: number) =>
+      shade(styles.rain.particle[0], styles.rain.particle[1], dark),
     supports: (kind: number) => styleFor(kind) !== undefined,
   };
 }

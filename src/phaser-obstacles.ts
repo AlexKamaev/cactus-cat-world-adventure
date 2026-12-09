@@ -4,6 +4,8 @@ import { withRenderTarget, c } from "./graphics";
 import { dayCycle } from "./day-cycle";
 import { G, W } from "./config";
 import type { Obstacle, LightingState } from "./types";
+import { webglTrial } from "./render-backend";
+import { WORLD_PIPELINE } from "./world-palette";
 
 const RESOLUTION = 2;
 const CACHE_LIMIT = 24;
@@ -95,6 +97,7 @@ export class ObstacleTextures {
       ctx.drawImage(picture.night, 0, 0);
       ctx.restore();
       picture.dark = lighting.dark;
+      if (webglTrial) picture.texture.refresh();
       // CanvasRenderer reads the source directly; no per-frame GPU upload is needed.
     }
     return picture;
@@ -146,6 +149,7 @@ export class PhaserObstacles {
             .setDepth(0.3)
             .setName(`obstacle-${index}`);
           this.pool.push(sprite);
+          if (webglTrial) sprite.setPipeline(WORLD_PIPELINE);
         }
         sprite
           .setTexture(picture.key)

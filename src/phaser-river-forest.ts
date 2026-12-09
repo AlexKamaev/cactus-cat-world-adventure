@@ -1,0 +1,348 @@
+import Phaser from "phaser";
+import { drawRiverTreeShape, riverTreeInfo } from "./river-trees";
+import { withRenderTarget } from "./graphics";
+import { parallax } from "./parallax";
+import { wind } from "./wind";
+import { G, W } from "./config";
+import { webglTrial } from "./render-backend";
+import { FOREST_PIPELINE } from "./world-palette";
+
+const POSES = 5,
+  CACHE_LIMIT = 32;
+const ATLAS_KEY = "river-forest-atlas",
+  CELL_W = 176,
+  CELL_H = 280;
+interface TreeTexture {
+  key: string;
+  day: HTMLCanvasElement;
+  night: HTMLCanvasElement;
+  texture: Phaser.Textures.CanvasTexture;
+  slot: number;
+  width: number;
+  height: number;
+  rootX: number;
+  rootY: number;
+  dark: number;
+  lean: number;
+  pose?: number;
+  blend?: number;
+}
+function buffer(width: number, height: number) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
+function bakeTree(index: number, layer: number) {
+  const tree = riverTreeInfo(index, layer),
+    rootX = Math.ceil(82 * tree.scale) + 3,
+    rootY = Math.ceil((tree.height + 72) * tree.scale) + 4,
+    width = rootX * 2,
+    height = rootY + 8;
+  const day = buffer(width * POSES, height),
+    night = buffer(width * POSES, height);
+  for (const [target, light] of [
+    [day, 0],
+    [night, 1],
+  ] as const) {
+    const ctx = target.getContext("2d")!;
+    for (let pose = 0; pose < POSES; pose++) {
+      ctx.save();
+      ctx.translate(pose * width + rootX, rootY);
+      ctx.scale(tree.scale, tree.scale);
+      withRenderTarget(ctx, () =>
+        drawRiverTreeShape(
+          index,
+          layer,
+          light,
+          -1.2 + (pose * 2.4) / (POSES - 1),
+        ),
+      );
+      ctx.restore();
+    }
+  }
+
+  return { day, night, rootX, rootY, width, height };
+}
+
+/** Full source poses are baked once; the visible frame blends cached light and sway poses. */
+class ForestTextures {
+  private entries = new Map<string, TreeTexture>();
+  private texture?: Phaser.Textures.CanvasTexture;
+  private free = Array.from({ length: CACHE_LIMIT }, (_, i) => i);
+  private active: ReadonlySet<string> = new Set();
+  constructor(private readonly scene: Phaser.Scene) {}
+  begin(active: ReadonlySet<string>) {
+    this.active = active;
+  }
+  private evict(key: string, entry: TreeTexture) {
+    this.texture?.remove(key);
+    this.entries.delete(key);
+    this.free.push(entry.slot);
+  }
+  get(index: number, layer: number, dark: number, lean: number) {
+    // Sub-pixel sway precision keeps the cached source stable between visible changes.
+    lean = Math.round(lean * 16) / 16;
+    const key = `river-tree:${layer}:${index}`;
+    let entry = this.entries.get(key);
+    if (entry) {
+      this.entries.delete(key);
+      this.entries.set(key, entry);
+    } else {
+      if (!this.texture) {
+        this.texture =
+          this.scene.textures.addCanvas(
+            ATLAS_KEY,
+            buffer(8 * CELL_W, 4 * CELL_H),
+          ) ?? undefined;
+        if (!this.texture) throw new Error("Cannot create forest atlas");
+      }
+      if (!this.free.length) {
+        for (const [oldKey, oldEntry] of this.entries) {
+          if (!this.active.has(oldKey)) {
+            this.evict(oldKey, oldEntry);
+            break;
+          }
+        }
+      }
+      const slot = this.free.pop();
+      if (slot === undefined) throw new Error("Forest atlas is full");
+      const { day, night, rootX, rootY, width, height } = bakeTree(
+        index,
+        layer,
+      );
+      const texture = this.texture;
+      texture.add(
+        key,
+        0,
+        (slot % 8) * CELL_W,
+        Math.floor(slot / 8) * CELL_H,
+        width,
+        height,
+      );
+      entry = {
+        key,
+        day,
+        night,
+        texture,
+        slot,
+        width,
+        height,
+        rootX,
+        rootY,
+        dark: NaN,
+        lean: NaN,
+      };
+      this.entries.set(key, entry);
+    }
+    if (entry.dark !== dark || entry.lean !== lean) {
+      const pose = Math.max(
+        0,
+        Math.min(POSES - 1, ((lean + 1.2) / 2.4) * (POSES - 1)),
+      );
+      const first = Math.min(POSES - 2, Math.floor(pose)),
+        blend = pose - first;
+      const ctx = entry.texture.getContext(),
+        dx = (entry.slot % 8) * CELL_W,
+        dy = Math.floor(entry.slot / 8) * CELL_H;
+      ctx.save();
+      ctx.globalCompositeOperation = "copy";
+      ctx.globalAlpha = 1;
+      ctx.clearRect(dx, dy, entry.width, entry.height);
+      ctx.globalCompositeOperation = "lighter";
+      for (const [source, weight] of [
+        [entry.day, 1 - dark],
+        [entry.night, dark],
+      ] as const) {
+        if (weight === 0) continue;
+        for (const [frame, alpha] of [
+          [first, 1 - blend],
+          [first + 1, blend],
+        ] as const) {
+          if (alpha === 0) continue;
+          ctx.globalAlpha = weight * alpha;
+          ctx.drawImage(
+            source,
+            frame * entry.width,
+            0,
+            entry.width,
+            entry.height,
+            dx,
+            dy,
+            entry.width,
+            entry.height,
+          );
+        }
+      }
+      ctx.restore();
+      entry.dark = dark;
+      entry.lean = lean;
+    }
+    return entry;
+  }
+  trim(active: ReadonlySet<string>) {
+    for (const [key] of this.entries) {
+      if (this.entries.size <= CACHE_LIMIT) break;
+      if (!active.has(key)) {
+        this.evict(key, this.entries.get(key)!);
+      }
+    }
+  }
+  destroy() {
+    if (this.texture) this.scene.textures.remove(ATLAS_KEY);
+    this.texture = undefined;
+    this.entries.clear();
+  }
+}
+/** Immutable GPU sources: lighting and sway are blended in the fragment shader. */
+class WebGLForestTextures {
+  private entries = new Map<string, TreeTexture>();
+  constructor(private readonly scene: Phaser.Scene) {}
+  begin(_active: ReadonlySet<string>) {}
+  get(index: number, layer: number, dark: number, lean: number): TreeTexture {
+    const key = `river-gpu-tree:${layer}:${index}`;
+    let entry = this.entries.get(key);
+    if (entry) {
+      this.entries.delete(key);
+      this.entries.set(key, entry);
+    } else {
+      const baked = bakeTree(index, layer),
+        source = buffer(baked.width * POSES, baked.height * 2),
+        ctx = source.getContext("2d")!;
+      ctx.drawImage(baked.day, 0, 0);
+      ctx.drawImage(baked.night, 0, baked.height);
+      const texture = this.scene.textures.addCanvas(key, source);
+      if (!texture) throw new Error("Cannot create immutable forest texture");
+      for (let pose = 0; pose < POSES; pose++)
+        texture.add(pose, 0, pose * baked.width, 0, baked.width, baked.height);
+      entry = {
+        ...baked,
+        day: source,
+        night: source,
+        key,
+        texture,
+        slot: -1,
+        dark,
+        lean,
+      };
+      this.entries.set(key, entry);
+    }
+    const progress = Math.max(
+      0,
+      Math.min(POSES - 1, ((lean + 1.2) / 2.4) * (POSES - 1)),
+    );
+    entry.pose = Math.min(POSES - 2, Math.floor(progress));
+    entry.blend = progress - entry.pose;
+    return entry;
+  }
+  trim(active: ReadonlySet<string>) {
+    for (const [key] of this.entries) {
+      if (this.entries.size <= CACHE_LIMIT) break;
+      if (!active.has(key)) {
+        this.scene.textures.remove(key);
+        this.entries.delete(key);
+      }
+    }
+  }
+  destroy() {
+    for (const [key] of this.entries) this.scene.textures.remove(key);
+    this.entries.clear();
+  }
+}
+interface ForestLayer {
+  outer: Phaser.GameObjects.Container;
+  inner: Phaser.GameObjects.Container;
+  trees: Phaser.GameObjects.Image[];
+}
+export class PhaserRiverForest {
+  private readonly textures: ForestTextures | WebGLForestTextures;
+  private readonly layers: ForestLayer[] = [];
+  constructor(private readonly scene: Phaser.Scene) {
+    this.textures = webglTrial
+      ? new WebGLForestTextures(scene)
+      : new ForestTextures(scene);
+    for (let layer = 0; layer < 3; layer++) {
+      const outer = scene.add
+        .container(0, G - 25 - (2 - layer) * 8)
+        .setDepth(0.01 + layer * 0.01)
+        .setName(`river-forest-${layer}`);
+      const inner = scene.add.container(0, 0);
+      outer.add(inner);
+      this.layers.push({ outer, inner, trees: [] });
+    }
+  }
+  sync(visible: boolean, dark: number, time: number, distance: number) {
+    const active = new Set<string>();
+    const view = parallax.sample(180, distance);
+    if (visible)
+      for (let layer = 0; layer < 3; layer++)
+        for (let index = 0; index < 24; index++) {
+          const x = view.x(
+            `riverForest${layer}`,
+            index * 135 + (index % 3) * 21,
+          );
+          if (x >= -120 && x <= W + 120)
+            active.add(
+              `${webglTrial ? "river-gpu-tree" : "river-tree"}:${layer}:${index}`,
+            );
+        }
+    this.textures.begin(active);
+    // Exact shear decomposition into native Phaser container transforms: R * S * R.
+    const shear = -wind.current.bend * 0.008;
+    const angle = 0.5 * Math.atan2(2 * shear, shear * shear);
+    const stretch = (Math.hypot(shear, 2) + Math.abs(shear)) / 2;
+    const counterAngle = Math.atan2(
+      -Math.sin(angle) * stretch,
+      Math.cos(angle) / stretch,
+    );
+    this.layers.forEach(({ outer, inner, trees }, layer) => {
+      outer.setVisible(visible);
+      if (!visible) return;
+      outer.setRotation(angle).setScale(stretch, 1 / stretch);
+      inner.setRotation(counterAngle);
+      for (let index = 0; index < 24; index++) {
+        const x = view.x(`riverForest${layer}`, index * 135 + (index % 3) * 21);
+        let image = trees[index];
+        if (x < -120 || x > W + 120) {
+          image?.setVisible(false);
+          continue;
+        }
+        const model = riverTreeInfo(index, layer),
+          lean = Math.sin(time * 0.55 + model.seed) * 1.2;
+        const texture = this.textures.get(index, layer, dark, lean);
+        if (!image) {
+          image = this.scene.make.image({
+            x: 0,
+            y: 0,
+            key: webglTrial ? texture.key : ATLAS_KEY,
+            frame: webglTrial ? texture.pose : texture.key,
+            add: false,
+          });
+          image.setName(`river-tree-${layer}-${index}`);
+          inner.add(image);
+          trees[index] = image;
+        }
+        image
+          .setTexture(
+            webglTrial ? texture.key : ATLAS_KEY,
+            webglTrial ? texture.pose : texture.key,
+          )
+          .setOrigin(
+            texture.rootX / texture.width,
+            texture.rootY / texture.height,
+          )
+          .setPosition(x, 0)
+          .setVisible(true);
+        if (webglTrial)
+          image.setPipeline(FOREST_PIPELINE, { swayBlend: texture.blend });
+        active.add(texture.key);
+      }
+    });
+    this.textures.trim(active);
+  }
+  destroy() {
+    for (const { outer } of this.layers) outer.destroy();
+    this.layers.length = 0;
+    this.textures.destroy();
+  }
+}

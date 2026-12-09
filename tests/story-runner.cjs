@@ -35,6 +35,13 @@ server.stderr.on("data", (c) => (output += c));
     }
     if (!ready) throw new Error("Vite startup timeout: " + output);
     browser = await chromium.launch({ channel: "chrome", headless: true });
+    if (process.argv.includes("--webgl")) {
+      await require("./phaser-rain.cjs")(browser, url);
+      await require("./webgl.cjs")(browser, url);
+      await require("./webgl-performance.cjs")(browser, url);
+      await require("./webgl-performance.cjs")(browser, url, true);
+      return;
+    }
     await require("./civilization.cjs")(browser, url);
     await require("./music-decay.cjs")(browser, url);
     await require("./level-menu.cjs")(browser, url);

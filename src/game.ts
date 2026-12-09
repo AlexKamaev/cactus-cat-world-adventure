@@ -266,20 +266,31 @@ export function advanceFrame(t: number) {
 
 /** Existing cached Canvas renderers are retained during the staged engine migration. */
 export function drawScenery() {
+  drawSky();
+  drawTerrain();
+}
+
+export function drawSky() {
   if (game.state === "epilogue") {
     drawCemetery(game.distance);
     return;
   }
   wind.sample(game.speed, game.clock, game.distance);
   const lighting = dayCycle.sample(game.elapsed),
+    dark = lighting.dark;
+  dayCycle.draw(c, lighting, game.clock);
+  snowAurora(dark);
+}
+
+export function drawTerrain(riverTrees = true, weatherParticles = true) {
+  if (game.state === "epilogue") return;
+  const lighting = dayCycle.sample(game.elapsed),
     p = game.elapsed % LEVEL_SECONDS,
     dark = lighting.dark;
   const weatherState = weather.supports(game.world)
     ? weather.sample(game.speed, game.clock, game.distance)
     : null;
-  dayCycle.draw(c, lighting, game.clock);
-  snowAurora(dark);
-  landscape(dark, weatherState);
+  landscape(dark, weatherState, riverTrees);
   drawCloudShadows(dark, game.clock, game.distance);
   if (game.world === 2 && civilization.traffic) city.haze(dark, p, false);
   heatHaze(dark);
@@ -293,7 +304,7 @@ export function drawScenery() {
     drawCivilization(game.distance, game.clock, game.world, dark);
   drawPawprints(dark);
   iceGlints(dark);
-  weather.draw(c, game.world, false, weatherState, dark);
+  weather.draw(c, game.world, false, weatherState, dark, weatherParticles);
 }
 
 export function drawCatShadow() {
@@ -302,8 +313,14 @@ export function drawCatShadow() {
 
 export function drawWorldGrade() {
   if (game.state === "epilogue") return;
-  game.fishes.forEach(fish);
+  drawFishLayer();
   if (civilization.enabled) gradeWorld(civilization.current.saturation);
+  drawExplosionLayer();
+}
+export function drawFishLayer() {
+  if (game.state !== "epilogue") game.fishes.forEach(fish);
+}
+export function drawExplosionLayer() {
   if (civilization.enabled && civilization.current.war)
     drawWarExplosions(game.clock);
 }
@@ -322,7 +339,11 @@ export function drawBackground() {
   drawWorldGrade();
 }
 
-export function drawForeground(t: number) {
+export function drawForeground(
+  t: number,
+  gpu = false,
+  weatherParticles = true,
+) {
   if (game.state === "epilogue") return;
   const lighting = dayCycle.sample(game.elapsed),
     p = game.elapsed % LEVEL_SECONDS,
@@ -343,14 +364,15 @@ export function drawForeground(t: number) {
       },
       civilization.traffic,
     );
-    weather.draw(c, game.world, true, weatherState, dark);
+    weather.draw(c, game.world, true, weatherState, dark, weatherParticles);
     if (game.world === 2 && civilization.traffic) city.haze(dark, p, true);
   };
-  if (storyActive)
+  if (storyActive && !gpu)
     gradedForeground(civilization.current.saturation, drawForeground);
   else drawForeground();
   c.save();
-  if (storyActive) c.filter = `saturate(${civilization.current.saturation})`;
+  if (storyActive && !gpu)
+    c.filter = `saturate(${civilization.current.saturation})`;
   drawHud(maxLives());
   if (game.state === "transition") transitionScene();
   c.restore();

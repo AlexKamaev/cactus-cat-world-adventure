@@ -189,14 +189,18 @@ module.exports = async function checkPhaserCat(browser, url) {
     );
     assert.equal(result.sky[0], result.sky[1]);
     assert.equal(result.sky[1], result.sky[2]);
-    assert.deepEqual(result.children, [
-      ["CanvasLayer", 0],
-      ["CanvasLayer", 0.1],
-      ["CanvasLayer", 0.2],
-      ["CanvasLayer", 0.4],
-      ["Sprite", 1],
-      ["CanvasLayer", 2],
-    ]);
+    assert.deepEqual(
+      result.children.filter(([type]) => type !== "Container"),
+      [
+        ["CanvasLayer", 0],
+        ["CanvasLayer", 0.05],
+        ["CanvasLayer", 0.1],
+        ["CanvasLayer", 0.2],
+        ["CanvasLayer", 0.4],
+        ["Sprite", 1],
+        ["CanvasLayer", 2],
+      ],
+    );
     assert.deepEqual(errors, []);
     console.log(
       "PASS: native Phaser cat, 5 coats, visible tucked paws, 16 run poses, rise/fall/landing/walk, bounded atlas cache, one image draw, car occlusion and color in grayscale world.",

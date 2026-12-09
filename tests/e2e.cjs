@@ -320,6 +320,10 @@ server.stderr.on("data", (chunk) => {
     await require("./phaser-runtime.cjs")(browser, url);
     await require("./phaser-cat.cjs")(browser, url);
     await require("./phaser-obstacles.cjs")(browser, url);
+    await require("./phaser-river-forest.cjs")(browser, url);
+    await require("./forest-performance.cjs")(browser, url);
+    await require("./phaser-rain.cjs")(browser, url);
+    await require("./webgl.cjs")(browser, url);
     assert.deepEqual(errors, []);
     console.log(
       "PASS: music playback/mute, keyboard/touch, jump, five coats, 2004 legacy collision cases, six worlds and transitions, shared weather, decorative wildlife, volcanic obstacles, rendering caches, mobile layout, no browser errors.",

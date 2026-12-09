@@ -12,7 +12,7 @@ import { storyCityTerrain } from "./story-architecture";
 
 const scenes: Record<
   WorldId,
-  (dark: number, weather: WeatherFrame | null) => void
+  (dark: number, weather: WeatherFrame | null, riverTrees: boolean) => void
 > = {
   desert: (dark) => desertLandscape(dark, !civilization.enabled),
   snow: (dark) =>
@@ -26,7 +26,7 @@ const scenes: Record<
           game.clock,
           game.distance,
         ),
-  river: (dark, weather) =>
+  river: (dark, weather, riverTrees) =>
     riverLandscape(
       dark,
       game.elapsed % LEVEL_SECONDS,
@@ -34,6 +34,7 @@ const scenes: Record<
       game.distance,
       weather,
       !civilization.enabled || civilization.current.cabins,
+      riverTrees,
     ),
   volcano: (dark) =>
     volcanoLandscape(
@@ -52,6 +53,10 @@ const scenes: Record<
     ),
 };
 
-export function landscape(dark: number, weather: WeatherFrame | null = null) {
-  scenes[worldDefinitions[game.world].id](dark, weather);
+export function landscape(
+  dark: number,
+  weather: WeatherFrame | null = null,
+  riverTrees = true,
+) {
+  scenes[worldDefinitions[game.world].id](dark, weather, riverTrees);
 }

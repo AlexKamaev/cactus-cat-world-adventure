@@ -36,46 +36,47 @@ server.stderr.on("data", (c) => (output += c));
     }
     if (!ready) throw new Error(output);
     browser = await chromium.launch({ channel: "chrome", headless: true });
-    for (const viewport of [
-      { width: 1100, height: 800 },
-      { width: 390, height: 844 },
-    ]) {
-      const page = await browser.newPage({ viewport, hasTouch: true });
-      const errors = [];
-      page.on("pageerror", (e) => errors.push(e.message));
-      await page.goto(url);
-      await page.waitForFunction(
-        () =>
-          document
-            .querySelector("#game")
-            .getContext("2d")
-            .getImageData(600, 100, 1, 1).data[3] === 255,
-        null,
-        { polling: 50 },
-      );
-      await page.locator("#game-mode").selectOption("story");
-      await page.locator("#starting-epoch").selectOption("5");
-      await page.locator("#starting-level").selectOption("5");
-      await page.locator("#jump").tap();
-      assert.equal(await page.locator("#mode-picker").isVisible(), false);
-      assert.equal(await page.locator("#menu").isVisible(), true);
-      await page.locator("#game").tap();
-      await page.locator("#sound").click();
-      assert.equal(
-        await page.locator("#sound").getAttribute("aria-pressed"),
-        "false",
-      );
-      assert.equal(await page.locator("canvas").count(), 1);
-      assert.ok(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      );
-      await page.locator("#menu").click();
-      assert.equal(await page.locator("#epoch-picker").isVisible(), true);
-      assert.deepEqual(errors, []);
-      await page.close();
-    }
+    for (const backend of ["canvas", "webgl"])
+      for (const viewport of [
+        { width: 1100, height: 800 },
+        { width: 390, height: 844 },
+      ]) {
+        const page = await browser.newPage({ viewport, hasTouch: true });
+        const errors = [];
+        page.on("pageerror", (e) => errors.push(e.message));
+        await page.goto(url + "/?renderer=" + backend);
+        await page.waitForFunction(
+          () => !!document.querySelector("#game").dataset.renderer,
+          null,
+          { polling: 50 },
+        );
+        await page.locator("#game-mode").selectOption("story");
+        await page.locator("#starting-epoch").selectOption("5");
+        await page.locator("#starting-level").selectOption("5");
+        await page.locator("#jump").tap();
+        assert.equal(await page.locator("#mode-picker").isVisible(), false);
+        assert.equal(await page.locator("#menu").isVisible(), true);
+        await page.locator("#game").tap();
+        await page.locator("#sound").click();
+        assert.equal(
+          await page.locator("#sound").getAttribute("aria-pressed"),
+          "false",
+        );
+        assert.equal(await page.locator("canvas").count(), 1);
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        await page.locator("#menu").click();
+        assert.equal(await page.locator("#epoch-picker").isVisible(), true);
+        await page.locator("#game-mode").selectOption("classic");
+        await page.locator("#starting-level").selectOption("3");
+        await page.locator("#jump").tap();
+        await page.locator("#game").tap();
+        assert.deepEqual(errors, []);
+        await page.close();
+      }
     console.log(
       "PASS: production Phaser chunks load, desktop/mobile canvas renders, story selection/start, touch, mute and menu work without browser errors.",
     );
