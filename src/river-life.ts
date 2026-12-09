@@ -6,7 +6,6 @@ import { civilization } from "./civilization";
 import {
   drawRiverCrocodile,
   drawRiverFish,
-  drawRiverFrog,
   drawRiverMosquito,
   drawRiverSplash,
   drawRiverWake,
@@ -96,7 +95,7 @@ export function riverLife(dark: number, time: number, travel: number) {
   frame.frogs.forEach((frog, i) => {
     if (!frog.visible) return;
     ellipse(frog.x, G + 2, frog.shadowRadius, 2, "#294b3b33");
-    at(frog.x, frog.y, () => drawRiverFrog(i, frog.stretch, dark));
+    at(frog.x, frog.y, () => drawRiverVisitor("frog", i * 6 + frog.pose, dark));
   });
   const night = Math.max(0, Math.min(1, (dark - 0.2) / 0.6));
   if (night > 0)

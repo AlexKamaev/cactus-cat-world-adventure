@@ -8,9 +8,11 @@ import {
   withRenderTarget,
 } from "./graphics";
 import { riverLifeAtlases } from "./generated/river-life-atlases";
+import { drawRiverFrog } from "./river-life-art";
 
 export const riverVisitorSpecs = {
-  heron: { width: 112, height: 100, rootX: 56, rootY: 78, count: 9 },
+  heron: { width: 128, height: 128, rootX: 64, rootY: 80, count: 13 },
+  frog: { width: 52, height: 32, rootX: 26, rootY: 16, count: 12 },
   duck: { width: 68, height: 42, rootX: 34, rootY: 28, count: 3 },
   firefly: { width: 24, height: 24, rootX: 12, rootY: 12, count: 1 },
   underwater: { width: 48, height: 20, rootX: 24, rootY: 10, count: 3 },
@@ -120,28 +122,24 @@ function heron(pose: number, dark: number) {
   const feather = shade("#b9c9cd", "#76889d", dark);
   const wing = shade("#758d9a", "#455a76", dark);
   const light = shade("#edf0d9", "#a6b3bc", dark);
-  if (!pose) {
-    line(-5, -18, -8, -2, 1.5, "#73704e");
-    line(1, -18, 4, -1, 1.5, "#73704e");
-    line(-8, -2, -2, 0, 1.3, "#73704e");
-    line(4, -1, 9, 0, 1.3, "#73704e");
-    ellipse(-4, -25, 11, 16, feather);
+  const flying = Math.min(1, pose / 4);
+  const mix = (a: number, b: number) => a + (b - a) * flying;
+  line(mix(-5, -10), -18, mix(-8, -35), mix(-2, -9), 1.5, "#73704e");
+  line(mix(1, -10), mix(-18, -14), mix(4, -34), mix(-1, -5), 1.5, "#73704e");
+  line(mix(-8, -35), mix(-2, -9), mix(-2, -30), mix(0, -9), 1.3, "#73704e");
+  line(mix(4, -34), mix(-1, -5), mix(9, -29), mix(0, -5), 1.3, "#73704e");
+  ellipse(mix(-4, 0), mix(-25, -20), mix(11, 15), mix(16, 6), feather);
+  if (flying < 1) {
+    c.save();
+    c.globalAlpha *= 1 - flying;
     ellipse(-7, -25, 7, 12, wing);
-    c.strokeStyle = light;
-    c.lineWidth = 5;
-    c.beginPath();
-    c.moveTo(3, -23);
-    c.bezierCurveTo(17, -35, -4, -38, 8, -48);
-    c.stroke();
-    circle(10, -49, 5, light);
-    tri(14, -50, 30, -47, 14, -46, "#c9a24e");
-    line(5, -52, -5, -54, 1.5, wing);
-    circle(12, -50, 1, "#202e33");
-  } else {
-    const flap = Math.sin(((pose - 1) / 8) * Math.PI * 2);
-    line(-10, -14, -35, -9, 1.5, "#73704e");
-    line(-10, -11, -34, -5, 1.4, "#73704e");
-    ellipse(0, -17, 15, 6, feather);
+    c.restore();
+  }
+  if (flying > 0) {
+    const flap =
+      pose >= 5 ? Math.sin(((pose - 5) / 8) * Math.PI * 2) : -0.5 * flying;
+    c.save();
+    c.globalAlpha *= flying;
     for (const side of [-1, 1]) {
       c.fillStyle = side < 0 ? wing : feather;
       c.beginPath();
@@ -152,11 +150,35 @@ function heron(pose: number, dark: number) {
       c.closePath();
       c.fill();
     }
-    line(10, -18, 22, -26, 4, light);
-    circle(25, -27, 4, light);
-    tri(28, -28, 43, -26, 28, -24, "#c9a24e");
-    circle(26, -28, 0.9, "#202e33");
+    c.restore();
   }
+  c.strokeStyle = light;
+  c.lineWidth = 5;
+  c.beginPath();
+  c.moveTo(mix(3, 10), mix(-23, -20));
+  c.bezierCurveTo(
+    mix(17, 15),
+    mix(-35, -21),
+    mix(-4, 16),
+    mix(-38, -28),
+    mix(8, 22),
+    mix(-48, -30),
+  );
+  c.stroke();
+  const headX = mix(10, 25),
+    headY = mix(-49, -31);
+  circle(headX, headY, mix(5, 4), light);
+  tri(
+    headX + 4,
+    headY - 1,
+    headX + 20,
+    headY + 2,
+    headX + 4,
+    headY + 3,
+    "#c9a24e",
+  );
+  line(headX - 5, headY - 3, headX - 15, headY - 5, 1.5, wing);
+  circle(headX + 2, headY - 1, 1, "#202e33");
 }
 
 function duck(pose: number, dark: number) {
@@ -210,6 +232,8 @@ export function createRiverVisitorSheet(name: RiverVisitorName) {
       ctx.translate(spec.rootX, spec.rootY);
       withRenderTarget(ctx, () => {
         if (name === "heron") heron(pose, dark);
+        else if (name === "frog")
+          drawRiverFrog(Math.floor(pose / 6), 3, dark, pose % 6);
         else if (name === "duck") duck(pose, dark);
         else if (name === "kingfisher") kingfisher(pose, dark);
         else if (name === "kingfisher-perch") riverLog(dark, true);
@@ -306,15 +330,25 @@ const sheets = new Map<
   RiverVisitorName,
   HTMLCanvasElement | HTMLImageElement
 >();
-const generatedSheets: Readonly<Record<string, { png: string } | undefined>> =
-  riverLifeAtlases;
+const generatedSheets: Readonly<
+  Record<
+    string,
+    { png: string; width: number; height: number; count: number } | undefined
+  >
+> = riverLifeAtlases;
 export function riverVisitorSheet(name: RiverVisitorName) {
   let sheet = sheets.get(name);
   if (!sheet) {
     sheet = createRiverVisitorSheet(name);
     sheets.set(name, sheet);
     const asset = generatedSheets[name];
-    if (asset) {
+    const spec = riverVisitorSpecs[name];
+    if (
+      asset &&
+      asset.width === spec.width &&
+      asset.height === spec.height &&
+      asset.count === spec.count
+    ) {
       const image = new Image();
       image.onload = () => sheets.set(name, image);
       image.src = import.meta.env.BASE_URL + asset.png;

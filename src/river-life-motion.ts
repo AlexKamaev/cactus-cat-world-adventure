@@ -24,6 +24,7 @@ const frogs = Array.from({ length: 2 }, () => ({
   y: 0,
   shadowRadius: 0,
   stretch: 3,
+  pose: 0,
   visible: false,
 }));
 const heron = { x: 0, y: 0, pose: 0, visible: false };
@@ -146,14 +147,37 @@ export function sampleRiverLife(time: number, travel: number) {
     entry.visible = turtle.logVisible && entry.age >= 0 && entry.age < 1;
   }
   const birdCycle = mod(time + 7, 38);
-  const flight = Math.max(0, birdCycle - 27);
-  heron.x = mod(820 - travel * 0.14, 3400) - 70 + flight * 78;
-  heron.y =
-    G -
-    21 -
-    (flight > 0 ? Math.sin((Math.min(1, flight / 6) * Math.PI) / 2) * 140 : 0);
-  heron.pose = flight > 0 ? 1 + (Math.floor(time * 9) % 8) : 0;
-  heron.visible = birdCycle < 33 && heron.x >= -60 && heron.x <= W + 60;
+  const birdBase = mod(820 - travel * 0.14, 3400) - 70;
+  heron.x = birdBase;
+  heron.y = G - 21;
+  heron.pose = 0;
+  if (birdCycle < 3) {
+    const u = birdCycle / 3,
+      ease = u * u * (3 - 2 * u);
+    heron.x -= (1 - ease) * (W + 140);
+    heron.y -= (1 - ease) * 110;
+    heron.pose =
+      u < 0.7
+        ? 5 + (Math.floor(time * 12) % 8)
+        : Math.max(0, 4 - Math.floor(((u - 0.7) / 0.3) * 5));
+  } else if (birdCycle >= 26 && birdCycle < 27) {
+    const u = birdCycle - 26,
+      ease = u * u * (3 - 2 * u);
+    heron.x += ease * 40;
+    heron.y -= ease * 12;
+    heron.pose = 1 + Math.min(3, Math.floor(u * 4));
+  } else if (birdCycle >= 27) {
+    const flight = birdCycle - 27;
+    heron.x += 40 + flight * flight * 22;
+    heron.y -= 12 + (1 - Math.exp(-flight * 0.6)) * 140;
+    heron.pose = 5 + (Math.floor(time * 12) % 8);
+  }
+  heron.visible =
+    birdCycle < 37 &&
+    birdBase >= -60 &&
+    birdBase <= W + 60 &&
+    heron.x >= -60 &&
+    heron.x <= W + 60;
   const familyX = mod(650 + time * 15 - travel * 0.12, 2600) - 100;
   for (let i = 0; i < ducks.length; i++) {
     const duck = ducks[i];
@@ -201,15 +225,29 @@ export function sampleRiverLife(time: number, travel: number) {
     landing.visible = landing.age >= 0 && landing.age <= 1;
 
     const frog = frogs[i],
-      cycle = mod(time + i * 0.83, 2.4),
-      jumpU = Math.min(1, cycle / 0.65);
-    const jump = cycle < 0.65 ? 4 * jumpU * (1 - jumpU) * (22 + i * 5) : 0;
-    frog.x =
-      mod(370 + i * 980 - travel + time * 32, W + 1150) - 90 + jumpU * 35;
-    frog.y = G - 5 - jump;
+      hopAge = time + i * 0.83,
+      cycle = mod(hopAge, 2.4),
+      jumpU = Math.max(0, Math.min(1, (cycle - 0.12) / 0.65));
+    const jump = 4 * jumpU * (1 - jumpU) * (22 + i * 5);
+    // Completed hops accumulate instead of resetting the animal 35px backward.
+    const progress = Math.floor(hopAge / 2.4) * 35 + jumpU * 35;
+    frog.x = mod(370 + i * 980 - travel + progress, W + 1150) - 90;
+    frog.y = G - 7 - jump;
     frog.visible = frog.x >= -30 && frog.x <= W + 30;
     frog.shadowRadius = 10 - jump * 0.1;
     frog.stretch = jump > 5 ? 8 : 3;
+    frog.pose =
+      cycle < 0.12
+        ? 1
+        : cycle < 0.22
+          ? 2
+          : cycle < 0.48
+            ? 3
+            : cycle < 0.77
+              ? 4
+              : cycle < 0.9
+                ? 5
+                : 0;
   }
   for (let group = 0; group < 3; group++) {
     const center = mod(240 + group * 430 - travel * 0.08, W + 250) - 100;

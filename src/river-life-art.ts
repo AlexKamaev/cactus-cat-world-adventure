@@ -83,11 +83,28 @@ export function drawRiverMosquito(dark: number) {
   circle(0, 0, 0.8, shade("#465a4a", "#bbc5b2", dark));
   c.restore();
 }
-export function drawRiverFrog(index: number, stretch: number, dark: number) {
+export function drawRiverFrog(
+  index: number,
+  stretch: number,
+  dark: number,
+  pose = 0,
+) {
   const green = shade(index ? "#98b85b" : "#76a958", "#52765d", dark),
     leg = shade("#568547", "#3a5c4b", dark);
-  line(-4, 2, -9 - stretch, 4 + stretch * 0.4, 3, leg);
-  line(3, 2, 7 + stretch * 0.5, 5, 2.5, leg);
+  c.save();
+  if (pose === 1 || pose === 5) {
+    c.translate(0, 1.5);
+    c.scale(1.08, 0.78);
+  }
+  if (pose === 3) {
+    line(-4, 2, -9, 1, 2.6, leg);
+    line(-9, 1, -3, 4, 2.2, leg);
+    line(3, 2, 7, 3, 2, leg);
+  } else {
+    const reach = pose === 2 ? 12 : pose === 4 ? 6 : 3;
+    line(-4, 2, -9 - (pose ? reach : stretch), 4 + reach * 0.25, 3, leg);
+    line(3, 2, 7 + reach * 0.5, 5, 2.5, leg);
+  }
   ellipse(0, 0, 8, 5, green);
   ellipse(6, -1, 5, 3.5, green);
   circle(5, -5, 2.5, green);
@@ -95,4 +112,5 @@ export function drawRiverFrog(index: number, stretch: number, dark: number) {
   circle(6, -5, 1, "#293c35");
   circle(9, -5, 1, "#293c35");
   line(6, 2, 10, 1, 1, leg);
+  c.restore();
 }

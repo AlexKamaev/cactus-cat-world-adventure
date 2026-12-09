@@ -20,6 +20,7 @@ type AtlasInfo = {
   rootY: number;
   png: string;
   json: string;
+  count: number;
 };
 const visitorNames = Object.keys(riverVisitorSpecs) as RiverVisitorName[];
 const generatedVisitors: Readonly<Record<string, AtlasInfo | undefined>> =
@@ -30,7 +31,6 @@ const ANIMAL_NAMES = [
   "fish",
   "splash",
   "mosquito",
-  "frog",
   "frog-shadow",
 ] as const;
 
@@ -47,7 +47,13 @@ export class PhaserRiverLife {
     }
     for (const name of visitorNames) {
       const art = generatedVisitors[name];
-      if (art)
+      const spec = riverVisitorSpecs[name];
+      if (
+        art &&
+        art.count === spec.count &&
+        art.width === spec.width &&
+        art.height === spec.height
+      )
         scene.load.atlas(
           art.key,
           import.meta.env.BASE_URL + art.png,
@@ -174,7 +180,6 @@ export class PhaserRiverLife {
       fish,
       splash,
       mosquito,
-      frog,
       "frog-shadow": shadow,
     } = riverLifeAtlases;
     // Preserve the Canvas painter order, including each animal's own wake/shadow.
@@ -195,7 +200,11 @@ export class PhaserRiverLife {
     for (let i = 0; i < 2; i++)
       this.frogs.push({
         shadow: this.image(shadow, `frog-shadow-${i}`),
-        body: this.image(frog, `frog-${i}`, i * 2),
+        body: this.image(
+          { key: "river-life-frog", ...riverVisitorSpecs.frog },
+          `frog-${i}`,
+          i * 6,
+        ),
       });
   }
 
@@ -351,7 +360,7 @@ export class PhaserRiverLife {
       const point = frame.frogs[i];
       actor.body
         .setPosition(point.x, point.y)
-        .setFrame(i * 2 + (point.stretch === 8 ? 1 : 0))
+        .setFrame(i * 6 + point.pose)
         .setVisible(point.visible);
       actor.shadow
         .setPosition(point.x, G + 2)

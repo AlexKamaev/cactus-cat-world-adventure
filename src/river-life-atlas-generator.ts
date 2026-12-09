@@ -5,7 +5,6 @@ import { generateRiverVisitorAtlases } from "./river-visitors-art";
 import {
   drawRiverCrocodile,
   drawRiverFish,
-  drawRiverFrog,
   drawRiverMosquito,
   drawRiverSplash,
   drawRiverWake,
@@ -90,9 +89,6 @@ export function generateRiverLifeAtlases() {
     ),
     atlas("mosquito", 8, 6, 4, 3, 1, 1, 2, (_, dark) =>
       drawRiverMosquito(dark),
-    ),
-    atlas("frog", 44, 28, 22, 14, 4, 4, 2, (pose, dark) =>
-      drawRiverFrog(Math.floor(pose / 2), pose % 2 ? 8 : 3, dark),
     ),
     atlas("frog-shadow", 24, 8, 12, 4, 1, 1, 2, () =>
       ellipse(0, 0, 10, 2, "#294b3b33"),

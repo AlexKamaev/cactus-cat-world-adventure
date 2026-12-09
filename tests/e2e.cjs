@@ -324,6 +324,7 @@ server.stderr.on("data", (chunk) => {
     await require("./forest-performance.cjs")(browser, url);
     await require("./phaser-rain.cjs")(browser, url);
     await require("./phaser-river-life.cjs")(browser, url);
+    await require("./river-animation.cjs")(browser, url);
     await require("./phaser-river-gameplay.cjs")(browser, url);
     await require("./phaser-river-surface.cjs")(browser, url);
     await require("./webgl.cjs")(browser, url);
