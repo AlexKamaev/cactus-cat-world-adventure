@@ -65,12 +65,13 @@ export function sampleRiverDetails(
   }
   for (let i = 0; i < skaters.length; i++) {
     const point = skaters[i],
-      cycle = mod(time * 0.8 + i * 0.71, 3.6);
+      age = time * 0.8 + i * 0.71,
+      completed = Math.floor(age / 3.6),
+      cycle = age - completed * 3.6;
     const dart = Math.min(1, cycle / 0.28);
     point.x =
-      mod(370 + i * 460 - travel * 0.28, 2300) -
+      mod(370 + i * 460 - travel * 0.28 + completed * 24 + dart * 24, 2300) -
       80 +
-      dart * 24 +
       Math.sin(time * 0.7 + i) * 10;
     point.y = G + 28 + (i % 3) * 23 + Math.sin(time * 0.45 + i) * 7;
     point.pose = Math.min(3, Math.floor(cycle / 0.3));

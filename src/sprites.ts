@@ -1,7 +1,10 @@
 import { drawCatArt } from "./cat-art";
 import type { Fish } from "./types";
 import { c } from "./graphics";
-import { drawCollectibleFish } from "./collectible-fish-art";
+import {
+  drawCollectibleFish,
+  drawRiverCollectible,
+} from "./collectible-fish-art";
 import { game } from "./state";
 import { G } from "./config";
 import { getCatSkin } from "./cat-skins";
@@ -27,6 +30,7 @@ export function cat() {
 export function fish(f: Fish) {
   c.save();
   c.translate(f.x, G - f.h);
-  drawCollectibleFish();
+  if (game.world === 3) drawRiverCollectible();
+  else drawCollectibleFish();
   c.restore();
 }

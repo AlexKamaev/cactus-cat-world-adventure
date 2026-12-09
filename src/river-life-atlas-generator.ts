@@ -2,6 +2,7 @@
 import { withRenderTarget, ellipse, circle, line } from "./graphics";
 import { drawCollectibleFish } from "./collectible-fish-art";
 import { generateRiverVisitorAtlases } from "./river-visitors-art";
+import { RIVER_ART_REVISION } from "./river-art-style";
 import {
   drawRiverCrocodile,
   drawRiverFish,
@@ -56,6 +57,7 @@ function atlas(
   );
   return {
     name,
+    artRevision: RIVER_ART_REVISION,
     key: `river-life-${name}`,
     width,
     height,
@@ -70,7 +72,9 @@ function atlas(
 export function generateRiverLifeAtlases() {
   return [
     ...generateRiverVisitorAtlases(),
-    atlas("collectible", 64, 32, 24, 16, 1, 1, 2, () => drawCollectibleFish()),
+    atlas("collectible", 64, 32, 24, 16, 1, 1, 2, () =>
+      drawCollectibleFish(true),
+    ),
     atlas("landing-grain", 12, 12, 6, 6, 2, 2, 4, (pose) => {
       if (pose) line(-2, 0, 2, 0, 0.6, "#ffffff");
       else circle(0, 0, 3, "#ffffff");

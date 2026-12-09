@@ -4,6 +4,7 @@ import { volcanicObstacle } from "./volcano-obstacles";
 import { beachObstacle, createBeachObstacle } from "./beach-obstacles";
 import { line, ellipse, c, shade, tri, rect } from "./graphics";
 import { dayCycle } from "./day-cycle";
+import { riverVolume } from "./river-art-style";
 
 export const obstacleSystem = (() => {
   let nextVariant = 0;
@@ -187,7 +188,13 @@ export const obstacleSystem = (() => {
       stump = variant % 2 === 1;
     const bark = shadow
       ? "#39303c"
-      : shade(variant % 3 ? "#796448" : "#8c7050", "#4b4b50", light.dark);
+      : riverVolume(
+          variant % 3 ? "#796448" : "#8c7050",
+          "#4b4b50",
+          light.dark,
+          G - h,
+          G,
+        );
     const edge = shadow ? "#39303c" : shade("#534b36", "#343d42", light.dark);
     if (stump) {
       c.fillStyle = bark;
@@ -237,12 +244,90 @@ export const obstacleSystem = (() => {
     line(x - w * 0.55, G - 2, x + w * 0.58, G - 2, 4, bark);
     if (!shadow) {
       const moss = shade("#719249", "#4a6a51", light.dark);
+      const grain = shade("#baa17a", "#7d827c", light.dark);
       if (stump) {
+        for (let groove = 0; groove < 7; groove++) {
+          const px = x - w * 0.4 + groove * w * 0.13;
+          c.strokeStyle = groove % 2 ? edge : grain;
+          c.lineWidth = groove % 2 ? 1.2 : 0.65;
+          c.beginPath();
+          c.moveTo(px, G - h + 10);
+          c.bezierCurveTo(
+            px - 2,
+            G - h * 0.65,
+            px + 2,
+            G - h * 0.3,
+            px - 1,
+            G - 4,
+          );
+          c.stroke();
+        }
+        for (let ring = 0; ring < 4; ring++) {
+          c.strokeStyle = edge;
+          c.lineWidth = 0.6;
+          c.beginPath();
+          c.ellipse(
+            x + 1,
+            G - h + 4,
+            w * (0.1 + ring * 0.1),
+            0.8 + ring * 0.55,
+            0.05,
+            0,
+            Math.PI * 2,
+          );
+          c.stroke();
+        }
+        c.strokeStyle = edge;
+        c.lineWidth = 0.8;
+        c.beginPath();
+        c.ellipse(x + w * 0.12, G - h * 0.5, w * 0.11, 3.5, 0, 0, Math.PI * 2);
+        c.stroke();
         ellipse(x - w * 0.15, G - h + 3, w * 0.43, 3, moss);
         line(x + w * 0.25, G - h + 3, x + w * 0.31, G - h * 0.76, 3, moss);
       } else {
+        for (let groove = 0; groove < 4; groove++) {
+          const offset = (groove - 1.5) * w * 0.07;
+          line(
+            x - w * 0.3 + offset,
+            G - 7,
+            x + w * 0.09 + offset,
+            G - h * 0.63,
+            0.65,
+            groove % 2 ? edge : grain,
+          );
+          line(
+            x + w * 0.09 + offset,
+            G - h * 0.63,
+            x - w * 0.26 + offset,
+            G - h + 5,
+            0.65,
+            groove % 2 ? grain : edge,
+          );
+        }
+        ellipse(x - w * 0.26, G - h + 3, w * 0.15, 2, grain);
+        ellipse(x - w * 0.26, G - h + 3, w * 0.07, 0.85, edge);
+        line(
+          x + w * 0.03,
+          G - h * 0.44,
+          x + w * 0.48,
+          G - h * 0.75,
+          0.7,
+          grain,
+        );
         line(x - w * 0.2, G - h * 0.15, x + w * 0.02, G - h * 0.44, 3, moss);
         ellipse(x - w * 0.28, G - 3, w * 0.3, 3, moss);
+      }
+      for (let tuft = 0; tuft < 7; tuft++) {
+        const px = x - w * 0.43 + tuft * w * 0.09,
+          y = stump ? G - h + 2 + (tuft % 2) : G - 3;
+        ellipse(
+          px,
+          y,
+          2.2,
+          1.1,
+          shade(tuft % 2 ? "#a0b667" : "#536f40", "#536e55", light.dark),
+        );
+        line(px, y, px + 0.5, y - 1.7, 0.45, grain);
       }
     }
   }

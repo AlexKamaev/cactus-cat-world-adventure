@@ -7,6 +7,8 @@ import { RIVER_LIGHT_PIPELINE } from "./river-light-pipeline";
 import { dayCycle } from "./day-cycle";
 import { sampleRiverDetails } from "./river-water-details";
 import { civilization } from "./civilization";
+import { createEnhancedRiverSheet, enhancedRiverArt } from "./river-life-art";
+import { RIVER_ART_REVISION } from "./river-art-style";
 import {
   riverVisitorSpecs,
   createRiverVisitorSheet,
@@ -21,6 +23,7 @@ type AtlasInfo = {
   png: string;
   json: string;
   count: number;
+  artRevision?: number;
 };
 const visitorNames = Object.keys(riverVisitorSpecs) as RiverVisitorName[];
 const generatedVisitors: Readonly<Record<string, AtlasInfo | undefined>> =
@@ -38,7 +41,9 @@ const ANIMAL_NAMES = [
 export class PhaserRiverLife {
   static preload(scene: Phaser.Scene) {
     for (const name of ANIMAL_NAMES) {
-      const art = riverLifeAtlases[name];
+      const art = generatedVisitors[name]!;
+      if (enhancedRiverArt[name] && art.artRevision !== RIVER_ART_REVISION)
+        continue;
       scene.load.atlas(
         art.key,
         import.meta.env.BASE_URL + art.png,
@@ -50,6 +55,7 @@ export class PhaserRiverLife {
       const spec = riverVisitorSpecs[name];
       if (
         art &&
+        art.artRevision === RIVER_ART_REVISION &&
         art.count === spec.count &&
         art.width === spec.width &&
         art.height === spec.height
@@ -90,6 +96,24 @@ export class PhaserRiverLife {
   }> = [];
 
   constructor(private readonly scene: Phaser.Scene) {
+    for (const [name, spec] of Object.entries(enhancedRiverArt)) {
+      const key = `river-life-${name}`;
+      if (!scene.textures.exists(key)) {
+        const texture = scene.textures.addCanvas(
+          key,
+          createEnhancedRiverSheet(name),
+        )!;
+        for (let i = 0; i < spec.count; i++)
+          texture.add(
+            i,
+            0,
+            i * spec.width * 2,
+            0,
+            spec.width * 2,
+            spec.height * 2,
+          );
+      }
+    }
     for (const name of ANIMAL_NAMES) {
       const art = riverLifeAtlases[name];
       if (!scene.textures.exists(art.key))
@@ -237,6 +261,7 @@ export class PhaserRiverLife {
     this.heron
       .setPosition(frame.heron.x, frame.heron.y)
       .setFrame(frame.heron.pose)
+      .setAlpha(frame.heron.alpha)
       .setVisible(frame.heron.visible);
     this.ducks.forEach((image, i) => {
       const point = frame.ducks[i];
@@ -257,7 +282,7 @@ export class PhaserRiverLife {
       .setFrame(bird.pose)
       .setRotation(bird.rotation)
       .setFlipX(bird.flipX)
-      .setAlpha(daylight)
+      .setAlpha(daylight * bird.alpha)
       .setVisible(classic && bird.visible && daylight > 0);
     this.turtles.forEach((actor, i) => {
       const p = frame.turtles[i];
@@ -265,6 +290,7 @@ export class PhaserRiverLife {
       actor.body
         .setPosition(p.x, p.y)
         .setFrame(p.pose)
+        .setFlipX(p.flipX)
         .setRotation(p.rotation)
         .setAlpha(p.alpha * daylight)
         .setVisible(classic && p.visible && daylight > 0);

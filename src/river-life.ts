@@ -3,6 +3,7 @@ import { G } from "./config";
 import { sampleRiverLife } from "./river-life-motion";
 import { drawRiverVisitor } from "./river-visitors-art";
 import { civilization } from "./civilization";
+import { drawRiverStatic } from "./river-art-style";
 import {
   drawRiverCrocodile,
   drawRiverFish,
@@ -47,6 +48,7 @@ export function riverLife(dark: number, time: number, travel: number) {
           turtle.y,
           () => drawRiverVisitor("turtle", turtle.pose, dark),
           turtle.rotation,
+          turtle.flipX,
         );
         c.restore();
       }
@@ -57,7 +59,7 @@ export function riverLife(dark: number, time: number, travel: number) {
     const bird = frame.kingfisher;
     if (bird.visible && dark < 0.7) {
       c.save();
-      c.globalAlpha *= Math.min(1, (0.7 - dark) / 0.2);
+      c.globalAlpha *= Math.min(1, (0.7 - dark) / 0.2) * bird.alpha;
       at(
         bird.x,
         bird.y,
@@ -68,10 +70,14 @@ export function riverLife(dark: number, time: number, travel: number) {
       c.restore();
     }
   }
-  if (frame.heron.visible)
+  if (frame.heron.visible) {
+    c.save();
+    c.globalAlpha *= frame.heron.alpha;
     at(frame.heron.x, frame.heron.y, () =>
       drawRiverVisitor("heron", frame.heron.pose, dark),
     );
+    c.restore();
+  }
   for (const duck of frame.ducks)
     if (duck.visible)
       at(duck.x, duck.y, () => drawRiverVisitor("duck", duck.pose, dark));
@@ -79,11 +85,19 @@ export function riverLife(dark: number, time: number, travel: number) {
     if (croc.visible)
       at(croc.x, croc.y, () => {
         drawRiverWake(frame.wakePhase, dark);
-        drawRiverCrocodile(dark);
+        drawRiverStatic("crocodile", 196, 40, 98, 28, dark, drawRiverCrocodile);
       });
   frame.fishes.forEach((fish, i) => {
     if (fish.visible)
-      at(fish.x, fish.y, () => drawRiverFish(i, dark), fish.rotation);
+      at(
+        fish.x,
+        fish.y,
+        () =>
+          drawRiverStatic(`fish-${i}`, 36, 20, 18, 10, dark, (light) =>
+            drawRiverFish(i, light),
+          ),
+        fish.rotation,
+      );
     for (let j = 0; j < 2; j++) {
       const splash = frame.splashes[i * 2 + j];
       if (splash.visible)
@@ -91,7 +105,9 @@ export function riverLife(dark: number, time: number, travel: number) {
     }
   });
   for (const point of frame.mosquitoes)
-    at(point.x, point.y, () => drawRiverMosquito(dark));
+    at(point.x, point.y, () =>
+      drawRiverStatic("mosquito", 8, 6, 4, 3, dark, drawRiverMosquito),
+    );
   frame.frogs.forEach((frog, i) => {
     if (!frog.visible) return;
     ellipse(frog.x, G + 2, frog.shadowRadius, 2, "#294b3b33");

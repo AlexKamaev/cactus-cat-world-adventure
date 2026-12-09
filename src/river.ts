@@ -7,6 +7,7 @@ import { wind } from "./wind";
 import { sampleRiverWater } from "./river-water";
 import { drawRiverWaterDetails } from "./river-water-details";
 import { game } from "./state";
+import { drawRiverStatic, riverVolume } from "./river-art-style";
 
 function grassPath(dark: number, time: number, travel: number) {
   const view = parallax.sample(180, travel);
@@ -57,13 +58,25 @@ export function drawRiverGrassBlade(index: number, dark: number, sway: number) {
 }
 export function drawRiverCabin(x: number, dark: number, variant: number) {
   if (x < -180 || x > W + 40) return;
+  c.save();
+  c.translate(x, G - 29);
+  drawRiverStatic(`cabin-${variant}`, 168, 128, 16, 118, dark, (light) => {
+    c.save();
+    c.translate(0, -(G - 29));
+    paintRiverCabin(0, light, variant);
+    c.restore();
+  });
+  c.restore();
+}
+function paintRiverCabin(x: number, dark: number, variant: number) {
+  if (x < -180 || x > W + 40) return;
   const base = G - 29,
     wood = shade("#80644f", "#4a4554", dark),
     edge = shade("#4e453d", "#303446", dark);
   c.save();
   c.translate(x, base);
   c.rotate(variant ? -0.035 : 0.025);
-  rect(4, -67, 124, 67, wood);
+  rect(4, -67, 124, 67, riverVolume("#8d7458", "#4a4554", dark, -67, 0));
   for (let row = 0; row < 6; row++)
     line(5, -61 + row * 11, 126, -59 + row * 11, 2, edge);
   tri(-10, -65, 49, -111, 141, -65, edge);
@@ -83,6 +96,86 @@ export function drawRiverCabin(x: number, dark: number, variant: number) {
   rect(97, -100, 13, 26, wood);
   rect(-3, -4, 139, 5, edge);
   line(116, -58, 128, -7, 3, shade("#b09575", "#6e6579", dark));
+  for (let row = 0; row < 6; row++) {
+    const y = -61 + row * 11;
+    for (let plank = 0; plank < 4; plank++) {
+      const px = 8 + plank * 29 + (row % 2) * 3;
+      line(
+        px,
+        y + 3,
+        px + 22,
+        y + 2 + ((row + plank) % 3),
+        0.55,
+        shade("#b09976", "#756c77", dark),
+      );
+      line(px + 7, y + 7, px + 19, y + 7, 0.55, edge);
+      circle(px + 1, y, 0.65, shade("#45433b", "#303947", dark));
+    }
+  }
+  // Layered worn shingles follow the existing roof silhouette.
+  c.save();
+  c.beginPath();
+  c.moveTo(-10, -65);
+  c.lineTo(49, -111);
+  c.lineTo(141, -65);
+  c.closePath();
+  c.clip();
+  for (let row = 0; row < 5; row++)
+    for (let tile = 0; tile < 9; tile++) {
+      const px = -11 + tile * 19 + (row % 2) * 8,
+        y = -108 + row * 10;
+      const roof = shade(
+        (row + tile) % 3 ? "#7c7058" : "#a08b66",
+        "#575567",
+        dark,
+      );
+      line(px, y, px - 6, y + 9, 6, roof);
+      line(px - 2, y + 8, px + 6, y + 8, 0.75, edge);
+      line(px, y + 1, px - 4, y + 6, 0.45, shade("#c0aa7c", "#81798a", dark));
+    }
+  c.restore();
+  // Recessed glass, uneven boarding and iron fittings.
+  rect(21, -43, 26, 20, shade("#6e9290", "#354958", dark));
+  line(23, -41, 32, -37, 0.8, shade("#bdc9b2", "#798a9f", dark));
+  line(34, -43, 34, -23, 1.5, edge);
+  line(21, -33, 47, -33, 1.5, edge);
+  line(21, -43, 47, -24, 4, wood);
+  line(25, -42, 44, -27, 0.65, shade("#c5ad86", "#8b7d8b", dark));
+  rect(81, -43, 20, 41, shade("#665440", "#3b3d4c", dark));
+  for (let plank = 0; plank < 4; plank++)
+    line(82 + plank * 5, -42, 83 + plank * 5, -3, 0.75, edge);
+  line(80, -36, 86, -36, 2, "#4d5148");
+  line(80, -9, 86, -9, 2, "#4d5148");
+  circle(97, -23, 1.5, shade("#baa879", "#7f8190", dark));
+  for (let row = 0; row < 4; row++) {
+    line(98, -96 + row * 7, 109, -96 + row * 7, 0.9, edge);
+    line(
+      103 + (row % 2) * 3,
+      -100 + row * 7,
+      103 + (row % 2) * 3,
+      -96 + row * 7,
+      0.7,
+      edge,
+    );
+  }
+  for (let i = 0; i < 11; i++) {
+    const px = 5 + i * 11;
+    ellipse(
+      px,
+      -2 + (i % 2),
+      6,
+      2,
+      shade(i % 3 ? "#627c48" : "#8d9b5c", "#3f5b50", dark),
+    );
+    if (i % 3 === 0)
+      ellipse(
+        px + 2,
+        -65 + (i % 2) * 2,
+        5,
+        2,
+        shade("#7e8d50", "#4b6558", dark),
+      );
+  }
   c.restore();
 }
 function reeds(x: number, dark: number, time: number, index: number) {
@@ -112,6 +205,25 @@ export function drawRiverReeds(
       sway = Math.sin(phase + j * 0.4) * (2 + gust) + bend * 2;
     line(base, root, base + sway, root - height, 1.5, green);
     line(base, root - 2, base - 9 + sway, root - height * 0.65, 2, green);
+    line(
+      base + 0.6,
+      root - 2,
+      base + sway + 0.6,
+      root - height + 3,
+      0.45,
+      shade("#a1ad72", "#6a8473", dark),
+    );
+    c.fillStyle = riverVolume("#75964f", "#3b514b", dark, root - height, root);
+    c.beginPath();
+    c.moveTo(base, root - 5);
+    c.quadraticCurveTo(
+      base + 12 + sway,
+      root - height * 0.72,
+      base + 13 + sway,
+      root - height * 0.85,
+    );
+    c.quadraticCurveTo(base + 4 + sway, root - height * 0.6, base, root - 5);
+    c.fill();
     if (j % 2 === 0)
       line(
         base + sway,
@@ -121,6 +233,23 @@ export function drawRiverReeds(
         4,
         shade("#725344", "#44404c", dark),
       );
+    if (j % 2 === 0) {
+      line(
+        base + sway - 0.6,
+        root - height - 7,
+        base + sway - 0.6,
+        root - height - 1,
+        0.8,
+        shade("#b09b70", "#807c83", dark),
+      );
+      for (let seed = 0; seed < 3; seed++)
+        circle(
+          base + sway + ((seed % 2) - 0.5),
+          root - height - 2 - seed * 2,
+          0.55,
+          shade("#baaa7d", "#898b91", dark),
+        );
+    }
   }
 }
 function lily(x: number, y: number, dark: number, time: number, index: number) {
@@ -132,14 +261,33 @@ function lily(x: number, y: number, dark: number, time: number, index: number) {
   c.restore();
 }
 export function drawRiverLily(dark: number, index: number, closed = dark) {
-  ellipse(0, 0, 13, 4.5, shade("#527f54", "#355c57", dark));
+  const variant = index % 3 ? 1 : index % 2 ? 3 : 0,
+    pose = Math.round(closed * 5);
+  drawRiverStatic(`lily-${variant}-${pose}`, 36, 24, 17, 13, dark, (light) =>
+    paintRiverLily(light, variant, pose / 5),
+  );
+}
+function paintRiverLily(dark: number, index: number, closed: number) {
+  ellipse(0, 0.8, 13, 4.5, shade("#315c4a", "#2a464e", dark));
+  ellipse(0, 0, 13, 4.5, riverVolume("#69975c", "#355c57", dark, -4.5, 4.5));
+  for (let vein = 0; vein < 7; vein++) {
+    const a = 0.55 + vein * 0.8;
+    line(
+      0,
+      0,
+      Math.cos(a) * 11,
+      Math.sin(a) * 3.5,
+      0.45,
+      shade("#a1bc7a", "#618874", dark),
+    );
+  }
   tri(0, 0, 11, -3, 15, 1, shade("#49a9c9", "#294d77", dark));
   line(-9, -1, -1, 0, 1, shade("#8cb276", "#56796e", dark));
   if (index % 3 === 0) {
     const open = 1 - closed * 0.9;
     const petal = shade(index % 2 ? "#f2eee0" : "#efc7df", "#aaa5bd", dark);
-    for (let p = 0; p < 5; p++) {
-      const angle = (p * Math.PI * 2) / 5;
+    for (let p = 0; p < 9; p++) {
+      const angle = (p * Math.PI * 2) / 9;
       ellipse(
         Math.cos(angle) * 3 * open,
         -4 + Math.sin(angle) * 1.4 * open - closed,
@@ -147,9 +295,18 @@ export function drawRiverLily(dark: number, index: number, closed = dark) {
         2.5 + closed,
         petal,
       );
+      line(
+        Math.cos(angle) * 2 * open,
+        -4 + Math.sin(angle) * open,
+        Math.cos(angle) * 4 * open,
+        -4 + Math.sin(angle) * 2 * open,
+        0.4,
+        shade(index % 2 ? "#d8d2bc" : "#cd97bd", "#8b87a4", dark),
+      );
     }
     if (closed < 0.8) circle(0, -5, 1.8 * open, "#e7c879");
   }
+  circle(-6, -1.8, 0.8, shade("#c0ded1", "#83a4a8", dark));
 }
 function waterMotion(
   dark: number,
