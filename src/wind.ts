@@ -12,6 +12,7 @@ const state: WindFrame = {
   bend: -1,
   drift: -15,
 };
+export const bendForGust = (gust: number) => -0.4 - gust * 0.9;
 let lastSpeed = NaN,
   lastTime = NaN,
   lastTravel = NaN;
@@ -30,7 +31,7 @@ function sample(
   state.boost = boost;
   state.gust = gust;
   state.windTime = time + travel / 700;
-  state.bend = -0.4 - gust * 0.9;
+  state.bend = bendForGust(gust);
   state.drift = -8 - gust * 10;
   lastSpeed = speed;
   lastTime = time;

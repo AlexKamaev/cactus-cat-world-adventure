@@ -37,6 +37,7 @@ server.stderr.on("data", (c) => (output += c));
     browser = await chromium.launch({ channel: "chrome", headless: true });
     if (process.argv.includes("--webgl")) {
       await require("./phaser-rain.cjs")(browser, url);
+      await require("./phaser-river-surface.cjs")(browser, url);
       await require("./webgl.cjs")(browser, url);
       await require("./webgl-performance.cjs")(browser, url);
       await require("./webgl-performance.cjs")(browser, url, true);

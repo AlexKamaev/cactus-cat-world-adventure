@@ -416,6 +416,7 @@ function createWeatherSystem(width: number, height: number) {
     draw,
     rainTint: (dark: number) =>
       shade(styles.rain.particle[0], styles.rain.particle[1], dark),
+    rainColors: (dark: number) => colorsFor(3, dark),
     supports: (kind: number) => styleFor(kind) !== undefined,
   };
 }

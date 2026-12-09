@@ -4,6 +4,7 @@ import { wind } from "./wind";
 
 // Feathered lobes are baked once. Drawing shadows needs at most two images.
 const sprite = document.createElement("canvas");
+export const cloudShadowSprite = sprite;
 sprite.width = 384;
 sprite.height = 192;
 const ctx = sprite.getContext("2d")!;

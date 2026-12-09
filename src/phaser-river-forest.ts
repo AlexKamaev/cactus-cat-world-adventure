@@ -334,7 +334,9 @@ export class PhaserRiverForest {
           .setPosition(x, 0)
           .setVisible(true);
         if (webglTrial)
-          image.setPipeline(FOREST_PIPELINE, { swayBlend: texture.blend });
+          image
+            .setPipeline(FOREST_PIPELINE)
+            .setTint(Math.round((texture.blend ?? 0) * 255) << 16);
         active.add(texture.key);
       }
     });

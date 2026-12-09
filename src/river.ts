@@ -4,6 +4,7 @@ import { W, H, G } from "./config";
 import { parallax } from "./parallax";
 import type { WeatherFrame } from "./types";
 import { wind } from "./wind";
+import { sampleRiverWater } from "./river-water";
 
 function grassPath(dark: number, time: number, travel: number) {
   const view = parallax.sample(180, travel);
@@ -17,9 +18,7 @@ function grassPath(dark: number, time: number, travel: number) {
   for (let i = 0; i < 46; i++) {
     const x = view.x("riverGrass", i * 23),
       height = 4 + ((i * 7) % 6),
-      sway =
-        Math.sin(time * 1.8 + i) * (0.85 + 0.3 * wind.current.gust) +
-        wind.current.bend * 0.6;
+      sway = riverGrassSway(time, i);
     const left = blades[i % 3 ? 0 : 1],
       right = blades[i % 3 ? 3 : 2];
     left.moveTo(x, G + 2);
@@ -41,7 +40,20 @@ function grassPath(dark: number, time: number, travel: number) {
   c.fill(patches);
 }
 
-function cabin(x: number, dark: number, variant: number) {
+export function riverGrassSway(time: number, index: number) {
+  return (
+    Math.sin(time * 1.8 + index) * (0.85 + 0.3 * wind.current.gust) +
+    wind.current.bend * 0.6
+  );
+}
+export function drawRiverGrassBlade(index: number, dark: number, sway: number) {
+  const height = 4 + ((index * 7) % 6);
+  const grass = shade("#6c9848", "#365849", dark),
+    light = shade("#91b962", "#537664", dark);
+  line(0, 0, -3 + sway, -height - 2, 1.4, index % 3 ? grass : light);
+  line(0, 0, 3 + sway, -height, 1.2, index % 3 ? light : grass);
+}
+export function drawRiverCabin(x: number, dark: number, variant: number) {
   if (x < -180 || x > W + 40) return;
   const base = G - 29,
     wood = shade("#80644f", "#4a4554", dark),
@@ -73,14 +85,29 @@ function cabin(x: number, dark: number, variant: number) {
 }
 function reeds(x: number, dark: number, time: number, index: number) {
   if (x < -60 || x > W + 60) return;
+  drawRiverReeds(
+    x,
+    dark,
+    index,
+    time * 1.4 + index,
+    wind.current.gust,
+    wind.current.bend,
+  );
+}
+export function drawRiverReeds(
+  x: number,
+  dark: number,
+  index: number,
+  phase: number,
+  gust: number,
+  bend: number,
+) {
   const root = G - 19,
     green = shade("#647c43", "#3b514b", dark);
   for (let j = 0; j < 7; j++) {
     const base = x + j * 5,
       height = 24 + ((j * 13 + index * 7) % 28),
-      sway =
-        Math.sin(time * 1.4 + index + j * 0.4) * (2 + wind.current.gust) +
-        wind.current.bend * 2;
+      sway = Math.sin(phase + j * 0.4) * (2 + gust) + bend * 2;
     line(base, root, base + sway, root - height, 1.5, green);
     line(base, root - 2, base - 9 + sway, root - height * 0.65, 2, green);
     if (j % 2 === 0)
@@ -99,6 +126,10 @@ function lily(x: number, y: number, dark: number, time: number, index: number) {
   c.save();
   c.translate(x, y + bob);
   c.rotate(Math.sin(time * 0.65 + index) * 0.04);
+  drawRiverLily(dark, index);
+  c.restore();
+}
+export function drawRiverLily(dark: number, index: number) {
   ellipse(0, 0, 13, 4.5, shade("#527f54", "#355c57", dark));
   tri(0, 0, 11, -3, 15, 1, shade("#49a9c9", "#294d77", dark));
   line(-9, -1, -1, 0, 1, shade("#8cb276", "#56796e", dark));
@@ -115,7 +146,6 @@ function lily(x: number, y: number, dark: number, time: number, index: number) {
     }
     circle(0, -5, 1.8, "#e7c879");
   }
-  c.restore();
 }
 function waterMotion(
   dark: number,
@@ -123,9 +153,8 @@ function waterMotion(
   travel: number,
   weather: WeatherFrame | null,
 ) {
-  const tint = shade("#b1e6ec", "#7798b8", dark),
-    boost = weather?.boost ?? 0,
-    gust = weather?.gust ?? 0.5;
+  const tint = shade("#b1e6ec", "#7798b8", dark);
+  const water = sampleRiverWater(time, travel, weather);
   c.save();
   c.strokeStyle = tint;
   c.lineWidth = 1;
@@ -134,22 +163,15 @@ function waterMotion(
     const y = G + 24 + lane * 26;
     c.beginPath();
     for (let x = -20; x <= W + 20; x += 16) {
-      const wy =
-        y +
-        Math.sin((x + travel * 0.45 - time * 23) / 65 + lane) *
-          (1.2 + boost * 1.2);
+      const wy = y + Math.sin(x / 65 + water.phase + lane) * water.amplitude;
       if (x === -20) c.moveTo(x, wy);
       else c.lineTo(x, wy);
     }
     c.stroke();
   }
-  const count = Math.ceil((weather?.count ?? 150) / 16);
-  for (let i = 0; i < count; i++) {
-    const age = mod(time * (1.5 + gust * 0.25) + i * 0.618, 1),
-      radius = 2 + age * (10 + boost * 7);
-    const x = mod(i * 137.51 - travel * 0.45, W),
-      y = G + 12 + ((i * 31.73) % (H - G - 22));
-    c.globalAlpha = (1 - age) * 0.4;
+  for (let i = 0; i < water.count; i++) {
+    const { x, y, radius, alpha } = water.rings[i];
+    c.globalAlpha = alpha;
     c.beginPath();
     c.ellipse(x, y, radius, radius * 0.23, 0, 0, Math.PI * 2);
     c.stroke();
@@ -176,7 +198,7 @@ export function riverLandscape(
         time,
       );
   for (let i = 0; cabins && i < 2; i++)
-    cabin(view.x("riverHuts", 650 + i * 3300), dark, i);
+    drawRiverCabin(view.x("riverHuts", 650 + i * 3300), dark, i);
   rect(0, G - 28, W, 13, shade("#7a9958", "#3f5b54", dark));
   for (let i = 0; i < 12; i++)
     reeds(view.x("riverReeds", i * 160), dark, time, i);

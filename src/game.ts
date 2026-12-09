@@ -285,13 +285,23 @@ export function drawSky() {
 export function drawTerrain(riverTrees = true, weatherParticles = true) {
   if (game.state === "epilogue") return;
   const lighting = dayCycle.sample(game.elapsed),
-    p = game.elapsed % LEVEL_SECONDS,
     dark = lighting.dark;
   const weatherState = weather.supports(game.world)
     ? weather.sample(game.speed, game.clock, game.distance)
     : null;
   landscape(dark, weatherState, riverTrees);
-  drawCloudShadows(dark, game.clock, game.distance);
+  drawTerrainDetails(weatherParticles);
+}
+
+/** Shared actors/story layer, separate from the native river surface. */
+export function drawTerrainDetails(weatherParticles = true, gpuRiver = false) {
+  if (game.state === "epilogue") return;
+  const dark = dayCycle.sample(game.elapsed).dark;
+  const p = game.elapsed % LEVEL_SECONDS;
+  const weatherState = weather.supports(game.world)
+    ? weather.sample(game.speed, game.clock, game.distance)
+    : null;
+  if (!gpuRiver) drawCloudShadows(dark, game.clock, game.distance);
   if (game.world === 2 && civilization.traffic) city.haze(dark, p, false);
   heatHaze(dark);
   backgroundLife.draw({
@@ -304,7 +314,8 @@ export function drawTerrain(riverTrees = true, weatherParticles = true) {
     drawCivilization(game.distance, game.clock, game.world, dark);
   drawPawprints(dark);
   iceGlints(dark);
-  weather.draw(c, game.world, false, weatherState, dark, weatherParticles);
+  if (!gpuRiver)
+    weather.draw(c, game.world, false, weatherState, dark, weatherParticles);
 }
 
 export function drawCatShadow() {
@@ -343,6 +354,7 @@ export function drawForeground(
   t: number,
   gpu = false,
   weatherParticles = true,
+  landing = true,
 ) {
   if (game.state === "epilogue") return;
   const lighting = dayCycle.sample(game.elapsed),
@@ -353,7 +365,7 @@ export function drawForeground(
     : null;
   const storyActive = civilization.enabled;
   const drawForeground = () => {
-    landingEffects.draw(dark);
+    if (landing) landingEffects.draw(dark);
     backgroundLife.drawForeground(
       {
         phase: p,

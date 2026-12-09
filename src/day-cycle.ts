@@ -153,19 +153,25 @@ export const dayCycle = (() => {
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
   }
+  function glintAt(visibility: number, now: number) {
+    const event = Math.floor((now - 4) / 4),
+      progress = mod(now - 4, 4) / 1.2;
+    if (visibility < 0.1 || event < 0 || progress >= 1 || !glintStars.length)
+      return null;
+    const star = glintStars[(event * 7 + 5) % glintStars.length],
+      pulse = Math.sin(progress * Math.PI) ** 2;
+    const ray = 6 + star.r * 2 + pulse * 2,
+      core = star.r * 0.6;
+    return { star, pulse, ray, core };
+  }
   function glint(
     ctx: CanvasRenderingContext2D,
     visibility: number,
     now: number,
   ) {
-    const event = Math.floor((now - 4) / 4),
-      progress = mod(now - 4, 4) / 1.2;
-    if (visibility < 0.1 || event < 0 || progress >= 1 || !glintStars.length)
-      return;
-    const star = glintStars[(event * 7 + 5) % glintStars.length],
-      pulse = Math.sin(progress * Math.PI) ** 2;
-    const ray = 6 + star.r * 2 + pulse * 2,
-      core = star.r * 0.6;
+    const event = glintAt(visibility, now);
+    if (!event) return;
+    const { star, pulse, ray, core } = event;
     ctx.save();
     ctx.translate(star.x, star.y);
     ctx.globalAlpha = visibility * pulse * 0.95;
@@ -185,15 +191,11 @@ export const dayCycle = (() => {
     ctx.fill();
     ctx.restore();
   }
-  function meteor(
-    ctx: CanvasRenderingContext2D,
-    state: LightingState,
-    now: number,
-  ) {
+  function meteorAt(state: LightingState, now: number) {
     if (!state.fullNight) {
       meteorNight = -1;
       meteorPlan = null;
-      return;
+      return null;
     }
     if (meteorNight !== state.nightIndex) {
       meteorNight = state.nightIndex;
@@ -211,13 +213,23 @@ export const dayCycle = (() => {
             }
           : null;
     }
-    if (!meteorPlan) return;
+    if (!meteorPlan) return null;
     const progress = (now - meteorPlan.start) / meteorPlan.duration;
-    if (progress <= 0 || progress >= 1) return;
+    if (progress <= 0 || progress >= 1) return null;
     const x = meteorPlan.x + progress * 310,
       y = meteorPlan.y + progress * 110;
+    return { x, y, opacity: Math.sin(progress * Math.PI) * 0.85 };
+  }
+  function meteor(
+    ctx: CanvasRenderingContext2D,
+    state: LightingState,
+    now: number,
+  ) {
+    const body = meteorAt(state, now);
+    if (!body) return;
+    const { x, y } = body;
     ctx.save();
-    ctx.globalAlpha = Math.sin(progress * Math.PI) * 0.85;
+    ctx.globalAlpha = body.opacity;
     const trail = ctx.createLinearGradient(x - 85, y - 30, x, y);
     trail.addColorStop(0, "#c6ddff00");
     trail.addColorStop(0.65, "#d7eaff88");
@@ -321,6 +333,11 @@ export const dayCycle = (() => {
   return {
     sample,
     draw,
+    stars,
+    glintAt,
+    meteorAt,
+    drawSun,
+    drawMoon,
     shadowAt,
     nightDuration: timing.dawnStart - timing.nightStart,
   };

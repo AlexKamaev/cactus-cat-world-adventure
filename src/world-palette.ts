@@ -18,6 +18,11 @@ vec4 palette(vec4 color) {
   return vec4(clamp(mix(vec3(gray),color.rgb,uSaturation),vec3(0.0),vec3(color.a)),color.a);
 }
 `;
+export const SINGLE_PALETTE = common.replace(
+  "uMainSampler[%count%]",
+  "uMainSampler",
+);
+export const MULTI_PALETTE = common;
 export class WorldPalette
   extends Phaser.Renderer.WebGL.Pipelines.MultiPipeline
 {
@@ -42,24 +47,24 @@ gl_FragColor=palette(color);}`,
   }
 }
 export class ForestPalette
-  extends Phaser.Renderer.WebGL.Pipelines.SinglePipeline
+  extends Phaser.Renderer.WebGL.Pipelines.MultiPipeline
 {
-  private blend = NaN;
   constructor(runtime: Phaser.Game) {
     // Each immutable source has five sway poses in a row, day above night.
-    // All forest textures use one sampler per object and share these dimensions.
+    // Sway is encoded in each quad's red tint byte, keeping trees in one batch.
     super({
       game: runtime,
       fragShader:
-        common.replace("uMainSampler[%count%]", "uMainSampler") +
+        common +
         `
-uniform float uBlend;
 uniform float uDark;
+vec4 readColor(vec2 outTexCoord){vec4 texture;%forloop% return texture;}
 void main(){
 vec2 uv=outTexCoord;
-vec4 day=mix(texture2D(uMainSampler,uv),texture2D(uMainSampler,uv+vec2(0.2,0.0)),uBlend);
-vec4 night=mix(texture2D(uMainSampler,uv+vec2(0.0,0.5)),texture2D(uMainSampler,uv+vec2(0.2,0.5)),uBlend);
-gl_FragColor=palette(mix(day,night,uDark)*vec4(outTint.bgr*outTint.a,outTint.a));
+float blend=outTint.b;
+vec4 day=mix(readColor(uv),readColor(uv+vec2(0.2,0.0)),blend);
+vec4 night=mix(readColor(uv+vec2(0.0,0.5)),readColor(uv+vec2(0.2,0.5)),blend);
+gl_FragColor=palette(mix(day,night,uDark)*outTint.a);
 }`,
     });
   }
@@ -70,17 +75,5 @@ gl_FragColor=palette(mix(day,night,uDark)*vec4(outTint.bgr*outTint.a,outTint.a))
     );
     // World module provides light through each render frame's registry.
     this.set1f("uDark", dayCycle.sample(game.elapsed).dark);
-    this.blend = NaN;
-  }
-  onBind(object?: Phaser.GameObjects.GameObject) {
-    if (!(object instanceof Phaser.GameObjects.Image)) return;
-    const value: unknown =
-      "swayBlend" in object.pipelineData ? object.pipelineData.swayBlend : 0;
-    const blend = typeof value === "number" ? value : 0;
-    if (blend !== this.blend) {
-      this.flush();
-      this.set1f("uBlend", blend);
-      this.blend = blend;
-    }
   }
 }

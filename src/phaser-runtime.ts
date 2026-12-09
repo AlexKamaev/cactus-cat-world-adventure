@@ -11,6 +11,7 @@ import {
   obstacleWorld,
   drawFishLayer,
   drawExplosionLayer,
+  drawTerrainDetails,
 } from "./game";
 import { displayCanvas, c } from "./graphics";
 import { game } from "./state";
@@ -31,6 +32,22 @@ import {
 } from "./world-palette";
 import { civilization } from "./civilization";
 import { PhaserRain } from "./phaser-rain";
+import { PhaserRiverAtmosphere } from "./phaser-river-atmosphere";
+import {
+  RiverSkyPipeline,
+  RiverWaterPipeline,
+  RiverHazePipeline,
+  SKY_PIPELINE,
+  WATER_PIPELINE,
+  HAZE_PIPELINE,
+} from "./river-pipelines";
+import { landingEffects } from "./landing-effects";
+import {
+  RiverLightPipeline,
+  RIVER_LIGHT_PIPELINE,
+} from "./river-light-pipeline";
+import { PhaserRiverBank } from "./phaser-river-bank";
+import { RiverReedPipeline, REED_PIPELINE } from "./river-reed-pipeline";
 
 /** A bridge layer in the real scene display list; legacy scenery stays cached Canvas. */
 class CanvasLayer extends Phaser.GameObjects.Zone {
@@ -63,6 +80,8 @@ class WorldScene extends Phaser.Scene {
   private obstacles!: PhaserObstacles;
   private forest!: PhaserRiverForest;
   private rain?: PhaserRain;
+  private atmosphere?: PhaserRiverAtmosphere;
+  private bank?: PhaserRiverBank;
   private readonly gpuLayers: WebGLLayer[] = [];
   private riverTrial() {
     return game.world === 3 && game.state !== "epilogue";
@@ -78,6 +97,14 @@ class WorldScene extends Phaser.Scene {
         throw new Error("WebGL renderer unavailable");
       renderer.pipelines.add(WORLD_PIPELINE, new WorldPalette(this.game));
       renderer.pipelines.add(FOREST_PIPELINE, new ForestPalette(this.game));
+      renderer.pipelines.add(SKY_PIPELINE, new RiverSkyPipeline(this.game));
+      renderer.pipelines.add(WATER_PIPELINE, new RiverWaterPipeline(this.game));
+      renderer.pipelines.add(HAZE_PIPELINE, new RiverHazePipeline(this.game));
+      renderer.pipelines.add(
+        RIVER_LIGHT_PIPELINE,
+        new RiverLightPipeline(this.game),
+      );
+      renderer.pipelines.add(REED_PIPELINE, new RiverReedPipeline(this.game));
     }
     this.forest = new PhaserRiverForest(this);
     if (webglTrial) this.createWebGLLayers();
@@ -127,6 +154,8 @@ class WorldScene extends Phaser.Scene {
       this.obstacles.destroy();
       this.forest.destroy();
       this.rain?.destroy();
+      this.atmosphere?.destroy();
+      this.bank?.destroy();
     });
     if (!webglTrial) drawFrame(0);
     this.catSprite.setVisible(!webglTrial || this.riverTrial());
@@ -136,6 +165,8 @@ class WorldScene extends Phaser.Scene {
   }
   private createWebGLLayers() {
     this.rain = new PhaserRain(this);
+    this.atmosphere = new PhaserRiverAtmosphere(this);
+    this.bank = new PhaserRiverBank(this);
     const river = () => this.riverTrial();
     const add = (
       key: string,
@@ -144,6 +175,7 @@ class WorldScene extends Phaser.Scene {
       visible = river,
       color = true,
       bounds?: { x: number; y: number; width: number; height: number },
+      revision?: () => unknown,
     ) => {
       const layer = new WebGLLayer(
         this,
@@ -153,6 +185,7 @@ class WorldScene extends Phaser.Scene {
         visible,
         color,
         bounds,
+        revision,
       );
       this.add.existing(layer);
       this.gpuLayers.push(layer);
@@ -164,8 +197,22 @@ class WorldScene extends Phaser.Scene {
       () => !river(),
       false,
     );
-    add("gpu-sky", 0, drawSky);
-    add("gpu-terrain", 0.05, () => drawTerrain(false, false));
+    const settlement = () =>
+      civilization.enabled && civilization.current.settlement > 0;
+    add(
+      "gpu-details",
+      0.05,
+      () => drawTerrainDetails(false, true),
+      () => river() && !settlement(),
+      true,
+      { x: 0, y: 290, width: W, height: H - 290 },
+    );
+    add(
+      "gpu-story-details",
+      0.05,
+      () => drawTerrainDetails(false, true),
+      () => river() && settlement(),
+    );
     add(
       "gpu-shadows",
       0.1,
@@ -193,7 +240,24 @@ class WorldScene extends Phaser.Scene {
       false,
       { x: 0, y: 200, width: W, height: 190 },
     );
-    add("gpu-foreground", 2, () => drawForeground(this.frameTime, true, false));
+    add(
+      "gpu-landing",
+      1.8,
+      () => landingEffects.draw(dayCycle.sample(game.elapsed).dark),
+      () => river() && landingEffects.count > 0,
+      true,
+      { x: 0, y: 290, width: 300, height: 160 },
+    );
+    add(
+      "gpu-foreground",
+      2,
+      () => drawForeground(this.frameTime, true, false, false),
+      river,
+      true,
+      undefined,
+      () =>
+        `${game.state}:${game.lives}:${civilization.enabled}:${game.transitionTime}:${civilization.endingTime}`,
+    );
   }
   private onKeyDown(event: KeyboardEvent) {
     if (event.target instanceof HTMLSelectElement || event.repeat) return;
@@ -220,6 +284,8 @@ class WorldScene extends Phaser.Scene {
     );
     this.catSprite.sync();
     this.rain?.sync(this.riverTrial(), dayCycle.sample(game.elapsed).dark);
+    this.atmosphere?.sync(this.riverTrial());
+    this.bank?.sync(this.riverTrial());
     this.catSprite.setVisible(!webglTrial || this.riverTrial());
     for (const layer of this.gpuLayers) layer.refresh();
   }

@@ -11,6 +11,7 @@ interface Bounds {
 }
 /** Transitional CPU-painted layer. Texture uploads are explicit and independently measurable. */
 export class WebGLLayer extends Phaser.GameObjects.Image {
+  private lastRevision: unknown = Symbol();
   private readonly buffer: HTMLCanvasElement;
   private readonly context: CanvasRenderingContext2D;
   private readonly canvasTexture: Phaser.Textures.CanvasTexture;
@@ -22,6 +23,7 @@ export class WebGLLayer extends Phaser.GameObjects.Image {
     private readonly show: () => boolean,
     worldColor = true,
     private readonly bounds: Bounds = { x: 0, y: 0, width: W, height: H },
+    private readonly revision?: () => unknown,
   ) {
     const buffer = document.createElement("canvas");
     buffer.width = bounds.width;
@@ -39,11 +41,14 @@ export class WebGLLayer extends Phaser.GameObjects.Image {
     const visible = this.show();
     this.setVisible(visible);
     if (!visible) return;
+    const revision = this.revision?.();
+    if (this.revision && revision === this.lastRevision) return;
     this.context.clearRect(0, 0, this.buffer.width, this.buffer.height);
     this.context.save();
     this.context.translate(-this.bounds.x, -this.bounds.y);
     withRenderTarget(this.context, this.draw);
     this.context.restore();
     this.canvasTexture.refresh();
+    this.lastRevision = revision;
   }
 }

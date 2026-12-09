@@ -2,21 +2,21 @@
 module.exports = async function measureWebGL(
   browser,
   url,
-  rainComparison = false,
+  riverComparison = false,
 ) {
   const results = [];
   for (const phase of [5, 9, 14])
-    for (const backend of rainComparison
+    for (const backend of riverComparison
       ? phase === 9
-        ? ["particles", "legacy-rain"]
-        : ["legacy-rain", "particles"]
+        ? ["native-river", "bridge-river"]
+        : ["bridge-river", "native-river"]
       : phase === 9
         ? ["webgl", "canvas"]
         : ["canvas", "webgl"]) {
       const page = await browser.newPage();
       try {
         await page.goto(
-          url + "/?renderer=" + (rainComparison ? "webgl" : backend),
+          url + "/?renderer=" + (riverComparison ? "webgl" : backend),
         );
         const result = await page.evaluate(
           async ({ phase, backend }) => {
@@ -26,23 +26,47 @@ module.exports = async function measureWebGL(
             const { civilization } = await import("/src/civilization.ts");
             await runtimeReady;
             civilization.enabled = false;
-            if (backend === "legacy-rain") {
+            if (backend === "bridge-river") {
               const scene = phaserGame.scene.getScene("world");
-              const { drawTerrain, drawForeground } =
+              const { drawSky, drawTerrain, drawForeground } =
                 await import("/src/game.ts");
-              // Restore the previous bridge callbacks in a fresh comparison page.
-              const terrain = scene.children.list.find(
-                (o) => o.texture?.key === "gpu-terrain",
+              const { WebGLLayer } = await import("/src/webgl-layer.ts");
+              // Previous published WebGL: same forest/cat/rain, three full Canvas bridges.
+              const atmosphereSync = scene.atmosphere.sync.bind(
+                scene.atmosphere,
               );
-              const foreground = scene.children.list.find(
-                (o) => o.texture?.key === "gpu-foreground",
-              );
-              terrain.draw = () => drawTerrain(false);
-              foreground.draw = () => drawForeground(scene.frameTime, true);
-              scene.rain.sync = () => {
-                for (const emitter of scene.rain.emitters)
-                  emitter.setVisible(false);
-              };
+              scene.atmosphere.sync = () => atmosphereSync(false);
+              const bankSync = scene.bank.sync.bind(scene.bank);
+              scene.bank.sync = () => bankSync(false);
+              for (const layer of scene.gpuLayers)
+                if (
+                  [
+                    "gpu-details",
+                    "gpu-story-details",
+                    "gpu-landing",
+                    "gpu-foreground",
+                  ].includes(layer.texture.key)
+                )
+                  layer.show = () => false;
+              for (const [key, depth, draw] of [
+                ["benchmark-sky", 0, drawSky],
+                ["benchmark-terrain", 0.05, () => drawTerrain(false, false)],
+                [
+                  "benchmark-foreground",
+                  2,
+                  () => drawForeground(scene.frameTime, true, false),
+                ],
+              ]) {
+                const layer = new WebGLLayer(
+                  scene,
+                  key,
+                  depth,
+                  draw,
+                  () => true,
+                );
+                scene.add.existing(layer);
+                scene.gpuLayers.push(layer);
+              }
             }
             const gl = phaserGame.renderer.gl;
             const debug = gl?.getExtension("WEBGL_debug_renderer_info");
@@ -114,7 +138,7 @@ module.exports = async function measureWebGL(
       }
     }
   console.log(
-    (rainComparison ? "Rain bridge/particles" : "WebGL/Canvas") +
+    (riverComparison ? "River bridge/native" : "WebGL/Canvas") +
       " real RAF diagnostic (no readback): " +
       JSON.stringify(results),
   );
