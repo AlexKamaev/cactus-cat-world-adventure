@@ -82,7 +82,7 @@ module.exports = async function checkPhaserRiverForest(browser, url) {
                     `riverForest${layer}`,
                     index * 135 + (index % 3) * 21,
                   ),
-                  expectedY = 380 - 25 - (2 - layer) * 8;
+                  expectedY = 380 - 25;
                 const matrix = image.getWorldTransformMatrix();
                 const point = matrix.transformPoint(0, 0);
                 maxAnchorError = Math.max(

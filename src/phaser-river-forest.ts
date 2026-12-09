@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { drawRiverTreeShape, riverTreeInfo } from "./river-trees";
+import { drawRiverTreeShape, riverTreeInfo, RIVER_TREE_GROUND_Y } from "./river-trees";
 import { withRenderTarget } from "./graphics";
 import { parallax } from "./parallax";
 import { wind } from "./wind";
@@ -279,7 +279,7 @@ export class PhaserRiverForest {
       : new ForestTextures(scene);
     for (let layer = 0; layer < 3; layer++) {
       const outer = scene.add
-        .container(0, G - 25 - (2 - layer) * 8)
+        .container(0, RIVER_TREE_GROUND_Y)
         .setDepth(0.01 + layer * 0.01)
         .setName(`river-forest-${layer}`);
       const inner = scene.add.container(0, 0);

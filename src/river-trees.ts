@@ -17,6 +17,8 @@ const foliage = [
   "#879854",
 ];
 const scales = [0.56, 0.78, 1];
+// Depth comes from scale, palette and parallax; every trunk meets the same bank.
+export const RIVER_TREE_GROUND_Y = G - 25;
 const dayColors = scales.flatMap((_, layer) =>
   foliage.map((color) => shade(color, "#a4c0ae", (2 - layer) * 0.17)),
 );
@@ -111,7 +113,7 @@ export function drawRiverTree(
     { seed } = tree;
   const lean = Math.sin(time * 0.55 + seed) * 1.2;
   c.save();
-  c.translate(x, G - 25 - (2 - layer) * 8);
+  c.translate(x, RIVER_TREE_GROUND_Y);
   c.scale(tree.scale, tree.scale);
   c.transform(1, 0, -wind.current.bend * 0.008, 1, 0, 0);
   drawRiverTreeShape(index, layer, dark, lean);
