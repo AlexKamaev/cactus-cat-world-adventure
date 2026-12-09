@@ -1,16 +1,26 @@
 {
   "version": 1,
-  "sourceHash": "30f7b370765443c3c8aa20ed2b5b8f08b8e747f47376a97649b3da1d48fc0b0d",
+  "sourceHash": "11e85448731a9584d63d58710f70b29a880b670bf2e37a4924341c5274199a44",
   "assets": {
     "heron": {
       "key": "river-life-heron",
-      "width": 112,
-      "height": 100,
-      "rootX": 56,
-      "rootY": 78,
-      "count": 9,
-      "png": "generated/river-life/heron-bb4f257dd750.png",
-      "json": "generated/river-life/heron-c178936942ae.json"
+      "width": 128,
+      "height": 128,
+      "rootX": 64,
+      "rootY": 80,
+      "count": 13,
+      "png": "generated/river-life/heron-7b51473eaf5f.png",
+      "json": "generated/river-life/heron-9ee5cb9f93fa.json"
+    },
+    "frog": {
+      "key": "river-life-frog",
+      "width": 52,
+      "height": 32,
+      "rootX": 26,
+      "rootY": 16,
+      "count": 12,
+      "png": "generated/river-life/frog-610eadcdce5a.png",
+      "json": "generated/river-life/frog-0ace8d1a1add.json"
     },
     "duck": {
       "key": "river-life-duck",
@@ -182,16 +192,6 @@
       "png": "generated/river-life/mosquito-9d8aa70b153d.png",
       "json": "generated/river-life/mosquito-16a23fc6e3c5.json"
     },
-    "frog": {
-      "key": "river-life-frog",
-      "width": 44,
-      "height": 28,
-      "rootX": 22,
-      "rootY": 14,
-      "count": 4,
-      "png": "generated/river-life/frog-c1d1a1ccceb8.png",
-      "json": "generated/river-life/frog-f3f22a96ca8c.json"
-    },
     "frog-shadow": {
       "key": "river-life-frog-shadow",
       "width": 24,
@@ -204,8 +204,10 @@
     }
   },
   "files": {
-    "heron-bb4f257dd750.png": "bb4f257dd750cfecd1fa9c16e74c636f3ec2ad18e8f49e25741a5c6c9c4517db",
-    "heron-c178936942ae.json": "c178936942ae888de7102e043d1a8abc8d50c38e90d7b3d5286329787a565046",
+    "heron-7b51473eaf5f.png": "7b51473eaf5f845e2ace4714f37da3416f6a5dd1a75f33fa7a0a2e1692542f78",
+    "heron-9ee5cb9f93fa.json": "9ee5cb9f93fa2492fbae8e2c709f04bb588553affe1f0e3808a1e28f3912e97b",
+    "frog-610eadcdce5a.png": "610eadcdce5a903e6675e1ec11b5844a525ac5b15d1b315282a70cfab5b7aad0",
+    "frog-0ace8d1a1add.json": "0ace8d1a1add89a3b48dc2d73b37490ee9ab1d8a86343c4f51a8c1bbfb8239b9",
     "duck-d6c6578dfadb.png": "d6c6578dfadbf76127769c6162bcbb6d560266f33df19fe562713b7e9ccf4f54",
     "duck-56182239d07d.json": "56182239d07d8b2c3015181ae32aad3381a786a79503872a4137adec4a5e06a5",
     "firefly-9b25e8defdc6.png": "9b25e8defdc638815b6b93ec854ab861c0392970e9beb190cbb24c4f8b3e92a9",
@@ -240,8 +242,6 @@
     "splash-a4d905b6f20a.json": "a4d905b6f20ad5a194b05cc12c5c25052801a34c43a355ca4affa53d90089dc2",
     "mosquito-9d8aa70b153d.png": "9d8aa70b153dc985bf20490894ebd1afdd031c60d4bd6acd92a7a6c54fcc0b67",
     "mosquito-16a23fc6e3c5.json": "16a23fc6e3c5c9bef92c3405e254011b16c3eca0effa7bb82cceb84e54f83876",
-    "frog-c1d1a1ccceb8.png": "c1d1a1ccceb86a87608dfeea7cc884654220905174ff6ec5b464fe6c9ef7bde8",
-    "frog-f3f22a96ca8c.json": "f3f22a96ca8c56e70f58be24d5bd6a669d0c97bc8673941cdeb7b47936481b9d",
     "frog-shadow-aadfa853ff4f.png": "aadfa853ff4fd48a0c9bf999b1cb0f49c0a4ddf8144c83aa306434efc2476494",
     "frog-shadow-73c792dba91a.json": "73c792dba91a9da2f10581e442fa1101d46bd9703cf60ddfe56d01c394e01ab8"
   }

@@ -2,13 +2,23 @@
 export const riverLifeAtlases = {
   "heron": {
     "key": "river-life-heron",
-    "width": 112,
-    "height": 100,
-    "rootX": 56,
-    "rootY": 78,
-    "count": 9,
-    "png": "generated/river-life/heron-bb4f257dd750.png",
-    "json": "generated/river-life/heron-c178936942ae.json"
+    "width": 128,
+    "height": 128,
+    "rootX": 64,
+    "rootY": 80,
+    "count": 13,
+    "png": "generated/river-life/heron-7b51473eaf5f.png",
+    "json": "generated/river-life/heron-9ee5cb9f93fa.json"
+  },
+  "frog": {
+    "key": "river-life-frog",
+    "width": 52,
+    "height": 32,
+    "rootX": 26,
+    "rootY": 16,
+    "count": 12,
+    "png": "generated/river-life/frog-610eadcdce5a.png",
+    "json": "generated/river-life/frog-0ace8d1a1add.json"
   },
   "duck": {
     "key": "river-life-duck",
@@ -179,16 +189,6 @@ export const riverLifeAtlases = {
     "count": 1,
     "png": "generated/river-life/mosquito-9d8aa70b153d.png",
     "json": "generated/river-life/mosquito-16a23fc6e3c5.json"
-  },
-  "frog": {
-    "key": "river-life-frog",
-    "width": 44,
-    "height": 28,
-    "rootX": 22,
-    "rootY": 14,
-    "count": 4,
-    "png": "generated/river-life/frog-c1d1a1ccceb8.png",
-    "json": "generated/river-life/frog-f3f22a96ca8c.json"
   },
   "frog-shadow": {
     "key": "river-life-frog-shadow",
