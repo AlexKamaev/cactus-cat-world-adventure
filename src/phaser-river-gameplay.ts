@@ -6,8 +6,6 @@ import { landingEffects } from "./landing-effects";
 import { dayCycle } from "./day-cycle";
 import { WORLD_PIPELINE } from "./world-palette";
 import { RIVER_ART_REVISION } from "./river-art-style";
-import { withRenderTarget } from "./graphics";
-import { drawCollectibleFish } from "./collectible-fish-art";
 const collectibleVersion: { key: string; artRevision?: number } =
   riverLifeAtlases.collectible;
 
@@ -37,22 +35,8 @@ export class PhaserRiverGameplay {
   private readonly grains: Array<{ circle: Particle; snowLine: Particle }> = [];
   private readonly emitter: Phaser.GameObjects.Particles.ParticleEmitter;
   constructor(private readonly scene: Phaser.Scene) {
-    if (!scene.textures.exists(collectibleVersion.key)) {
-      const source = document.createElement("canvas");
-      source.width = 128;
-      source.height = 128;
-      const ctx = source.getContext("2d")!;
-      for (let row = 0; row < 2; row++) {
-        ctx.save();
-        ctx.scale(2, 2);
-        ctx.translate(24, 16 + row * 32);
-        withRenderTarget(ctx, () => drawCollectibleFish(true));
-        ctx.restore();
-      }
-      scene.textures
-        .addCanvas(collectibleVersion.key, source)!
-        .add("0", 0, 0, 0, 128, 64);
-    }
+    if (!scene.textures.exists(collectibleVersion.key))
+      throw new Error("Missing generated collectible fish");
     this.emitter = scene.add
       .particles(0, 0, riverLifeAtlases["landing-grain"].key, {
         frame: "0",

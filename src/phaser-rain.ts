@@ -3,7 +3,7 @@ import { weather, rainPosition } from "./weather";
 import { game } from "./state";
 import { WORLD_PIPELINE } from "./world-palette";
 
-const TEXTURE = "weather-rain-streak";
+const TEXTURE = "river-atmosphere-rain";
 
 /** Fixed particle pool: shared weather math owns motion, Phaser owns rendering. */
 export class PhaserRain {
@@ -14,18 +14,8 @@ export class PhaserRain {
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
-    const source = document.createElement("canvas");
-    source.width = 8;
-    source.height = 128;
-    const ctx = source.getContext("2d")!;
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 4;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(4, 4);
-    ctx.lineTo(4, 124);
-    ctx.stroke();
-    scene.textures.addCanvas(TEXTURE, source);
+    if (!scene.textures.exists(TEXTURE))
+      throw new Error("Missing generated rain texture");
     this.emitters = [0.06, 1.9].map((depth, index) =>
       scene.add
         .particles(0, 0, TEXTURE, {

@@ -2,6 +2,7 @@
 import { withRenderTarget, ellipse, circle, line } from "./graphics";
 import { drawCollectibleFish } from "./collectible-fish-art";
 import { generateRiverVisitorAtlases } from "./river-visitors-art";
+import { generateRiverSceneAtlases } from "./river-scene-art";
 import { RIVER_ART_REVISION } from "./river-art-style";
 import {
   drawRiverCrocodile,
@@ -72,6 +73,7 @@ function atlas(
 export function generateRiverLifeAtlases() {
   return [
     ...generateRiverVisitorAtlases(),
+    ...generateRiverSceneAtlases(),
     atlas("collectible", 64, 32, 24, 16, 1, 1, 2, () =>
       drawCollectibleFish(true),
     ),

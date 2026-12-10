@@ -1,17 +1,9 @@
 import Phaser from "phaser";
-import {
-  drawRiverCabin,
-  drawRiverLily,
-  drawRiverReeds,
-  RIVER_REED_COUNT,
-  RIVER_REED_SPACING,
-  drawRiverGrassBlade,
-  riverGrassSway,
-} from "./river";
-import { withRenderTarget, mod, shade } from "./graphics";
+import { RIVER_REED_COUNT, RIVER_REED_SPACING, riverGrassSway } from "./river";
+import { mod } from "./graphics";
 import { RIVER_LIGHT_PIPELINE } from "./river-light-pipeline";
 import { REED_PIPELINE } from "./river-reed-pipeline";
-import { bendForGust, wind } from "./wind";
+import { wind } from "./wind";
 import { game } from "./state";
 import { G, W } from "./config";
 import { parallax } from "./parallax";
@@ -31,27 +23,13 @@ export class PhaserRiverBank {
   private readonly patches: Phaser.GameObjects.Image[];
 
   constructor(private readonly scene: Phaser.Scene) {
-    const cabin = this.atlas("cabins", 168, 128, 2, 2, (index, dark, c) => {
-      c.translate(16, 118 - (G - 29));
-      withRenderTarget(c, () => drawRiverCabin(0, dark, index));
-    });
+    const cabin = "river-bank-cabins";
     this.cabins = [0, 1].map((i) => this.image(cabin, i, RIVER_LAYERS.huts));
-    const bank = this.atlas("edge", 2, 13, 1, 1, (_, dark, c) => {
-      c.fillStyle = shade("#7a9958", "#3f5b54", dark);
-      c.fillRect(0, 0, 2, 13);
-    });
+    const bank = "river-bank-edge";
     this.image(bank, 0, RIVER_LAYERS.bank)
       .setPosition(0, G - 28)
       .setDisplaySize(W, 13);
-    const lily = this.atlas("lilies", 36, 24, 18, 6, (index, dark, c) => {
-      c.translate(17, 13);
-      // Six opening poses for each of pink, white and plain leaves.
-      const variant = Math.floor(index / 6),
-        opening = (index % 6) / 5;
-      withRenderTarget(c, () =>
-        drawRiverLily(dark, variant === 0 ? 0 : variant === 1 ? 3 : 1, opening),
-      );
-    });
+    const lily = "river-bank-lilies";
     this.lilies = Array.from({ length: 10 }, (_, i) =>
       this.image(
         lily,
@@ -59,51 +37,19 @@ export class PhaserRiverBank {
         RIVER_LAYERS.surface,
       ),
     );
-    const reed = this.atlas("reeds", 80, 72, 192, 16, (index, dark, c) => {
-      const variant = Math.floor(index / 48),
-        gust = 0.5 + Math.floor((index % 48) / 16),
-        phase = index % 16;
-      c.translate(24, 68 - (G - 19));
-      withRenderTarget(c, () =>
-        drawRiverReeds(
-          0,
-          dark,
-          variant,
-          (phase * Math.PI * 2) / 16,
-          gust,
-          bendForGust(gust),
-        ),
-      );
-    });
+    const reed = "river-bank-reeds";
     this.reeds = Array.from({ length: RIVER_REED_COUNT }, () =>
       this.image(reed, 0, RIVER_LAYERS.reeds).setPipeline(REED_PIPELINE),
     );
-    const strip = this.atlas("strip", 2, 16, 1, 1, (_, dark, c) => {
-      c.fillStyle = shade("#577943", "#304b41", dark);
-      c.fillRect(0, 0, 2, 13);
-      c.fillStyle = shade("#776c47", "#424e49", dark);
-      c.fillRect(0, 11, 2, 5);
-      c.fillStyle = shade("#6c9848", "#365849", dark);
-      c.fillRect(0, 0, 2, 4);
-    });
+    const strip = "river-bank-strip";
     this.image(strip, 0, RIVER_LAYERS.path)
       .setPosition(0, G)
       .setDisplaySize(W, 16);
-    const grass = this.atlas("grass", 24, 18, 390, 26, (index, dark, c) => {
-      const variant = Math.floor(index / 65),
-        sway = -4 + (index % 65) / 8;
-      c.translate(12, 12);
-      withRenderTarget(c, () => drawRiverGrassBlade(variant, dark, sway));
-    });
+    const grass = "river-bank-grass";
     this.grass = Array.from({ length: 46 }, () =>
       this.image(grass, 0, RIVER_LAYERS.grass),
     );
-    const patch = this.atlas("patch", 12, 4, 1, 1, (_, dark, c) => {
-      c.fillStyle = shade("#91b962", "#537664", dark);
-      c.beginPath();
-      c.ellipse(6, 2, 4, 1, 0, 0, Math.PI * 2);
-      c.fill();
-    });
+    const patch = "river-bank-patch";
     this.patches = Array.from({ length: 12 }, () =>
       this.image(patch, 0, RIVER_LAYERS.grassPatches),
     );
@@ -116,47 +62,6 @@ export class PhaserRiverBank {
     ] as const)
       for (const image of pool)
         image.setScrollFactor(parallax.layer(layer).rate, 0);
-  }
-  private atlas(
-    name: string,
-    width: number,
-    height: number,
-    count: number,
-    columns: number,
-    draw: (index: number, dark: number, c: CanvasRenderingContext2D) => void,
-  ) {
-    const key = `river-bank-${name}`,
-      rows = Math.ceil(count / columns);
-    const source = document.createElement("canvas");
-    source.width = width * columns;
-    source.height = height * rows * 2;
-    const c = source.getContext("2d")!;
-    for (let dark = 0; dark <= 1; dark++)
-      for (let i = 0; i < count; i++) {
-        c.save();
-        c.translate(
-          (i % columns) * width,
-          (Math.floor(i / columns) + dark * rows) * height,
-        );
-        c.beginPath();
-        c.rect(0, 0, width, height);
-        c.clip();
-        draw(i, dark, c);
-        c.restore();
-      }
-    const texture = this.scene.textures.addCanvas(key, source);
-    if (!texture) throw new Error("Cannot create river bank atlas");
-    for (let i = 0; i < count; i++)
-      texture.add(
-        i,
-        0,
-        (i % columns) * width,
-        Math.floor(i / columns) * height,
-        width,
-        height,
-      );
-    this.keys.push(key);
-    return key;
   }
   private image(key: string, frame: number, depth: number) {
     const image = this.scene.add

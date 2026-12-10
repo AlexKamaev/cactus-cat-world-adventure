@@ -1,7 +1,7 @@
 import { G, W, H } from "./config";
 import { c, mod, createLinearGradientCache } from "./graphics";
 
-const explosions = Array.from({ length: 8 }, (_, frame) => {
+export const storyExplosions = Array.from({ length: 8 }, (_, frame) => {
   const image = document.createElement("canvas");
   image.width = 128;
   image.height = 160;
@@ -34,7 +34,11 @@ export function drawWarExplosions(time: number) {
   for (let i = 0; i < 4; i++) {
     const phase = mod(time * 0.35 + i * 0.24, 1);
     c.globalAlpha = Math.sin(phase * Math.PI) * 0.9;
-    c.drawImage(explosions[Math.floor(phase * 8) % 8], 225 + i * 211, G - 160);
+    c.drawImage(
+      storyExplosions[Math.floor(phase * 8) % 8],
+      225 + i * 211,
+      G - 160,
+    );
   }
   c.restore();
 }

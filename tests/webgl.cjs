@@ -222,33 +222,4 @@ module.exports = async function checkWebGL(browser, url) {
   } finally {
     await mobile.close();
   }
-  const fallback = await browser.newPage();
-  try {
-    await fallback.addInitScript(() => {
-      const getContext = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
-        if (
-          type === "webgl" ||
-          type === "webgl2" ||
-          type === "experimental-webgl"
-        )
-          return null;
-        return getContext.call(this, type, ...args);
-      };
-    });
-    await fallback.goto(url + "/?renderer=webgl");
-    const renderer = await fallback.evaluate(async () => {
-      const { phaserGame, runtimeReady } =
-        await import("/src/phaser-runtime.ts");
-      await runtimeReady;
-      return phaserGame.renderer.type;
-    });
-    assert.equal(
-      renderer,
-      1,
-      "Canvas fallback works when WebGL is unavailable",
-    );
-  } finally {
-    await fallback.close();
-  }
 };

@@ -327,6 +327,7 @@ server.stderr.on("data", (chunk) => {
     await require("./river-animation.cjs")(browser, url);
     await require("./river-crocodile-spacing.cjs")(browser, url);
     await require("./river-layer-order.cjs")(browser, url);
+    await require("./river-native-rendering.cjs")(browser, url);
     await require("./river-occlusion.cjs")(browser, url);
     await require("./river-forest-cache.cjs")(browser, url);
     await require("./phaser-river-gameplay.cjs")(browser, url);

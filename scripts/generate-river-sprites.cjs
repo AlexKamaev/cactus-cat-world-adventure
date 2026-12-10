@@ -36,6 +36,17 @@ const inputs = trees
         "src/river-art-style.ts",
         "src/river-visitors-art.ts",
         "src/river-life-atlas-generator.ts",
+        "src/river-scene-art.ts",
+        "src/river.ts",
+        "src/obstacles.ts",
+        "src/day-cycle.ts",
+        "src/weather.ts",
+        "src/cloud-shadows.ts",
+        "src/story-scenery.ts",
+        "src/story-architecture.ts",
+        "src/story-finale.ts",
+        "src/smoke-sprite.ts",
+        "src/wind.ts",
         "src/graphics.ts",
         "src/config.ts",
         "scripts/generate-river-sprites.cjs",
@@ -144,6 +155,9 @@ async function generate() {
       files[jsonName] = jsonHash;
       assets[atlas.name] = {
         key: atlas.key,
+        ...(atlas.artRevision === undefined
+          ? {}
+          : { artRevision: atlas.artRevision }),
         width: atlas.width,
         height: atlas.height,
         rootX: atlas.rootX,

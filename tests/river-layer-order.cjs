@@ -116,10 +116,7 @@ module.exports = async function checkRiverLayerOrder(browser, url) {
           rows,
         };
       });
-      assert.equal(
-        result.renderer,
-        renderer === "default" ? "webgl" : "canvas",
-      );
+      assert.equal(result.renderer, "webgl");
       for (const row of result.rows) {
         assert.ok(row.order, `Incorrect painter order: ${JSON.stringify(row)}`);
         assert.ok(
@@ -132,28 +129,7 @@ module.exports = async function checkRiverLayerOrder(browser, url) {
       await page.close();
     }
   }
-  const fallback = await browser.newPage();
-  try {
-    await fallback.addInitScript(() => {
-      const original = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
-        return String(type).includes("webgl")
-          ? null
-          : original.call(this, type, ...args);
-      };
-    });
-    await fallback.goto(url);
-    await fallback.waitForFunction(
-      () => document.querySelector("#game").dataset.renderer,
-    );
-    assert.equal(
-      await fallback.locator("#game").getAttribute("data-renderer"),
-      "canvas",
-    );
-  } finally {
-    await fallback.close();
-  }
   console.log(
-    "PASS: river layer order, Phaser camera parallax at 3 distances, default WebGL and Canvas fallback",
+    "PASS: river layer order, Phaser camera parallax at 3 distances, WebGL even with a legacy Canvas URL",
   );
 };

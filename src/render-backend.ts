@@ -1,6 +1,5 @@
-/** WebGL by default; ?renderer=canvas explicitly selects the compatibility renderer. */
-export const webglRequested =
-  new URLSearchParams(location.search).get("renderer") !== "canvas";
+/** Native scenes require WebGL; artwork tools still use offscreen Canvas. */
+export const webglRequested = true;
 function available() {
   if (!webglRequested) return false;
   try {

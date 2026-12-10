@@ -38,6 +38,13 @@ module.exports = async function checkRiverForestCache(browser, url) {
         fishSpawn: 1e6,
       });
       const scene = runtime.scene.getScene("world");
+      const view0 = parallax.sample(game.elapsed, game.distance);
+      let expectedTrees = 0;
+      for (let layer = 0; layer < 3; layer++)
+        for (let i = 0; i < 24; i++) {
+          const x = view0.x(`riverForest${layer}`, i * 135 + (i % 3) * 21);
+          if (x >= -120 && x <= 1080) expectedTrees++;
+        }
       let images = [];
       for (let i = 0; i < 80; i++) {
         runtime.step(0, 0);
@@ -45,7 +52,7 @@ module.exports = async function checkRiverForestCache(browser, url) {
           layer.trees.filter((image) => image?.visible),
         );
         if (
-          images.length &&
+          images.length === expectedTrees &&
           images.every(
             (image) =>
               image.texture.source[0].image instanceof HTMLImageElement,

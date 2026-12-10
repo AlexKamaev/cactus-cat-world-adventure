@@ -33,7 +33,8 @@ export class WorldPalette
         common +
         `
 void main(){vec4 texture;%forloop%
-vec4 color=texture*vec4(outTint.bgr*outTint.a,outTint.a);
+vec4 tint=vec4(outTint.bgr*outTint.a,outTint.a);
+vec4 color=outTintEffect==2.0?tint:texture*tint;
 gl_FragColor=palette(color);}`,
     });
   }

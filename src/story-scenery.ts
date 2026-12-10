@@ -83,18 +83,18 @@ function bake(kind: Landmark) {
   }
   return image;
 }
-const landmarks: Record<Landmark, HTMLCanvasElement> = {
+export const storyLandmarks: Record<Landmark, HTMLCanvasElement> = {
   village: bake("village"),
   factory: bake("factory"),
   oil: bake("oil"),
   ruin: bake("ruin"),
   bunker: bake("bunker"),
 };
-// Cache the large haze once; all plume animation reuses the shared smoke mask.
-const haze = document.createElement("canvas");
-haze.width = 2;
-haze.height = H;
-const hx = haze.getContext("2d")!;
+// Cache the large storyHaze once; all plume animation reuses the shared smoke mask.
+export const storyHaze = document.createElement("canvas");
+storyHaze.width = 2;
+storyHaze.height = H;
+const hx = storyHaze.getContext("2d")!;
 const gradient = hx.createLinearGradient(0, 0, 0, H);
 gradient.addColorStop(0, "#6d665500");
 gradient.addColorStop(0.45, "#77715dc0");
@@ -135,14 +135,17 @@ export function drawCivilization(
           ? storyBuilding("modern", i)
           : era.chapter === 4 && i % 2 === 0
             ? storyBuilding("skyscraper", i)
-            : landmarks[kind];
+            : storyLandmarks[kind];
     c.globalAlpha = era.settlement * (1 - dark * 0.25);
     const scale = world === 2 ? 1 : 0.72;
     c.drawImage(image, x, G - 220 * scale, 300 * scale, 220 * scale);
     if (era.ancientRuins && i % 3 === 1) {
       c.drawImage(storyBuilding("ancient", i), x + 210, G - 110, 150, 110);
     }
-    if ((kind === "factory" || kind === "ruin") && image === landmarks[kind]) {
+    if (
+      (kind === "factory" || kind === "ruin") &&
+      image === storyLandmarks[kind]
+    ) {
       for (let j = 0; j < 9; j++) {
         const rise = mod(time * 0.15 + j / 9 + i * 0.31, 1);
         const size = 40 + rise * 155;
@@ -159,7 +162,7 @@ export function drawCivilization(
   }
   if (era.pollution > 0) {
     c.globalAlpha = era.pollution * 0.53;
-    c.drawImage(haze, 0, 0, W, H);
+    c.drawImage(storyHaze, 0, 0, W, H);
     // Discarded barrels, rubbish and lifeless trees accumulate beside the route.
     for (let i = 0; i < 8; i++) {
       const x = mod(i * 209 - distance * 0.45, 1672) - 80;

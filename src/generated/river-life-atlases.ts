@@ -2,6 +2,7 @@
 export const riverLifeAtlases = {
   "heron": {
     "key": "river-life-heron",
+    "artRevision": 2,
     "width": 128,
     "height": 128,
     "rootX": 64,
@@ -12,6 +13,7 @@ export const riverLifeAtlases = {
   },
   "frog": {
     "key": "river-life-frog",
+    "artRevision": 2,
     "width": 52,
     "height": 32,
     "rootX": 26,
@@ -22,6 +24,7 @@ export const riverLifeAtlases = {
   },
   "duck": {
     "key": "river-life-duck",
+    "artRevision": 2,
     "width": 68,
     "height": 42,
     "rootX": 34,
@@ -32,6 +35,7 @@ export const riverLifeAtlases = {
   },
   "firefly": {
     "key": "river-life-firefly",
+    "artRevision": 2,
     "width": 24,
     "height": 24,
     "rootX": 12,
@@ -42,6 +46,7 @@ export const riverLifeAtlases = {
   },
   "underwater": {
     "key": "river-life-underwater",
+    "artRevision": 2,
     "width": 48,
     "height": 20,
     "rootX": 24,
@@ -52,6 +57,7 @@ export const riverLifeAtlases = {
   },
   "debris": {
     "key": "river-life-debris",
+    "artRevision": 2,
     "width": 48,
     "height": 24,
     "rootX": 24,
@@ -62,6 +68,7 @@ export const riverLifeAtlases = {
   },
   "skater": {
     "key": "river-life-skater",
+    "artRevision": 2,
     "width": 64,
     "height": 24,
     "rootX": 32,
@@ -72,6 +79,7 @@ export const riverLifeAtlases = {
   },
   "mist": {
     "key": "river-life-mist",
+    "artRevision": 2,
     "width": 480,
     "height": 80,
     "rootX": 240,
@@ -82,6 +90,7 @@ export const riverLifeAtlases = {
   },
   "kingfisher": {
     "key": "river-life-kingfisher",
+    "artRevision": 2,
     "width": 72,
     "height": 60,
     "rootX": 36,
@@ -92,6 +101,7 @@ export const riverLifeAtlases = {
   },
   "kingfisher-perch": {
     "key": "river-life-kingfisher-perch",
+    "artRevision": 2,
     "width": 128,
     "height": 128,
     "rootX": 64,
@@ -102,6 +112,7 @@ export const riverLifeAtlases = {
   },
   "turtle-log": {
     "key": "river-life-turtle-log",
+    "artRevision": 2,
     "width": 112,
     "height": 42,
     "rootX": 56,
@@ -110,8 +121,929 @@ export const riverLifeAtlases = {
     "png": "generated/river-life/turtle-log-f074890a00a6.png",
     "json": "generated/river-life/turtle-log-41b4121bd08b.json"
   },
+  "river-bank-cabins": {
+    "key": "river-bank-cabins",
+    "width": 168,
+    "height": 128,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 2,
+    "png": "generated/river-life/river-bank-cabins-9bc706ceaf6a.png",
+    "json": "generated/river-life/river-bank-cabins-489b995d118c.json"
+  },
+  "river-bank-edge": {
+    "key": "river-bank-edge",
+    "width": 2,
+    "height": 13,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-edge-bd52c9a3f442.png",
+    "json": "generated/river-life/river-bank-edge-4d66a91dca4e.json"
+  },
+  "river-bank-lilies": {
+    "key": "river-bank-lilies",
+    "width": 36,
+    "height": 24,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 18,
+    "png": "generated/river-life/river-bank-lilies-1abde4024eaa.png",
+    "json": "generated/river-life/river-bank-lilies-c7e1c3e4446f.json"
+  },
+  "river-bank-reeds": {
+    "key": "river-bank-reeds",
+    "width": 80,
+    "height": 72,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 192,
+    "png": "generated/river-life/river-bank-reeds-07d9d2f10db0.png",
+    "json": "generated/river-life/river-bank-reeds-e93e913e3a05.json"
+  },
+  "river-bank-strip": {
+    "key": "river-bank-strip",
+    "width": 2,
+    "height": 16,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-strip-3783a88cbe0f.png",
+    "json": "generated/river-life/river-bank-strip-92310d8f1288.json"
+  },
+  "river-bank-grass": {
+    "key": "river-bank-grass",
+    "width": 24,
+    "height": 18,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 390,
+    "png": "generated/river-life/river-bank-grass-da74827396ce.png",
+    "json": "generated/river-life/river-bank-grass-55ea57b022f8.json"
+  },
+  "river-bank-patch": {
+    "key": "river-bank-patch",
+    "width": 12,
+    "height": 4,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-patch-1144e8d598c6.png",
+    "json": "generated/river-life/river-bank-patch-53edccc1c1bb.json"
+  },
+  "river-atmosphere-white": {
+    "key": "river-atmosphere-white",
+    "width": 2,
+    "height": 2,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-white-32e418d74059.png",
+    "json": "generated/river-life/river-atmosphere-white-130bd4860701.json"
+  },
+  "river-atmosphere-sun": {
+    "key": "river-atmosphere-sun",
+    "width": 268,
+    "height": 268,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-sun-c27e9adb4e94.png",
+    "json": "generated/river-life/river-atmosphere-sun-fc4b12bc06e1.json"
+  },
+  "river-atmosphere-moon": {
+    "key": "river-atmosphere-moon",
+    "width": 120,
+    "height": 120,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-moon-29eadd781a46.png",
+    "json": "generated/river-life/river-atmosphere-moon-2c15607e175c.json"
+  },
+  "river-atmosphere-stars": {
+    "key": "river-atmosphere-stars",
+    "width": 160,
+    "height": 128,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-stars-378fd9d66b44.png",
+    "json": "generated/river-life/river-atmosphere-stars-fd0a104c4ab4.json"
+  },
+  "river-atmosphere-meteor": {
+    "key": "river-atmosphere-meteor",
+    "width": 220,
+    "height": 120,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-meteor-6457ab51773e.png",
+    "json": "generated/river-life/river-atmosphere-meteor-056619ea344d.json"
+  },
+  "river-atmosphere-cloud": {
+    "key": "river-atmosphere-cloud",
+    "width": 460,
+    "height": 920,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-cloud-9539560ab9e3.png",
+    "json": "generated/river-life/river-atmosphere-cloud-19d11f5836b1.json"
+  },
+  "river-atmosphere-rings": {
+    "key": "river-atmosphere-rings",
+    "width": 704,
+    "height": 504,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-rings-e6a824368cd1.png",
+    "json": "generated/river-life/river-atmosphere-rings-37f4cab0e2a8.json"
+  },
+  "river-atmosphere-shadow": {
+    "key": "river-atmosphere-shadow",
+    "width": 384,
+    "height": 192,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-shadow-6547f261a78d.png",
+    "json": "generated/river-life/river-atmosphere-shadow-e9eb1659d99a.json"
+  },
+  "river-story-haze": {
+    "key": "river-story-haze",
+    "width": 2,
+    "height": 480,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-story-haze-07224e729780.png",
+    "json": "generated/river-life/river-story-haze-6ba6f7eaab19.json"
+  },
+  "river-story-smoke": {
+    "key": "river-story-smoke",
+    "width": 96,
+    "height": 96,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-story-smoke-3986481c1616.png",
+    "json": "generated/river-life/river-story-smoke-e5ad2a6673c4.json"
+  },
+  "river-story-village": {
+    "key": "river-story-village",
+    "width": 300,
+    "height": 220,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-story-village-1aac9bfb0e58.png",
+    "json": "generated/river-life/river-story-village-4e6ddecb5c35.json"
+  },
+  "river-story-factory": {
+    "key": "river-story-factory",
+    "width": 300,
+    "height": 220,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-story-factory-d83044dffe46.png",
+    "json": "generated/river-life/river-story-factory-4e6ddecb5c35.json"
+  },
+  "river-story-oil": {
+    "key": "river-story-oil",
+    "width": 300,
+    "height": 220,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-story-oil-c8286657722c.png",
+    "json": "generated/river-life/river-story-oil-4e6ddecb5c35.json"
+  },
+  "river-story-ruin": {
+    "key": "river-story-ruin",
+    "width": 300,
+    "height": 220,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-story-ruin-49ef5e89618f.png",
+    "json": "generated/river-life/river-story-ruin-4e6ddecb5c35.json"
+  },
+  "river-story-bunker": {
+    "key": "river-story-bunker",
+    "width": 300,
+    "height": 220,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-story-bunker-d53be6d17514.png",
+    "json": "generated/river-life/river-story-bunker-4e6ddecb5c35.json"
+  },
+  "river-story-renaissance-0": {
+    "key": "river-story-renaissance-0",
+    "width": 300,
+    "height": 220,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-story-renaissance-0-16104920a2b6.png",
+    "json": "generated/river-life/river-story-renaissance-0-4e6ddecb5c35.json"
+  },
+  "river-story-renaissance-1": {
+    "key": "river-story-renaissance-1",
+    "width": 300,
+    "height": 220,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-story-renaissance-1-879fccbfb3c7.png",
+    "json": "generated/river-life/river-story-renaissance-1-4e6ddecb5c35.json"
+  },
+  "river-story-renaissance-2": {
+    "key": "river-story-renaissance-2",
+    "width": 300,
+    "height": 220,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-story-renaissance-2-d4ac2fb38ff6.png",
+    "json": "generated/river-life/river-story-renaissance-2-4e6ddecb5c35.json"
+  },
+  "river-story-modern-0": {
+    "key": "river-story-modern-0",
+    "width": 300,
+    "height": 220,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-story-modern-0-b78a78470797.png",
+    "json": "generated/river-life/river-story-modern-0-4e6ddecb5c35.json"
+  },
+  "river-story-modern-1": {
+    "key": "river-story-modern-1",
+    "width": 300,
+    "height": 220,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-story-modern-1-2d579cbc5686.png",
+    "json": "generated/river-life/river-story-modern-1-4e6ddecb5c35.json"
+  },
+  "river-story-modern-2": {
+    "key": "river-story-modern-2",
+    "width": 300,
+    "height": 220,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-story-modern-2-cb6830c07358.png",
+    "json": "generated/river-life/river-story-modern-2-4e6ddecb5c35.json"
+  },
+  "river-story-skyscraper-0": {
+    "key": "river-story-skyscraper-0",
+    "width": 300,
+    "height": 220,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-story-skyscraper-0-8a125d055797.png",
+    "json": "generated/river-life/river-story-skyscraper-0-4e6ddecb5c35.json"
+  },
+  "river-story-skyscraper-1": {
+    "key": "river-story-skyscraper-1",
+    "width": 300,
+    "height": 220,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-story-skyscraper-1-d5198815815a.png",
+    "json": "generated/river-life/river-story-skyscraper-1-4e6ddecb5c35.json"
+  },
+  "river-story-skyscraper-2": {
+    "key": "river-story-skyscraper-2",
+    "width": 300,
+    "height": 220,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-story-skyscraper-2-2841ac633546.png",
+    "json": "generated/river-life/river-story-skyscraper-2-4e6ddecb5c35.json"
+  },
+  "river-story-ancient-0": {
+    "key": "river-story-ancient-0",
+    "width": 300,
+    "height": 220,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-story-ancient-0-9ffe0273222a.png",
+    "json": "generated/river-life/river-story-ancient-0-4e6ddecb5c35.json"
+  },
+  "river-explosion-0": {
+    "key": "river-explosion-0",
+    "width": 128,
+    "height": 160,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-explosion-0-2491131af6a4.png",
+    "json": "generated/river-life/river-explosion-0-2860cf8f5fd4.json"
+  },
+  "river-explosion-1": {
+    "key": "river-explosion-1",
+    "width": 128,
+    "height": 160,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-explosion-1-7f4cdf7548dd.png",
+    "json": "generated/river-life/river-explosion-1-2860cf8f5fd4.json"
+  },
+  "river-explosion-2": {
+    "key": "river-explosion-2",
+    "width": 128,
+    "height": 160,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-explosion-2-e6b824d4c276.png",
+    "json": "generated/river-life/river-explosion-2-2860cf8f5fd4.json"
+  },
+  "river-explosion-3": {
+    "key": "river-explosion-3",
+    "width": 128,
+    "height": 160,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-explosion-3-1b8ab8a3e3bc.png",
+    "json": "generated/river-life/river-explosion-3-2860cf8f5fd4.json"
+  },
+  "river-explosion-4": {
+    "key": "river-explosion-4",
+    "width": 128,
+    "height": 160,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-explosion-4-86fe2e17ad96.png",
+    "json": "generated/river-life/river-explosion-4-2860cf8f5fd4.json"
+  },
+  "river-explosion-5": {
+    "key": "river-explosion-5",
+    "width": 128,
+    "height": 160,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-explosion-5-9d1c30a2d117.png",
+    "json": "generated/river-life/river-explosion-5-2860cf8f5fd4.json"
+  },
+  "river-explosion-6": {
+    "key": "river-explosion-6",
+    "width": 128,
+    "height": 160,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-explosion-6-1607b6d56223.png",
+    "json": "generated/river-life/river-explosion-6-2860cf8f5fd4.json"
+  },
+  "river-explosion-7": {
+    "key": "river-explosion-7",
+    "width": 128,
+    "height": 160,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-explosion-7-8d3908e36a38.png",
+    "json": "generated/river-life/river-explosion-7-2860cf8f5fd4.json"
+  },
+  "river-atmosphere-rain": {
+    "key": "river-atmosphere-rain",
+    "width": 8,
+    "height": 128,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-rain-ccf693f0f85f.png",
+    "json": "generated/river-life/river-atmosphere-rain-c63489caf152.json"
+  },
+  "river-atmosphere-glint": {
+    "key": "river-atmosphere-glint",
+    "width": 1280,
+    "height": 320,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-glint-19f36889be04.png",
+    "json": "generated/river-life/river-atmosphere-glint-3f534b0f8e56.json"
+  },
+  "river-bank-obstacle-36-0": {
+    "key": "river-bank-obstacle-36-0",
+    "width": 132,
+    "height": 104,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-36-0-cb4deecebe54.png",
+    "json": "generated/river-life/river-bank-obstacle-36-0-8920cd46de44.json"
+  },
+  "river-atmosphere-obstacle-shadow-36-0": {
+    "key": "river-atmosphere-obstacle-shadow-36-0",
+    "width": 132,
+    "height": 104,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-36-0-6830c46755ef.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-36-0-1934485a6d6d.json"
+  },
+  "river-bank-obstacle-36-1": {
+    "key": "river-bank-obstacle-36-1",
+    "width": 132,
+    "height": 104,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-36-1-42c3b74ca831.png",
+    "json": "generated/river-life/river-bank-obstacle-36-1-8920cd46de44.json"
+  },
+  "river-atmosphere-obstacle-shadow-36-1": {
+    "key": "river-atmosphere-obstacle-shadow-36-1",
+    "width": 132,
+    "height": 104,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-36-1-a0493e673184.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-36-1-1934485a6d6d.json"
+  },
+  "river-bank-obstacle-36-2": {
+    "key": "river-bank-obstacle-36-2",
+    "width": 132,
+    "height": 104,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-36-2-197d9fde2958.png",
+    "json": "generated/river-life/river-bank-obstacle-36-2-8920cd46de44.json"
+  },
+  "river-atmosphere-obstacle-shadow-36-2": {
+    "key": "river-atmosphere-obstacle-shadow-36-2",
+    "width": 132,
+    "height": 104,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-36-2-6830c46755ef.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-36-2-1934485a6d6d.json"
+  },
+  "river-bank-obstacle-36-3": {
+    "key": "river-bank-obstacle-36-3",
+    "width": 132,
+    "height": 104,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-36-3-d4f2175af90a.png",
+    "json": "generated/river-life/river-bank-obstacle-36-3-8920cd46de44.json"
+  },
+  "river-atmosphere-obstacle-shadow-36-3": {
+    "key": "river-atmosphere-obstacle-shadow-36-3",
+    "width": 132,
+    "height": 104,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-36-3-a0493e673184.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-36-3-1934485a6d6d.json"
+  },
+  "river-bank-obstacle-36-4": {
+    "key": "river-bank-obstacle-36-4",
+    "width": 132,
+    "height": 104,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-36-4-197d9fde2958.png",
+    "json": "generated/river-life/river-bank-obstacle-36-4-8920cd46de44.json"
+  },
+  "river-atmosphere-obstacle-shadow-36-4": {
+    "key": "river-atmosphere-obstacle-shadow-36-4",
+    "width": 132,
+    "height": 104,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-36-4-6830c46755ef.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-36-4-1934485a6d6d.json"
+  },
+  "river-bank-obstacle-55-0": {
+    "key": "river-bank-obstacle-55-0",
+    "width": 132,
+    "height": 142,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-55-0-54c4a1fde96a.png",
+    "json": "generated/river-life/river-bank-obstacle-55-0-fbf4ec2f0d87.json"
+  },
+  "river-atmosphere-obstacle-shadow-55-0": {
+    "key": "river-atmosphere-obstacle-shadow-55-0",
+    "width": 132,
+    "height": 142,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-55-0-5b06132ee769.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-55-0-c9bb8820561c.json"
+  },
+  "river-bank-obstacle-55-1": {
+    "key": "river-bank-obstacle-55-1",
+    "width": 132,
+    "height": 142,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-55-1-b1181b6749b4.png",
+    "json": "generated/river-life/river-bank-obstacle-55-1-fbf4ec2f0d87.json"
+  },
+  "river-atmosphere-obstacle-shadow-55-1": {
+    "key": "river-atmosphere-obstacle-shadow-55-1",
+    "width": 132,
+    "height": 142,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-55-1-4dff29599134.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-55-1-c9bb8820561c.json"
+  },
+  "river-bank-obstacle-55-2": {
+    "key": "river-bank-obstacle-55-2",
+    "width": 132,
+    "height": 142,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-55-2-30b842b19a6a.png",
+    "json": "generated/river-life/river-bank-obstacle-55-2-fbf4ec2f0d87.json"
+  },
+  "river-atmosphere-obstacle-shadow-55-2": {
+    "key": "river-atmosphere-obstacle-shadow-55-2",
+    "width": 132,
+    "height": 142,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-55-2-5b06132ee769.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-55-2-c9bb8820561c.json"
+  },
+  "river-bank-obstacle-55-3": {
+    "key": "river-bank-obstacle-55-3",
+    "width": 132,
+    "height": 142,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-55-3-4994ac90af33.png",
+    "json": "generated/river-life/river-bank-obstacle-55-3-fbf4ec2f0d87.json"
+  },
+  "river-atmosphere-obstacle-shadow-55-3": {
+    "key": "river-atmosphere-obstacle-shadow-55-3",
+    "width": 132,
+    "height": 142,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-55-3-4dff29599134.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-55-3-c9bb8820561c.json"
+  },
+  "river-bank-obstacle-55-4": {
+    "key": "river-bank-obstacle-55-4",
+    "width": 132,
+    "height": 142,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-55-4-30b842b19a6a.png",
+    "json": "generated/river-life/river-bank-obstacle-55-4-fbf4ec2f0d87.json"
+  },
+  "river-atmosphere-obstacle-shadow-55-4": {
+    "key": "river-atmosphere-obstacle-shadow-55-4",
+    "width": 132,
+    "height": 142,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-55-4-5b06132ee769.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-55-4-c9bb8820561c.json"
+  },
+  "river-bank-obstacle-75-0": {
+    "key": "river-bank-obstacle-75-0",
+    "width": 184,
+    "height": 182,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-75-0-e8b2013c1272.png",
+    "json": "generated/river-life/river-bank-obstacle-75-0-9be5b8988075.json"
+  },
+  "river-atmosphere-obstacle-shadow-75-0": {
+    "key": "river-atmosphere-obstacle-shadow-75-0",
+    "width": 184,
+    "height": 182,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-75-0-0efff3ddb32c.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-75-0-8be211c62d77.json"
+  },
+  "river-bank-obstacle-75-1": {
+    "key": "river-bank-obstacle-75-1",
+    "width": 184,
+    "height": 182,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-75-1-c225e04172bd.png",
+    "json": "generated/river-life/river-bank-obstacle-75-1-9be5b8988075.json"
+  },
+  "river-atmosphere-obstacle-shadow-75-1": {
+    "key": "river-atmosphere-obstacle-shadow-75-1",
+    "width": 184,
+    "height": 182,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-75-1-04f7def172d3.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-75-1-8be211c62d77.json"
+  },
+  "river-bank-obstacle-75-2": {
+    "key": "river-bank-obstacle-75-2",
+    "width": 184,
+    "height": 182,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-75-2-d1d70cfa8949.png",
+    "json": "generated/river-life/river-bank-obstacle-75-2-9be5b8988075.json"
+  },
+  "river-atmosphere-obstacle-shadow-75-2": {
+    "key": "river-atmosphere-obstacle-shadow-75-2",
+    "width": 184,
+    "height": 182,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-75-2-0efff3ddb32c.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-75-2-8be211c62d77.json"
+  },
+  "river-bank-obstacle-75-3": {
+    "key": "river-bank-obstacle-75-3",
+    "width": 184,
+    "height": 182,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-75-3-8a80b2196aac.png",
+    "json": "generated/river-life/river-bank-obstacle-75-3-9be5b8988075.json"
+  },
+  "river-atmosphere-obstacle-shadow-75-3": {
+    "key": "river-atmosphere-obstacle-shadow-75-3",
+    "width": 184,
+    "height": 182,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-75-3-04f7def172d3.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-75-3-8be211c62d77.json"
+  },
+  "river-bank-obstacle-75-4": {
+    "key": "river-bank-obstacle-75-4",
+    "width": 184,
+    "height": 182,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-75-4-d1d70cfa8949.png",
+    "json": "generated/river-life/river-bank-obstacle-75-4-9be5b8988075.json"
+  },
+  "river-atmosphere-obstacle-shadow-75-4": {
+    "key": "river-atmosphere-obstacle-shadow-75-4",
+    "width": 184,
+    "height": 182,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-75-4-0efff3ddb32c.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-75-4-8be211c62d77.json"
+  },
+  "river-bank-obstacle-100-0": {
+    "key": "river-bank-obstacle-100-0",
+    "width": 184,
+    "height": 232,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-100-0-509117ab053e.png",
+    "json": "generated/river-life/river-bank-obstacle-100-0-52bdf902d1d2.json"
+  },
+  "river-atmosphere-obstacle-shadow-100-0": {
+    "key": "river-atmosphere-obstacle-shadow-100-0",
+    "width": 184,
+    "height": 232,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-100-0-02056376207b.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-100-0-c9efc4e15048.json"
+  },
+  "river-bank-obstacle-100-1": {
+    "key": "river-bank-obstacle-100-1",
+    "width": 184,
+    "height": 232,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-100-1-aa96f8dd666c.png",
+    "json": "generated/river-life/river-bank-obstacle-100-1-52bdf902d1d2.json"
+  },
+  "river-atmosphere-obstacle-shadow-100-1": {
+    "key": "river-atmosphere-obstacle-shadow-100-1",
+    "width": 184,
+    "height": 232,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-100-1-c8cd317fba67.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-100-1-c9efc4e15048.json"
+  },
+  "river-bank-obstacle-100-2": {
+    "key": "river-bank-obstacle-100-2",
+    "width": 184,
+    "height": 232,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-100-2-607edb63b05b.png",
+    "json": "generated/river-life/river-bank-obstacle-100-2-52bdf902d1d2.json"
+  },
+  "river-atmosphere-obstacle-shadow-100-2": {
+    "key": "river-atmosphere-obstacle-shadow-100-2",
+    "width": 184,
+    "height": 232,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-100-2-02056376207b.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-100-2-c9efc4e15048.json"
+  },
+  "river-bank-obstacle-100-3": {
+    "key": "river-bank-obstacle-100-3",
+    "width": 184,
+    "height": 232,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-100-3-fdd4f4c25da2.png",
+    "json": "generated/river-life/river-bank-obstacle-100-3-52bdf902d1d2.json"
+  },
+  "river-atmosphere-obstacle-shadow-100-3": {
+    "key": "river-atmosphere-obstacle-shadow-100-3",
+    "width": 184,
+    "height": 232,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-100-3-c8cd317fba67.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-100-3-c9efc4e15048.json"
+  },
+  "river-bank-obstacle-100-4": {
+    "key": "river-bank-obstacle-100-4",
+    "width": 184,
+    "height": 232,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-100-4-607edb63b05b.png",
+    "json": "generated/river-life/river-bank-obstacle-100-4-52bdf902d1d2.json"
+  },
+  "river-atmosphere-obstacle-shadow-100-4": {
+    "key": "river-atmosphere-obstacle-shadow-100-4",
+    "width": 184,
+    "height": 232,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-100-4-02056376207b.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-100-4-c9efc4e15048.json"
+  },
+  "river-bank-obstacle-120-0": {
+    "key": "river-bank-obstacle-120-0",
+    "width": 184,
+    "height": 272,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-120-0-722ccb325688.png",
+    "json": "generated/river-life/river-bank-obstacle-120-0-c6d60a420a04.json"
+  },
+  "river-atmosphere-obstacle-shadow-120-0": {
+    "key": "river-atmosphere-obstacle-shadow-120-0",
+    "width": 184,
+    "height": 272,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-120-0-bd11ed3c6383.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-120-0-b7e3e0a22d19.json"
+  },
+  "river-bank-obstacle-120-1": {
+    "key": "river-bank-obstacle-120-1",
+    "width": 184,
+    "height": 272,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-120-1-f73f31363aeb.png",
+    "json": "generated/river-life/river-bank-obstacle-120-1-c6d60a420a04.json"
+  },
+  "river-atmosphere-obstacle-shadow-120-1": {
+    "key": "river-atmosphere-obstacle-shadow-120-1",
+    "width": 184,
+    "height": 272,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-120-1-e4869611224b.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-120-1-b7e3e0a22d19.json"
+  },
+  "river-bank-obstacle-120-2": {
+    "key": "river-bank-obstacle-120-2",
+    "width": 184,
+    "height": 272,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-120-2-9460258a809b.png",
+    "json": "generated/river-life/river-bank-obstacle-120-2-c6d60a420a04.json"
+  },
+  "river-atmosphere-obstacle-shadow-120-2": {
+    "key": "river-atmosphere-obstacle-shadow-120-2",
+    "width": 184,
+    "height": 272,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-120-2-bd11ed3c6383.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-120-2-b7e3e0a22d19.json"
+  },
+  "river-bank-obstacle-120-3": {
+    "key": "river-bank-obstacle-120-3",
+    "width": 184,
+    "height": 272,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-120-3-c33a82e6739f.png",
+    "json": "generated/river-life/river-bank-obstacle-120-3-c6d60a420a04.json"
+  },
+  "river-atmosphere-obstacle-shadow-120-3": {
+    "key": "river-atmosphere-obstacle-shadow-120-3",
+    "width": 184,
+    "height": 272,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-120-3-e4869611224b.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-120-3-b7e3e0a22d19.json"
+  },
+  "river-bank-obstacle-120-4": {
+    "key": "river-bank-obstacle-120-4",
+    "width": 184,
+    "height": 272,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-bank-obstacle-120-4-9460258a809b.png",
+    "json": "generated/river-life/river-bank-obstacle-120-4-c6d60a420a04.json"
+  },
+  "river-atmosphere-obstacle-shadow-120-4": {
+    "key": "river-atmosphere-obstacle-shadow-120-4",
+    "width": 184,
+    "height": 272,
+    "rootX": 0,
+    "rootY": 0,
+    "count": 1,
+    "png": "generated/river-life/river-atmosphere-obstacle-shadow-120-4-bd11ed3c6383.png",
+    "json": "generated/river-life/river-atmosphere-obstacle-shadow-120-4-b7e3e0a22d19.json"
+  },
   "collectible": {
     "key": "river-life-collectible",
+    "artRevision": 2,
     "width": 64,
     "height": 32,
     "rootX": 24,
@@ -122,6 +1054,7 @@ export const riverLifeAtlases = {
   },
   "landing-grain": {
     "key": "river-life-landing-grain",
+    "artRevision": 2,
     "width": 12,
     "height": 12,
     "rootX": 6,
@@ -132,6 +1065,7 @@ export const riverLifeAtlases = {
   },
   "crocodile": {
     "key": "river-life-crocodile",
+    "artRevision": 2,
     "width": 196,
     "height": 40,
     "rootX": 98,
@@ -142,6 +1076,7 @@ export const riverLifeAtlases = {
   },
   "wake": {
     "key": "river-life-wake",
+    "artRevision": 2,
     "width": 160,
     "height": 24,
     "rootX": 116,
@@ -152,6 +1087,7 @@ export const riverLifeAtlases = {
   },
   "fish": {
     "key": "river-life-fish",
+    "artRevision": 2,
     "width": 36,
     "height": 20,
     "rootX": 18,
@@ -162,6 +1098,7 @@ export const riverLifeAtlases = {
   },
   "splash": {
     "key": "river-life-splash",
+    "artRevision": 2,
     "width": 68,
     "height": 40,
     "rootX": 34,
@@ -172,6 +1109,7 @@ export const riverLifeAtlases = {
   },
   "mosquito": {
     "key": "river-life-mosquito",
+    "artRevision": 2,
     "width": 8,
     "height": 6,
     "rootX": 4,
@@ -182,6 +1120,7 @@ export const riverLifeAtlases = {
   },
   "frog-shadow": {
     "key": "river-life-frog-shadow",
+    "artRevision": 2,
     "width": 24,
     "height": 8,
     "rootX": 12,

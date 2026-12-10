@@ -7,15 +7,11 @@ import { RIVER_LIGHT_PIPELINE } from "./river-light-pipeline";
 import { dayCycle } from "./day-cycle";
 import { sampleRiverDetails } from "./river-water-details";
 import { civilization } from "./civilization";
-import { createEnhancedRiverSheet, enhancedRiverArt } from "./river-life-art";
+import { enhancedRiverArt } from "./river-life-art";
 import { RIVER_ART_REVISION } from "./river-art-style";
 import { RIVER_LAYERS, riverSurfaceDepth } from "./river-layers";
 import { bindRiverMotion } from "./phaser-parallax";
-import {
-  riverVisitorSpecs,
-  createRiverVisitorSheet,
-  type RiverVisitorName,
-} from "./river-visitors-art";
+import { riverVisitorSpecs, type RiverVisitorName } from "./river-visitors-art";
 type AtlasInfo = {
   key: string;
   width: number;
@@ -95,24 +91,6 @@ export class PhaserRiverLife {
   }> = [];
 
   constructor(private readonly scene: Phaser.Scene) {
-    for (const [name, spec] of Object.entries(enhancedRiverArt)) {
-      const key = `river-life-${name}`;
-      if (!scene.textures.exists(key)) {
-        const texture = scene.textures.addCanvas(
-          key,
-          createEnhancedRiverSheet(name),
-        )!;
-        for (let i = 0; i < spec.count; i++)
-          texture.add(
-            i,
-            0,
-            i * spec.width * 2,
-            0,
-            spec.width * 2,
-            spec.height * 2,
-          );
-      }
-    }
     for (const name of ANIMAL_NAMES) {
       const art = riverLifeAtlases[name];
       if (!scene.textures.exists(art.key))
@@ -122,21 +100,8 @@ export class PhaserRiverLife {
     for (const name of visitorNames) {
       const spec = riverVisitorSpecs[name],
         key = `river-life-${name}`;
-      if (!scene.textures.exists(key)) {
-        const texture = scene.textures.addCanvas(
-          key,
-          createRiverVisitorSheet(name),
-        )!;
-        for (let i = 0; i < spec.count; i++)
-          texture.add(
-            i,
-            0,
-            i * spec.width * 2,
-            0,
-            spec.width * 2,
-            spec.height * 2,
-          );
-      }
+      if (!scene.textures.exists(key))
+        throw new Error("Missing generated river visitor: " + name);
       this.keys.push(key);
     }
     this.heron = this.image(

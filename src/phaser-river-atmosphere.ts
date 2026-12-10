@@ -4,7 +4,6 @@ import { dayCycle } from "./day-cycle";
 import { game } from "./state";
 import { weather } from "./weather";
 import { mod, shade } from "./graphics";
-import { cloudShadowSprite } from "./cloud-shadows";
 import { wind } from "./wind";
 import { sampleRiverWater } from "./river-water";
 import { WORLD_PIPELINE } from "./world-palette";
@@ -12,7 +11,7 @@ import { SKY_PIPELINE, WATER_PIPELINE, HAZE_PIPELINE } from "./river-pipelines";
 import { RIVER_LIGHT_PIPELINE } from "./river-light-pipeline";
 import { RIVER_LAYERS } from "./river-layers";
 
-/** Native sky, water and atmosphere. Source canvases are immutable after baking. */
+/** Native sky, water and atmosphere. Immutable PNG artwork is prepared by the sprite workflow. */
 export class PhaserRiverAtmosphere {
   private readonly images: Phaser.GameObjects.Image[] = [];
   private readonly keys: string[] = [];
@@ -24,17 +23,12 @@ export class PhaserRiverAtmosphere {
   private readonly meteor: Phaser.GameObjects.Image;
   private readonly stars: Phaser.GameObjects.Image[];
   private readonly glint: Phaser.GameObjects.Image;
-  private readonly glintTexture: Phaser.Textures.CanvasTexture;
-  private glintStar = -1;
   private readonly clouds: Phaser.GameObjects.Image[];
   private readonly shadows: Phaser.GameObjects.Image[];
   private readonly rings: Phaser.GameObjects.Image[];
 
   constructor(private readonly scene: Phaser.Scene) {
-    const white = this.bake("white", 2, 2, (c) => {
-      c.fillStyle = "#ffffff";
-      c.fillRect(0, 0, 2, 2);
-    });
+    const white = "river-atmosphere-white";
     this.sky = this.image(white, 0)
       .setOrigin(0)
       .setDisplaySize(W, H)
@@ -48,78 +42,27 @@ export class PhaserRiverAtmosphere {
       .setOrigin(0)
       .setDisplaySize(W, H)
       .setPipeline(HAZE_PIPELINE);
-    const sun = this.bake("sun", 268, 268, (c) => {
-      c.scale(2, 2);
-      dayCycle.drawSun(c, { x: 67, y: 67, opacity: 1 });
-    });
-    const moon = this.bake("moon", 120, 120, (c) => {
-      c.scale(2, 2);
-      dayCycle.drawMoon(c, { x: 30, y: 30, opacity: 1 });
-    });
+    const sun = "river-atmosphere-sun";
+    const moon = "river-atmosphere-moon";
     this.sun = this.image(sun, 0.005).setDisplaySize(134, 134);
     this.moon = this.image(moon, 0.005).setDisplaySize(60, 60);
-    const starKey = this.bake("stars", 160, 128, (c) => {
-      c.fillStyle = "#fff5dc";
-      dayCycle.stars.forEach((star, i) => {
-        c.beginPath();
-        c.arc(
-          (i % 10) * 16 + 8,
-          Math.floor(i / 10) * 16 + 8,
-          star.r * 2,
-          0,
-          Math.PI * 2,
-        );
-        c.fill();
-      });
-    });
+    const starKey = "river-atmosphere-stars";
     const starTexture = scene.textures.get(starKey);
+    starTexture.remove("0");
     this.stars = dayCycle.stars.map((star, i) => {
       starTexture.add(i, 0, (i % 10) * 16, Math.floor(i / 10) * 16, 16, 16);
       return this.image(starKey, 0.001, i)
-        .setDisplaySize(8, 8)
+        .setDisplaySize((8 * star.r) / 1.4, (8 * star.r) / 1.4)
         .setPosition(star.x, star.y);
     });
-    const meteor = this.bake("meteor", 220, 120, (c) => {
-      c.scale(2, 2);
-      const trail = c.createLinearGradient(10, 10, 95, 40);
-      trail.addColorStop(0, "#c6ddff00");
-      trail.addColorStop(0.65, "#d7eaff88");
-      trail.addColorStop(1, "#fff6dc");
-      c.shadowColor = "#d7eaff";
-      c.shadowBlur = 14;
-      c.strokeStyle = trail;
-      c.lineWidth = 2;
-      c.lineCap = "round";
-      c.beginPath();
-      c.moveTo(10, 10);
-      c.lineTo(95, 40);
-      c.stroke();
-      c.fillStyle = "#fff6dc";
-      c.beginPath();
-      c.arc(95, 40, 1.8, 0, Math.PI * 2);
-      c.fill();
-    });
+    const meteor = "river-atmosphere-meteor";
     this.meteor = this.image(meteor, 0.003)
       .setOrigin(0)
       .setDisplaySize(110, 60);
-    const glintKey = this.bake("glint", 1280, 80, () => {});
-    this.glintTexture = scene.textures.get(
-      glintKey,
-    ) as Phaser.Textures.CanvasTexture;
-    for (let i = 0; i < 16; i++) this.glintTexture.add(i, 0, i * 80, 0, 80, 80);
+    const glintKey = "river-atmosphere-glint";
+
     this.glint = this.image(glintKey, 0.002, 0).setDisplaySize(40, 40);
-    const cloud = this.bake("cloud", 460, 920, (c) => {
-      for (let dark = 0; dark <= 1; dark++) {
-        c.save();
-        c.translate(0, dark * 460);
-        const gradient = c.createRadialGradient(230, 230, 10, 230, 230, 230);
-        gradient.addColorStop(0, weather.rainColors(dark).cloud);
-        gradient.addColorStop(1, "#e5bb8000");
-        c.fillStyle = gradient;
-        c.fillRect(0, 0, 460, 460);
-        c.restore();
-      }
-    });
+    const cloud = "river-atmosphere-cloud";
     scene.textures.get(cloud).add("day", 0, 0, 0, 460, 460);
     this.clouds = Array.from({ length: 10 }, () =>
       this.image(cloud, 0.056)
@@ -127,30 +70,13 @@ export class PhaserRiverAtmosphere {
         .setPipeline(RIVER_LIGHT_PIPELINE),
     );
     const shadowKey = "river-atmosphere-shadow";
-    scene.textures.addCanvas(shadowKey, cloudShadowSprite);
     this.keys.push(shadowKey);
     this.shadows = Array.from({ length: 2 }, () =>
       this.image(shadowKey, 0.047).setOrigin(0),
     );
-    const ringKey = this.bake("rings", 704, 504, (c) => {
-      c.strokeStyle = "#ffffff";
-      c.lineWidth = 2;
-      for (let i = 0; i <= 136; i++) {
-        const radius = (2 + i / 8) * 2;
-        c.beginPath();
-        c.ellipse(
-          (i % 8) * 88 + 44,
-          Math.floor(i / 8) * 28 + 14,
-          radius,
-          radius * 0.23,
-          0,
-          0,
-          Math.PI * 2,
-        );
-        c.stroke();
-      }
-    });
+    const ringKey = "river-atmosphere-rings";
     const ringTexture = scene.textures.get(ringKey);
+    ringTexture.remove("0");
     for (let i = 0; i <= 136; i++)
       ringTexture.add(i, 0, (i % 8) * 88, Math.floor(i / 8) * 28, 88, 28);
     this.rings = Array.from({ length: 35 }, () =>
@@ -158,21 +84,6 @@ export class PhaserRiverAtmosphere {
     );
   }
 
-  private bake(
-    name: string,
-    width: number,
-    height: number,
-    draw: (c: CanvasRenderingContext2D) => void,
-  ) {
-    const key = `river-atmosphere-${name}`;
-    const source = document.createElement("canvas");
-    source.width = width;
-    source.height = height;
-    draw(source.getContext("2d")!);
-    this.scene.textures.addCanvas(key, source);
-    this.keys.push(key);
-    return key;
-  }
   private image(key: string, depth: number, frame?: number) {
     const image = this.scene.add
       .image(0, 0, key, frame)
@@ -209,13 +120,12 @@ export class PhaserRiverAtmosphere {
     const glint = dayCycle.glintAt(light.dark, game.clock);
     this.glint.setVisible(!!glint);
     if (glint) {
-      const index = dayCycle.stars.indexOf(glint.star);
-      if (index !== this.glintStar) {
-        this.glintStar = index;
-        this.bakeGlint(glint.star.r);
-      }
       this.glint
-        .setFrame(Math.round(glint.pulse * 15))
+        .setFrame(
+          Math.max(0, Math.min(3, Math.round(((glint.star.r - 1) * 3) / 0.8))) *
+            16 +
+            Math.round(glint.pulse * 15),
+        )
         .setPosition(glint.star.x, glint.star.y)
         .setAlpha(light.dark * glint.pulse * 0.95);
     }
@@ -254,33 +164,6 @@ export class PhaserRiverAtmosphere {
         .setTint(waterTint)
         .setAlpha(ring.alpha);
     });
-  }
-  private bakeGlint(radius: number) {
-    const c = this.glintTexture.context;
-    c.clearRect(0, 0, 1280, 80);
-    for (let i = 0; i < 16; i++) {
-      const ray = 6 + radius * 2 + (i / 15) * 2,
-        core = radius * 0.6;
-      c.save();
-      c.translate(i * 80 + 40, 40);
-      c.scale(2, 2);
-      c.fillStyle = "#fff9e6";
-      c.shadowColor = "#dceaff";
-      c.shadowBlur = 10;
-      c.beginPath();
-      c.moveTo(0, -ray);
-      c.lineTo(core, -core);
-      c.lineTo(ray * 0.85, 0);
-      c.lineTo(core, core);
-      c.lineTo(0, ray);
-      c.lineTo(-core, core);
-      c.lineTo(-ray * 0.85, 0);
-      c.lineTo(-core, -core);
-      c.closePath();
-      c.fill();
-      c.restore();
-    }
-    this.glintTexture.refresh();
   }
   destroy() {
     for (const image of this.images) image.destroy();
