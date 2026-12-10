@@ -3,6 +3,8 @@ import { W, G, H, DAY_NIGHT_SECONDS } from "./config";
 import { mod, createLinearGradientCache } from "./graphics";
 const skyGradient = createLinearGradientCache(0, 0, 0, G, [0, 1]);
 
+export const STAR_GLINT_COUNT = 3;
+
 const stars = Array.from({ length: 75 }, (_, i) => ({
   x: 8 + Math.random() * (W - 16),
   y: 8 + Math.random() * 282,
@@ -37,7 +39,7 @@ export const dayCycle = (() => {
     [timing.dawnPeak, "dawn"],
     [timing.duration, "day"],
   ];
-  const glintStars = stars.filter((star) => star.y > 103 && star.y < 195);
+  const glintStars = stars.filter((star) => star.y > 14 && star.y < 110);
   let cachedTime = NaN,
     meteorNight = -1;
   let cachedState: LightingState | null = null;
@@ -153,15 +155,16 @@ export const dayCycle = (() => {
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
   }
-  function glintAt(visibility: number, now: number) {
-    const event = Math.floor((now - 1.5) / 1.5),
-      progress = mod(now - 1.5, 1.5) / 0.95;
+  function glintAt(visibility: number, now: number, slot = 0) {
+    const age = now - slot * 0.37;
+    const event = Math.floor(age / 1.25),
+      progress = mod(age, 1.25) / 1.15;
     if (visibility < 0.1 || event < 0 || progress >= 1 || !glintStars.length)
       return null;
-    const star = glintStars[(event * 7 + 5) % glintStars.length],
-      pulse = Math.sin(progress * Math.PI) ** 2;
-    const ray = 6 + star.r * 2 + pulse * 2,
-      core = star.r * 0.6;
+    const star = glintStars[(event * 7 + 5 + slot * 5) % glintStars.length],
+      pulse = Math.sin(progress * Math.PI) ** 1.2;
+    const ray = 9 + star.r * 2 + pulse * 4,
+      core = star.r * 0.85;
     return { star, pulse, ray, core };
   }
   function glint(
@@ -169,27 +172,29 @@ export const dayCycle = (() => {
     visibility: number,
     now: number,
   ) {
-    const event = glintAt(visibility, now);
-    if (!event) return;
-    const { star, pulse, ray, core } = event;
-    ctx.save();
-    ctx.translate(star.x, star.y);
-    ctx.globalAlpha = visibility * pulse * 0.95;
-    ctx.fillStyle = "#fff9e6";
-    ctx.shadowColor = "#dceaff";
-    ctx.shadowBlur = 5;
-    ctx.beginPath();
-    ctx.moveTo(0, -ray);
-    ctx.lineTo(core, -core);
-    ctx.lineTo(ray * 0.85, 0);
-    ctx.lineTo(core, core);
-    ctx.lineTo(0, ray);
-    ctx.lineTo(-core, core);
-    ctx.lineTo(-ray * 0.85, 0);
-    ctx.lineTo(-core, -core);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
+    for (let slot = 0; slot < STAR_GLINT_COUNT; slot++) {
+      const event = glintAt(visibility, now, slot);
+      if (!event) continue;
+      const { star, pulse, ray, core } = event;
+      ctx.save();
+      ctx.translate(star.x, star.y);
+      ctx.globalAlpha = visibility * pulse;
+      ctx.fillStyle = "#fff9e6";
+      ctx.shadowColor = "#dceaff";
+      ctx.shadowBlur = 7;
+      ctx.beginPath();
+      ctx.moveTo(0, -ray);
+      ctx.lineTo(core, -core);
+      ctx.lineTo(ray * 0.85, 0);
+      ctx.lineTo(core, core);
+      ctx.lineTo(0, ray);
+      ctx.lineTo(-core, core);
+      ctx.lineTo(-ray * 0.85, 0);
+      ctx.lineTo(-core, -core);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
   }
   function meteorAt(state: LightingState, now: number) {
     if (!state.fullNight) {

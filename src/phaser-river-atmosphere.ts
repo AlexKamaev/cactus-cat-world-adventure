@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { W, H, G } from "./config";
-import { dayCycle } from "./day-cycle";
+import { dayCycle, STAR_GLINT_COUNT } from "./day-cycle";
 import { civilization } from "./civilization";
 import { riverWaterColors } from "./river-vivid";
 import { game } from "./state";
@@ -24,7 +24,7 @@ export class PhaserRiverAtmosphere {
   private readonly moon: Phaser.GameObjects.Image;
   private readonly meteor: Phaser.GameObjects.Image;
   private readonly stars: Phaser.GameObjects.Image[];
-  private readonly glint: Phaser.GameObjects.Image;
+  private readonly glints: Phaser.GameObjects.Image[];
   private readonly clouds: Phaser.GameObjects.Image[];
   private readonly shadows: Phaser.GameObjects.Image[];
   private readonly rings: Phaser.GameObjects.Image[];
@@ -63,7 +63,9 @@ export class PhaserRiverAtmosphere {
       .setDisplaySize(110, 60);
     const glintKey = "river-atmosphere-glint";
 
-    this.glint = this.image(glintKey, 0.002, 0).setDisplaySize(40, 40);
+    this.glints = Array.from({ length: STAR_GLINT_COUNT }, () =>
+      this.image(glintKey, 0.002, 0).setDisplaySize(40, 40),
+    );
     const cloud = "river-atmosphere-cloud";
     scene.textures.get(cloud).add("day", 0, 0, 0, 460, 460);
     this.clouds = Array.from({ length: 10 }, () =>
@@ -119,18 +121,24 @@ export class PhaserRiverAtmosphere {
       this.meteor
         .setPosition(meteor.x - 95, meteor.y - 40)
         .setAlpha(meteor.opacity);
-    const glint = dayCycle.glintAt(light.dark, game.clock);
-    this.glint.setVisible(!!glint);
-    if (glint) {
-      this.glint
-        .setFrame(
-          Math.max(0, Math.min(3, Math.round(((glint.star.r - 1) * 3) / 0.8))) *
-            16 +
-            Math.round(glint.pulse * 15),
-        )
+    this.glints.forEach((image, slot) => {
+      const glint = dayCycle.glintAt(light.dark, game.clock, slot);
+      image.setVisible(!!glint);
+      if (!glint) return;
+      const size = Math.max(
+        0,
+        Math.min(3, Math.round(((glint.star.r - 1) * 3) / 0.8)),
+      );
+      const pulse = Math.round(glint.pulse * 15);
+      // Scale the immutable atlas frame: no Canvas rebake or texture upload.
+      const bakedRay = 6 + (1 + (size * 0.8) / 3) * 2 + (pulse / 15) * 2;
+      const scale = glint.ray / bakedRay;
+      image
+        .setFrame(size * 16 + pulse)
+        .setDisplaySize(40 * scale, 40 * scale)
         .setPosition(glint.star.x, glint.star.y)
-        .setAlpha(light.dark * glint.pulse * 0.95);
-    }
+        .setAlpha(light.dark * glint.pulse);
+    });
     this.clouds.forEach((image, i) =>
       image
         .setPosition(frame.clouds[i].x, frame.clouds[i].y)
