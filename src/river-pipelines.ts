@@ -4,7 +4,7 @@ import { civilization } from "./civilization";
 import { dayCycle } from "./day-cycle";
 import { game } from "./state";
 import { weather } from "./weather";
-import { shade } from "./graphics";
+import { riverWaterColors } from "./river-vivid";
 import { sampleRiverWater } from "./river-water";
 
 export const SKY_PIPELINE = "RiverSky",
@@ -89,8 +89,9 @@ void main(){
       game.distance,
       weather.sample(game.speed, game.clock, game.distance),
     );
-    this.color("uWater", shade("#49a9c9", "#294d77", dark));
-    this.color("uWave", shade("#b1e6ec", "#7798b8", dark));
+    const colors = riverWaterColors(dark, civilization.enabled);
+    this.color("uWater", colors.water);
+    this.color("uWave", colors.wave);
     this.set1f("uPhase", frame.phase);
     this.set1f("uAmplitude", frame.amplitude);
   }

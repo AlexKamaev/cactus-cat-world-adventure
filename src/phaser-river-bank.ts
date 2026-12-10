@@ -1,8 +1,11 @@
 import Phaser from "phaser";
 import { RIVER_REED_COUNT, RIVER_REED_SPACING, riverGrassSway } from "./river";
 import { mod } from "./graphics";
-import { RIVER_LIGHT_PIPELINE } from "./river-light-pipeline";
-import { REED_PIPELINE } from "./river-reed-pipeline";
+import {
+  RIVER_LIGHT_PIPELINE,
+  RIVER_BRIGHT_PIPELINE,
+} from "./river-light-pipeline";
+import { REED_PIPELINE, REED_BRIGHT_PIPELINE } from "./river-reed-pipeline";
 import { wind } from "./wind";
 import { game } from "./state";
 import { G, W } from "./config";
@@ -70,7 +73,11 @@ export class PhaserRiverBank {
       .setDepth(depth)
       .setScrollFactor(0)
       .setVisible(false)
-      .setPipeline(RIVER_LIGHT_PIPELINE);
+      .setPipeline(
+        /^river-bank-(strip|grass|patch|lilies)$/.test(key)
+          ? RIVER_BRIGHT_PIPELINE
+          : RIVER_LIGHT_PIPELINE,
+      );
     image.setName(key);
     this.images.push(image);
     return image;
@@ -78,6 +85,16 @@ export class PhaserRiverBank {
   sync(visible: boolean) {
     for (const image of this.images) image.setVisible(visible);
     if (!visible) return;
+    for (const image of this.images) {
+      if (/^river-bank-(strip|grass|patch|lilies)$/.test(image.texture.key))
+        image.setPipeline(
+          civilization.enabled ? RIVER_LIGHT_PIPELINE : RIVER_BRIGHT_PIPELINE,
+        );
+    }
+    for (const image of this.reeds)
+      image.setPipeline(
+        civilization.enabled ? REED_PIPELINE : REED_BRIGHT_PIPELINE,
+      );
     const view = parallax.sample(game.elapsed, game.distance);
     this.cabins.forEach((image, i) => {
       const x = view.x("riverHuts", 650 + i * 3300);

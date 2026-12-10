@@ -29,9 +29,14 @@ import {
 import {
   RiverLightPipeline,
   RIVER_LIGHT_PIPELINE,
+  RIVER_BRIGHT_PIPELINE,
 } from "./river-light-pipeline";
 import { PhaserRiverBank } from "./phaser-river-bank";
-import { RiverReedPipeline, REED_PIPELINE } from "./river-reed-pipeline";
+import {
+  RiverReedPipeline,
+  REED_PIPELINE,
+  REED_BRIGHT_PIPELINE,
+} from "./river-reed-pipeline";
 import { PhaserRiverLife } from "./phaser-river-life";
 import { preloadRiverScene } from "./phaser-river-assets";
 import { PhaserRiverObstacles } from "./phaser-river-obstacles";
@@ -92,7 +97,15 @@ class WorldScene extends Phaser.Scene {
         RIVER_LIGHT_PIPELINE,
         new RiverLightPipeline(this.game),
       );
+      renderer.pipelines.add(
+        RIVER_BRIGHT_PIPELINE,
+        new RiverLightPipeline(this.game, true),
+      );
       renderer.pipelines.add(REED_PIPELINE, new RiverReedPipeline(this.game));
+      renderer.pipelines.add(
+        REED_BRIGHT_PIPELINE,
+        new RiverReedPipeline(this.game, true),
+      );
     }
     this.forest = new PhaserRiverForest(this);
     this.createWebGLLayers();

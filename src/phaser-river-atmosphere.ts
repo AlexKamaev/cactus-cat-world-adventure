@@ -1,9 +1,11 @@
 import Phaser from "phaser";
 import { W, H, G } from "./config";
 import { dayCycle } from "./day-cycle";
+import { civilization } from "./civilization";
+import { riverWaterColors } from "./river-vivid";
 import { game } from "./state";
 import { weather } from "./weather";
-import { mod, shade } from "./graphics";
+import { mod } from "./graphics";
 import { wind } from "./wind";
 import { sampleRiverWater } from "./river-water";
 import { WORLD_PIPELINE } from "./world-palette";
@@ -151,7 +153,7 @@ export class PhaserRiverAtmosphere {
     });
     const water = sampleRiverWater(game.clock, game.distance, frame);
     const waterTint = Number.parseInt(
-      shade("#b1e6ec", "#7798b8", light.dark).slice(1),
+      riverWaterColors(light.dark, civilization.enabled).wave.slice(1),
       16,
     );
     this.rings.forEach((image, i) => {
