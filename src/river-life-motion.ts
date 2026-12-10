@@ -172,12 +172,14 @@ export function sampleRiverLife(time: number, travel: number) {
   } else if (birdCycle >= 27) {
     const flight = birdCycle - 27;
     heron.x += 40 + flight * flight * 22;
-    heron.y -= 12 + (1 - Math.exp(-flight * 0.6)) * 140;
+    // Climb clear of the viewport before the flight cycle resets, even when
+    // parallax leaves the takeoff point far behind the camera.
+    heron.y -= 12 + (1 - Math.exp(-flight * 0.6)) * 140 + flight * flight * 3;
     heron.pose = 5 + (Math.floor(time * 12) % 8);
   }
   heron.visible =
-    birdCycle < 37 &&
     heron.x >= -60 &&
+    heron.y >= -60 &&
     heron.x <= W + 60 &&
     heron.alpha > 0.001;
   const familyX = mod(650 + time * 15 - travel * 0.12, 2600) - 100;
