@@ -27,6 +27,26 @@ export class CatSprite extends Phaser.GameObjects.Sprite {
   static preload(scene: Phaser.Scene) {
     enqueueCoat(scene, game.skin);
   }
+  /** Warm the HTTP cache in the menu without keeping five decoded coats on the GPU. */
+  static prewarm() {
+    const urls = Object.entries(catAtlases)
+      .filter(([skin]) => skin !== game.skin)
+      .flatMap(([, art]) => [art.png, art.json]);
+    const worker = async () => {
+      while (urls.length) {
+        const url = urls.shift()!;
+        try {
+          const response = await fetch(import.meta.env.BASE_URL + url, {
+            cache: "force-cache",
+          });
+          if (response.ok) await response.arrayBuffer();
+        } catch {
+          /* The normal coat loader can retry later. */
+        }
+      }
+    };
+    void Promise.all([worker(), worker()]);
+  }
   private loading?: { promise: Promise<void>; cancel: () => void };
   private failed?: CatSkinId;
   private disposed = false;

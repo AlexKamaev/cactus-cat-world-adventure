@@ -18,13 +18,17 @@ const images = new Map<string, Entry>(),
   versions = new Map<string, number>();
 let active = new Set<string>(),
   base = "",
-  running = 0;
+  running = 0,
+  warming = false,
+  queued = 0;
 export function disposeDetailedTrees() {
   for (const entry of images.values()) {
     entry.image.onload = null;
     entry.image.onerror = null;
     entry.image.src = "";
   }
+  warming = false;
+  queued = 0;
   images.clear();
   versions.clear();
   active.clear();
@@ -39,9 +43,10 @@ export function detailedTreeRevision(index: number, layer: number) {
 }
 function trim() {
   for (const [key, entry] of images) {
-    if (images.size <= 32) break;
+    if (images.size <= (warming ? Object.keys(assets).length : 32)) break;
     if (active.has(key)) continue;
     if (entry.state === "loading") running--;
+    if (entry.state === "queued") queued--;
     entry.image.onload = null;
     entry.image.onerror = null;
     entry.image.src = "";
@@ -49,22 +54,37 @@ function trim() {
   }
 }
 function pump() {
-  for (const [key, entry] of images) {
-    if (running >= 4) break;
-    if (entry.state !== "queued" || !active.has(key)) continue;
-    entry.state = "loading";
-    running++;
-    const finish = (ready: boolean) => {
-      if (images.get(key) !== entry) return;
-      running--;
-      entry.state = ready ? "ready" : "failed";
-      if (ready) versions.set(key, (versions.get(key) ?? 0) + 1);
-      trim();
-      pump();
-    };
-    entry.image.onload = () => finish(true);
-    entry.image.onerror = () => finish(false);
-    entry.image.src = base + entry.art.png;
+  if (!queued || running >= 4) return;
+  // Visible models have priority over background menu downloads.
+  for (let pass = 0; pass < 2; pass++) {
+    for (const [key, entry] of images) {
+      if (running >= 4) return;
+      if (
+        entry.state !== "queued" ||
+        active.has(key) !== (pass === 0) ||
+        (!warming && pass === 1)
+      )
+        continue;
+      queued--;
+      entry.state = "loading";
+      running++;
+      const finish = (ready: boolean) => {
+        if (images.get(key) !== entry) return;
+        running--;
+        entry.state = ready ? "ready" : "failed";
+        if (ready) versions.set(key, (versions.get(key) ?? 0) + 1);
+        trim();
+        pump();
+      };
+      entry.image.onload = () => {
+        void entry.image.decode().then(
+          () => finish(true),
+          () => finish(false),
+        );
+      };
+      entry.image.onerror = () => finish(false);
+      entry.image.src = base + entry.art.png;
+    }
   }
 }
 function request(index: number, layer: number) {
@@ -77,6 +97,7 @@ function request(index: number, layer: number) {
   image.decoding = "async";
   entry = { image, art, state: "queued", dark: NaN };
   images.set(key, entry);
+  queued++;
   return entry;
 }
 export function setDetailedTreeActive(keys: ReadonlySet<string>) {
@@ -86,6 +107,17 @@ export function setDetailedTreeActive(keys: ReadonlySet<string>) {
     request(index, layer);
   }
   trim();
+  pump();
+}
+
+/** Fetch and decode all forest models while the menu is open; GPU textures remain bounded. */
+export function preloadDetailedTrees() {
+  if (warming) return;
+  warming = true;
+  for (const name of Object.keys(assets)) {
+    const [, layer, index] = name.split("-").map(Number);
+    request(index, layer);
+  }
   pump();
 }
 

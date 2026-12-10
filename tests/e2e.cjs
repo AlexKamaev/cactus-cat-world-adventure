@@ -311,6 +311,7 @@ server.stderr.on("data", (chunk) => {
     );
     await require("./visual-regressions.cjs")(page);
     await require("./level-menu.cjs")(browser, url);
+    await require("./menu-sprite-preload.cjs")(browser, url);
     await require("./river.cjs")(page);
     await require("./river-rendering.cjs")(page);
     await require("./rendering-budgets.cjs")(page);

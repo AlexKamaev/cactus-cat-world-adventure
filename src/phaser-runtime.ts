@@ -39,6 +39,7 @@ import { PhaserRiverOverlay } from "./phaser-river-overlay";
 import { PhaserRiverGameplay } from "./phaser-river-gameplay";
 import {
   configureDetailedTrees,
+  preloadDetailedTrees,
   disposeDetailedTrees,
 } from "./detailed-river-tree";
 
@@ -76,6 +77,8 @@ class WorldScene extends Phaser.Scene {
   }
   create() {
     configureDetailedTrees(import.meta.env.BASE_URL);
+    preloadDetailedTrees();
+    CatSprite.prewarm();
     if (webglTrial) {
       const renderer = this.game.renderer;
       if (!(renderer instanceof Phaser.Renderer.WebGL.WebGLRenderer))
