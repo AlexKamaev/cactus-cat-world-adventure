@@ -24,6 +24,8 @@ module.exports = async function checkRiverLayerOrder(browser, url) {
         const { civilization } = await import("/src/civilization.ts");
         const { parallax } = await import("/src/parallax.ts");
         const { sampleRiverLife } = await import("/src/river-life-motion.ts");
+        const { riverSurfaceDepth, RIVER_LAYERS } =
+          await import("/src/river-layers.ts");
         phaserGame.loop.stop();
         civilization.enabled = false;
         const scene = phaserGame.scene.getScene("world"),
@@ -77,7 +79,9 @@ module.exports = async function checkRiverLayerOrder(browser, url) {
             order =
               scene.forest.layers[1].outer.depth < hut.depth &&
               hut.depth < scene.forest.layers[2].outer.depth &&
-              animals.turtles[0].log.depth < path.depth &&
+              animals.turtles[0].log.depth > path.depth &&
+              riverSurfaceDepth(370) < path.depth &&
+              riverSurfaceDepth(432) > RIVER_LAYERS.grassPatches &&
               duck.depth < lily.depth;
             scrolling =
               camera.scrollX === distance &&

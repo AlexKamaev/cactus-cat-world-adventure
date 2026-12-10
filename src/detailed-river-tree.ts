@@ -88,6 +88,14 @@ export function setDetailedTreeActive(keys: ReadonlySet<string>) {
   trim();
   pump();
 }
+
+/** Native WebGL uses the decoded PNG directly, without repainting it into sway atlases. */
+export function detailedTreeSource(index: number, layer: number) {
+  const entry = request(index, layer);
+  return entry?.state === "ready"
+    ? { image: entry.image, art: entry.art }
+    : undefined;
+}
 /** Source PNGs are loaded only for visible models; forest texture caches rebake on readiness. */
 export function drawDetailedRiverTree(
   ctx: CanvasRenderingContext2D,

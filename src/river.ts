@@ -363,9 +363,10 @@ export function riverLandscape(
   reflections?.();
   drawRiverUnderwater(dark, time, travel, game.elapsed);
   waterMotion(dark, time, travel, weather);
-  drawRiverSurface(dark, time, travel, game.elapsed, drawRiverLily);
-  drawRiverMist(dark, time, travel, game.elapsed);
-  grassPath(dark, time, travel);
+  drawRiverSurface(dark, time, travel, game.elapsed, drawRiverLily, () => {
+    drawRiverMist(dark, time, travel, game.elapsed);
+    grassPath(dark, time, travel);
+  });
 }
 
 export function riverHuts(dark: number, travel: number) {

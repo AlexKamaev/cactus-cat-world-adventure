@@ -2,7 +2,7 @@ import { G, W } from "./config";
 import { c } from "./graphics";
 import { civilization } from "./civilization";
 import { parallax } from "./parallax";
-import { riverSurfaceDepth } from "./river-layers";
+import { RIVER_LAYERS, riverSurfaceDepth } from "./river-layers";
 import { sampleRiverLife } from "./river-life-motion";
 import { sampleRiverDetails } from "./river-water-details";
 import { drawRiverVisitor } from "./river-visitors-art";
@@ -51,6 +51,7 @@ export function drawRiverSurface(
   travel: number,
   elapsed: number,
   paintLily: (dark: number, index: number) => void,
+  paintPlatform?: () => void,
 ) {
   const life = sampleRiverLife(time, travel),
     details = sampleRiverDetails(time, travel, elapsed, dark);
@@ -111,7 +112,12 @@ export function drawRiverSurface(
   details.skaters.forEach((p, i) => add("skater", i, p.x, p.y));
   commands.length = count;
   commands.sort(byDepth);
+  let platformPainted = false;
   for (const command of commands) {
+    if (!platformPainted && command.depth > RIVER_LAYERS.path) {
+      paintPlatform?.();
+      platformPainted = true;
+    }
     const { kind, index, x, y } = command;
     c.save();
     c.translate(x, y);
@@ -168,4 +174,5 @@ export function drawRiverSurface(
     }
     c.restore();
   }
+  if (!platformPainted) paintPlatform?.();
 }
