@@ -35,8 +35,6 @@ module.exports = async function checkRiverAnimation(browser, url) {
       }
       const birdBefore = { ...sampleRiverLife(18 - 0.0001, 0).kingfisher };
       const birdAfter = { ...sampleRiverLife(18 + 0.0001, 0).kingfisher };
-      const turtleBefore = { ...sampleRiverLife(40 - 0.0001, 0).turtles[0] };
-      const turtleAfter = { ...sampleRiverLife(40 + 0.0001, 0).turtles[0] };
       const skaterBefore = sampleRiverDetails(4.5 - 0.0001, 0, 3, 0).skaters[0]
         .x;
       const skaterAfter = sampleRiverDetails(4.5 + 0.0001, 0, 3, 0).skaters[0]
@@ -60,12 +58,6 @@ module.exports = async function checkRiverAnimation(browser, url) {
           !birdAfter.visible &&
           birdBefore.x > 0 &&
           birdBefore.x < 960,
-        turtleReset:
-          turtleBefore.visible !== turtleAfter.visible ||
-          Math.hypot(
-            turtleBefore.x - turtleAfter.x,
-            turtleBefore.y - turtleAfter.y,
-          ) > 0.1,
         skaterJump: maxSkaterJump,
         heronAnchorCull:
           heronBefore.visible &&
@@ -91,13 +83,12 @@ module.exports = async function checkRiverAnimation(browser, url) {
       false,
       "Heron vanishes when its takeoff point leaves the screen",
     );
-    assert.equal(result.turtleReset, false, "Turtle resets onto its log");
     assert.ok(
       result.skaterJump < 0.1,
       `Water strider jumps backward: ${result.skaterJump}px`,
     );
     console.log(
-      "PASS: frog hops, bird visibility, turtle return, strider cycles and wing bounds",
+      "PASS: frog hops, bird visibility, strider cycles and wing bounds",
     );
   } finally {
     await page.close();

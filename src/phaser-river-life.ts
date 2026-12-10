@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { sampleRiverLife } from "./river-life-motion";
+import { RIVER_FIREFLY_COUNT, sampleRiverLife } from "./river-life-motion";
 import { riverLifeAtlases } from "./generated/river-life-atlases";
 import { game } from "./state";
 import { G, W } from "./config";
@@ -81,10 +81,7 @@ export class PhaserRiverLife {
   private readonly heron: Phaser.GameObjects.Image;
   private readonly kingfisher: Phaser.GameObjects.Image;
   private readonly perch: Phaser.GameObjects.Image;
-  private readonly turtles: Array<{
-    body: Phaser.GameObjects.Image;
-    log: Phaser.GameObjects.Image;
-  }> = [];
+  private readonly logs: Phaser.GameObjects.Image[] = [];
   private readonly visitorSplashes: Phaser.GameObjects.Image[] = [];
   private readonly ducks: Phaser.GameObjects.Image[] = [];
   private readonly fireflies: Phaser.GameObjects.Image[] = [];
@@ -158,17 +155,13 @@ export class PhaserRiverLife {
       "kingfisher",
     );
     for (let i = 0; i < 2; i++)
-      this.turtles.push({
-        log: this.image(
+      this.logs.push(
+        this.image(
           { key: "river-life-turtle-log", ...riverVisitorSpecs["turtle-log"] },
-          `turtle-log-${i}`,
+          `river-log-${i}`,
         ),
-        body: this.image(
-          { key: "river-life-turtle", ...riverVisitorSpecs.turtle },
-          `turtle-${i}`,
-        ),
-      });
-    for (let i = 0; i < 4; i++)
+      );
+    for (let i = 0; i < 2; i++)
       this.visitorSplashes.push(
         this.image(riverLifeAtlases.splash, `visitor-splash-${i}`),
       );
@@ -193,7 +186,7 @@ export class PhaserRiverLife {
           `duck-${i}`,
         ),
       );
-    for (let i = 0; i < 12; i++)
+    for (let i = 0; i < RIVER_FIREFLY_COUNT; i++)
       this.fireflies.push(
         this.image(
           { key: "river-life-firefly", ...riverVisitorSpecs.firefly },
@@ -287,16 +280,9 @@ export class PhaserRiverLife {
       .setFlipX(bird.flipX)
       .setAlpha(daylight * bird.alpha)
       .setVisible(classic && bird.visible && daylight > 0);
-    this.turtles.forEach((actor, i) => {
-      const p = frame.turtles[i];
-      actor.log.setPosition(p.logX, p.logY).setVisible(classic && p.logVisible);
-      actor.body
-        .setPosition(p.x, p.y)
-        .setFrame(p.pose)
-        .setFlipX(p.flipX)
-        .setRotation(p.rotation)
-        .setAlpha(p.alpha * daylight)
-        .setVisible(classic && p.visible && daylight > 0);
+    this.logs.forEach((image, i) => {
+      const p = frame.logs[i];
+      image.setPosition(p.x, p.y).setVisible(classic && p.visible);
     });
     this.visitorSplashes.forEach((image, i) => {
       const p = frame.visitorSplashes[i];
@@ -401,11 +387,9 @@ export class PhaserRiverLife {
     );
     this.perch.setDepth(riverSurfaceDepth(frame.perch.y));
     this.ducks.forEach((image) => image.setDepth(riverSurfaceDepth(image.y)));
-    this.turtles.forEach((actor, i) => {
-      const p = frame.turtles[i];
-      actor.log.setDepth(riverSurfaceDepth(p.logY));
-      actor.body.setDepth(riverSurfaceDepth(Math.max(p.logY, p.y), 2));
-    });
+    this.logs.forEach((image, i) =>
+      image.setDepth(riverSurfaceDepth(frame.logs[i].y)),
+    );
     this.crocodiles.forEach((actor, i) => {
       actor.wake.setDepth(riverSurfaceDepth(frame.crocodiles[i].y));
       actor.body.setDepth(riverSurfaceDepth(frame.crocodiles[i].y, 1));
@@ -425,10 +409,7 @@ export class PhaserRiverLife {
     bindRiverMotion(this.heron, cameraX, 0.14);
     bindRiverMotion(this.kingfisher, cameraX, 0.16);
     bindRiverMotion(this.perch, cameraX, 0.16);
-    this.turtles.forEach((actor) => {
-      bindRiverMotion(actor.log, cameraX, 0.18);
-      bindRiverMotion(actor.body, cameraX, 0.18);
-    });
+    this.logs.forEach((image) => bindRiverMotion(image, cameraX, 0.18));
     this.ducks.forEach((image) => bindRiverMotion(image, cameraX, 0.12));
     this.crocodiles.forEach((actor) => {
       bindRiverMotion(actor.wake, cameraX, 0.1);
@@ -436,8 +417,8 @@ export class PhaserRiverLife {
     });
     this.fishes.forEach((image) => bindRiverMotion(image, cameraX, 0.12));
     this.splashes.forEach((image) => bindRiverMotion(image, cameraX, 0.12));
-    this.visitorSplashes.forEach((image, i) =>
-      bindRiverMotion(image, cameraX, i < 2 ? 0.16 : 0.18),
+    this.visitorSplashes.forEach((image) =>
+      bindRiverMotion(image, cameraX, 0.16),
     );
     this.mosquitoes.forEach((image) => bindRiverMotion(image, cameraX, 0.08));
     this.fireflies.forEach((image) => bindRiverMotion(image, cameraX, 0.16));

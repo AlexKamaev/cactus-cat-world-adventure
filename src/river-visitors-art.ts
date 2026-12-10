@@ -28,7 +28,6 @@ export const riverVisitorSpecs = {
     rootY: 108,
     count: 1,
   },
-  turtle: { width: 76, height: 40, rootX: 38, rootY: 25, count: 5 },
   "turtle-log": { width: 112, height: 42, rootX: 56, rootY: 22, count: 1 },
 } as const;
 export type RiverVisitorName = keyof typeof riverVisitorSpecs;
@@ -149,71 +148,6 @@ function kingfisher(pose: number, dark: number) {
     ellipse(24, -8, 2.8, 6, shade("#b4d3c5", "#829daf", dark));
     tri(24, -4, 20, 1, 27, 0, shade("#93b7b1", "#627f99", dark));
     circle(24, -11, 0.65, "#304b53");
-  }
-}
-
-function turtle(pose: number, dark: number) {
-  const green = shade("#7c9158", "#50665b", dark),
-    shell = shade("#677c49", "#405746", dark);
-  const edge = shade("#435b3c", "#2d4142", dark),
-    light = shade("#a5ae6a", "#71816a", dark);
-  const submerged = pose / 4;
-  if (submerged < 1) {
-    c.save();
-    c.globalAlpha *= 1 - submerged;
-    for (const side of [-1, 1]) {
-      ellipse(-10, side * 4, 5, 2.3, green);
-      ellipse(10, side * 4, 5, 2.3, green);
-    }
-    c.restore();
-  }
-  tri(-17, -1, -25, 1, -17, 2, green);
-  ellipse(0, -3, 18, 10 - submerged * 5, edge);
-  ellipse(
-    0,
-    -5,
-    16,
-    9 - submerged * 5,
-    riverVolume("#74894c", "#405746", dark, -14, 4),
-  );
-  c.save();
-  c.beginPath();
-  c.ellipse(0, -5, 15, 8 - submerged * 4, 0, 0, Math.PI * 2);
-  c.clip();
-  for (let row = 0; row < 2; row++)
-    for (let col = 0; col < 4; col++) {
-      const x = -15 + col * 9 + row * 4,
-        y = -9 + row * (5 - submerged * 2);
-      c.strokeStyle = edge;
-      c.lineWidth = 0.75;
-      c.beginPath();
-      for (let side = 0; side < 6; side++) {
-        const angle = (side * Math.PI) / 3;
-        const px = x + Math.cos(angle) * 5,
-          py = y + Math.sin(angle) * (3 - submerged);
-        if (!side) c.moveTo(px, py);
-        else c.lineTo(px, py);
-      }
-      c.closePath();
-      c.stroke();
-      line(x - 2, y - 1, x + 1, y - 1.5, 0.6, light);
-    }
-  c.restore();
-  for (let i = -1; i <= 1; i++) {
-    line(i * 8 - 4, -10 + submerged * 3, i * 8, -4, 0.8, light);
-    line(i * 8, -4, i * 8 + 5, -6, 0.8, edge);
-  }
-  ellipse(21, -3, 8, 4, green);
-  line(17, -3, 25, -3, 1, light);
-  circle(25, -5, 1, "#263f36");
-  line(19, -5, 24, -6, 0.7, shade("#d5ca7f", "#91a68b", dark));
-  circle(25.2, -5.4, 0.3, "#e0ebbc");
-  if (pose) {
-    c.save();
-    c.globalAlpha *= submerged;
-    line(-27, 2, 28, 2, 0.8, shade("#9ecbc7", "#5e819b", dark));
-    line(-32, 5, 8, 5, 0.7, shade("#9ecbc7", "#5e819b", dark));
-    c.restore();
   }
 }
 
@@ -402,7 +336,6 @@ export function createRiverVisitorSheet(name: RiverVisitorName) {
         else if (name === "kingfisher") kingfisher(pose, dark);
         else if (name === "kingfisher-perch") riverLog(dark, true);
         else if (name === "turtle-log") riverLog(dark, false);
-        else if (name === "turtle") turtle(pose, dark);
         else if (name === "underwater") {
           const color = shade("#225c67", "#203d55", dark);
           const tail = (pose - 1) * 2;

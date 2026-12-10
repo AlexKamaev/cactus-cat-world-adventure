@@ -18,7 +18,6 @@ type Kind =
   | "lily"
   | "duck"
   | "log"
-  | "turtle"
   | "perch"
   | "visitorSplash"
   | "wake"
@@ -87,10 +86,8 @@ export function drawRiverSurface(
   });
   if (!civilization.enabled) {
     if (life.perch.visible) add("perch", 0, life.perch.x, life.perch.y);
-    life.turtles.forEach((p, i) => {
-      if (p.logVisible) add("log", i, p.logX, p.logY);
-      if (p.visible && daylight > 0)
-        add("turtle", i, p.x, p.y, Math.max(p.logY, p.y), 2);
+    life.logs.forEach((p, i) => {
+      if (p.visible) add("log", i, p.x, p.y);
     });
     life.visitorSplashes.forEach((p, i) => {
       if (p.visible && daylight > 0) add("visitorSplash", i, p.x, p.y, p.y, 3);
@@ -135,14 +132,6 @@ export function drawRiverSurface(
       case "log":
         drawRiverVisitor("turtle-log", 0, dark);
         break;
-      case "turtle": {
-        const p = life.turtles[index];
-        c.globalAlpha *= p.alpha * daylight;
-        c.rotate(p.rotation);
-        if (p.flipX) c.scale(-1, 1);
-        drawRiverVisitor("turtle", p.pose, dark);
-        break;
-      }
       case "visitorSplash":
         c.globalAlpha *= daylight;
         drawRiverSplash(life.visitorSplashes[index].age, dark);

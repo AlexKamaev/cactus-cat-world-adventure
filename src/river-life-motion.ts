@@ -1,5 +1,7 @@
 import { mod } from "./graphics";
-import { G, W } from "./config";
+import { G, H, W } from "./config";
+
+export const RIVER_FIREFLY_COUNT = 32;
 
 const crocodiles = Array.from({ length: 2 }, () => ({
   x: 0,
@@ -34,7 +36,11 @@ const ducks = Array.from({ length: 4 }, () => ({
   pose: 0,
   visible: false,
 }));
-const fireflies = Array.from({ length: 12 }, () => ({ x: 0, y: 0, alpha: 0 }));
+const fireflies = Array.from({ length: RIVER_FIREFLY_COUNT }, () => ({
+  x: 0,
+  y: 0,
+  alpha: 0,
+}));
 const kingfisher = {
   alpha: 1,
   x: 0,
@@ -45,19 +51,8 @@ const kingfisher = {
   visible: false,
 };
 const perch = { x: 0, y: G + 52, visible: false };
-const turtles = Array.from({ length: 2 }, () => ({
-  x: 0,
-  y: 0,
-  logX: 0,
-  logY: 0,
-  pose: 0,
-  rotation: 0,
-  alpha: 1,
-  flipX: false,
-  visible: false,
-  logVisible: false,
-}));
-const visitorSplashes = Array.from({ length: 4 }, () => ({
+const logs = Array.from({ length: 2 }, () => ({ x: 0, y: 0, visible: false }));
+const visitorSplashes = Array.from({ length: 2 }, () => ({
   x: 0,
   y: 0,
   age: 0,
@@ -74,7 +69,7 @@ const frame = {
   fireflies,
   kingfisher,
   perch,
-  turtles,
+  logs,
   visitorSplashes,
   wakePhase: 0,
 };
@@ -142,55 +137,10 @@ export function sampleRiverLife(time: number, travel: number) {
     splash.y = perch.y;
     splash.age = (hunt - (i ? 13 : 12.8)) / 0.65;
     splash.visible = perch.visible && splash.age >= 0 && splash.age < 1;
-    const turtle = turtles[i],
-      cycle = mod(time + i * 14, 40);
-    turtle.logX = mod(525 + i * 930 - travel * 0.18, 2600) - 260;
-    turtle.logY = G + 62 + i * 18;
-    turtle.logVisible = turtle.logX >= -90 && turtle.logX <= W + 90;
-    const slide = Math.max(0, Math.min(1, (cycle - 21) / 2.2));
-    const swim = Math.max(0, cycle - 23.2);
-    turtle.x = turtle.logX + slide * slide * 45 + swim * 12;
-    turtle.y =
-      turtle.logY -
-      6 +
-      slide * slide * 7 +
-      (swim > 0 ? Math.sin(time * 2 + i) * Math.min(1, swim / 0.3) : 0);
-    turtle.rotation = slide * 0.28 * Math.max(0, 1 - swim / 0.3);
-    turtle.pose = Math.round(Math.max(0, (slide - 0.7) / 0.3) * 4);
-    turtle.flipX = false;
-    turtle.alpha = cycle < 28 ? 1 : Math.max(0, 1 - (cycle - 28) / 2);
-    if (cycle >= 32 && cycle < 37) {
-      const u = (cycle - 32) / 5,
-        ease = u * u * (3 - 2 * u);
-      turtle.x = turtle.logX + 45 + (1 - ease) * 82;
-      turtle.y =
-        turtle.logY +
-        1 +
-        Math.sin(time * 2 + i) * Math.min(1, (37 - cycle) / 0.3);
-      turtle.rotation = 0;
-      turtle.pose = 4;
-      turtle.flipX = true;
-      turtle.alpha = Math.min(1, cycle - 32);
-    } else if (cycle >= 37) {
-      const u = (cycle - 37) / 3,
-        ease = u * u * (3 - 2 * u);
-      turtle.x = turtle.logX + (1 - ease) * 45;
-      turtle.y = turtle.logY + 1 - ease * 7;
-      turtle.rotation = -Math.sin(u * Math.PI) * 0.2;
-      turtle.pose = Math.round((1 - ease) * 4);
-      turtle.flipX = true;
-      turtle.alpha = 1;
-    }
-    turtle.visible =
-      (cycle < 30 || cycle >= 32) &&
-      turtle.x >= -45 &&
-      turtle.x <= W + 45 &&
-      turtle.alpha > 0;
-    const entry = visitorSplashes[i + 2];
-    entry.x = turtle.logX + 45;
-    entry.y = turtle.logY + 1;
-    entry.age = (cycle - 23.2) / 0.65;
-    entry.visible = turtle.logVisible && entry.age >= 0 && entry.age < 1;
+    const log = logs[i];
+    log.x = mod(525 + i * 930 - travel * 0.18, 2600) - 260;
+    log.y = G + 62 + i * 18;
+    log.visible = log.x >= -90 && log.x <= W + 90;
   }
   const birdCycle = mod(time + 7, 38);
   const birdBase = mod(3210 - travel * 0.14, 6000) - 2460;
@@ -241,9 +191,9 @@ export function sampleRiverLife(time: number, travel: number) {
   for (let i = 0; i < fireflies.length; i++) {
     const point = fireflies[i];
     const center =
-      mod(230 + Math.floor(i / 4) * 560 - travel * 0.16, 1850) - 80;
+      mod(230 + Math.floor(i / 8) * 430 - travel * 0.16, 1850) - 80;
     point.x = center + Math.sin(time * (0.48 + i * 0.017) + i * 2.4) * 38;
-    point.y = G - 43 - (i % 4) * 9 + Math.sin(time * 0.8 + i * 1.7) * 12;
+    point.y = G - 43 - (i % 8) * 6 + Math.sin(time * 0.8 + i * 1.7) * 12;
     point.alpha =
       Math.pow(Math.max(0, Math.sin(time * (1.3 + i * 0.035) + i * 2.1)), 2) *
       0.85;
@@ -251,7 +201,12 @@ export function sampleRiverLife(time: number, travel: number) {
   for (let i = 0; i < 2; i++) {
     const croc = crocodiles[i];
     croc.x = mod(i * 950 + time * (18 + i * 6) - travel * 0.1, W + 650) - 320;
-    croc.y = G + 52 + i * 22;
+    // Steer below floating wood before silhouettes touch; no gameplay collider.
+    let avoidance = woodAvoidance(croc.x, perch.x);
+    for (const log of logs)
+      avoidance = Math.max(avoidance, woodAvoidance(croc.x, log.x));
+    const lane = G + 32 + i * 18;
+    croc.y = lane + (H - 1 - lane) * avoidance;
     croc.visible = croc.x >= -110 && croc.x <= W + 110;
 
     const age = mod(time + i * 6.4, 13.5),
@@ -314,4 +269,9 @@ export function sampleRiverLife(time: number, travel: number) {
   lastTime = time;
   lastTravel = travel;
   return frame;
+}
+
+function woodAvoidance(x: number, woodX: number) {
+  const u = Math.max(0, Math.min(1, (Math.abs(x - woodX) - 140) / 120));
+  return 1 - u * u * (3 - 2 * u);
 }

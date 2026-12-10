@@ -79,7 +79,7 @@ module.exports = async function checkRiverLayerOrder(browser, url) {
             order =
               scene.forest.layers[1].outer.depth < hut.depth &&
               hut.depth < scene.forest.layers[2].outer.depth &&
-              animals.turtles[0].log.depth > path.depth &&
+              animals.logs[0].depth > path.depth &&
               riverSurfaceDepth(370) < path.depth &&
               riverSurfaceDepth(432) > RIVER_LAYERS.grassPatches &&
               duck.depth < lily.depth;

@@ -154,8 +154,8 @@ export const dayCycle = (() => {
     ctx.fill();
   }
   function glintAt(visibility: number, now: number) {
-    const event = Math.floor((now - 4) / 4),
-      progress = mod(now - 4, 4) / 1.2;
+    const event = Math.floor((now - 1.5) / 1.5),
+      progress = mod(now - 1.5, 1.5) / 0.95;
     if (visibility < 0.1 || event < 0 || progress >= 1 || !glintStars.length)
       return null;
     const star = glintStars[(event * 7 + 5) % glintStars.length],

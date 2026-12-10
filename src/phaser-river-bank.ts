@@ -3,6 +3,8 @@ import {
   drawRiverCabin,
   drawRiverLily,
   drawRiverReeds,
+  RIVER_REED_COUNT,
+  RIVER_REED_SPACING,
   drawRiverGrassBlade,
   riverGrassSway,
 } from "./river";
@@ -73,7 +75,7 @@ export class PhaserRiverBank {
         ),
       );
     });
-    this.reeds = Array.from({ length: 12 }, () =>
+    this.reeds = Array.from({ length: RIVER_REED_COUNT }, () =>
       this.image(reed, 0, RIVER_LAYERS.reeds).setPipeline(REED_PIPELINE),
     );
     const strip = this.atlas("strip", 2, 16, 1, 1, (_, dark, c) => {
@@ -201,13 +203,13 @@ export class PhaserRiverBank {
     );
     const gust = Math.max(0, Math.min(1.99999, wind.current.gust - 0.5));
     this.reeds.forEach((image, i) => {
-      const x = view.x("riverReeds", i * 160),
+      const x = view.x("riverReeds", i * RIVER_REED_SPACING),
         phase = (mod(game.clock * 1.4 + i, Math.PI * 2) * 16) / (Math.PI * 2);
       const pose = Math.floor(phase),
         gustPose = Math.floor(gust);
       image
         .setPosition(
-          riverWorldX("riverReeds", i * 160, game.distance) - 24,
+          riverWorldX("riverReeds", i * RIVER_REED_SPACING, game.distance) - 24,
           G - 19 - 68,
         )
         .setVisible(x >= -60 && x <= W + 60)

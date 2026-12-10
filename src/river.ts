@@ -11,6 +11,9 @@ import { riverShoreLife } from "./river-life";
 import { game } from "./state";
 import { drawRiverStatic, riverVolume } from "./river-art-style";
 
+export const RIVER_REED_COUNT = 20;
+export const RIVER_REED_SPACING = 96;
+
 function grassPath(dark: number, time: number, travel: number) {
   const view = parallax.sample(180, travel);
   const grass = shade("#6c9848", "#365849", dark),
@@ -191,6 +194,13 @@ function reeds(x: number, dark: number, time: number, index: number) {
     wind.current.bend,
   );
 }
+const REED_PALETTES = [
+  ["#647c43", "#3b514b", "#a1ad72", "#6a8473", "#75964f"],
+  ["#8c954b", "#4b5d48", "#c1bd76", "#7e8d70", "#a5ad63"],
+  ["#aa955a", "#5e5c49", "#d7c18b", "#92907a", "#c2a96e"],
+  ["#376f52", "#2b494b", "#7aa57b", "#57796e", "#4d8964"],
+] as const;
+
 export function drawRiverReeds(
   x: number,
   dark: number,
@@ -199,11 +209,15 @@ export function drawRiverReeds(
   gust: number,
   bend: number,
 ) {
+  const variant = index % 4;
+  const palette = REED_PALETTES[variant];
   const root = G - 19,
-    green = shade("#647c43", "#3b514b", dark);
-  for (let j = 0; j < 7; j++) {
+    green = shade(palette[0], palette[1], dark),
+    highlight = shade(palette[2], palette[3], dark);
+  const stalks = [7, 8, 6, 7][variant];
+  for (let j = 0; j < stalks; j++) {
     const base = x + j * 5,
-      height = 24 + ((j * 13 + index * 7) % 28),
+      height = 24 + ((j * 13 + variant * 7) % 28),
       sway = Math.sin(phase + j * 0.4) * (2 + gust) + bend * 2;
     line(base, root, base + sway, root - height, 1.5, green);
     line(base, root - 2, base - 9 + sway, root - height * 0.65, 2, green);
@@ -213,29 +227,35 @@ export function drawRiverReeds(
       base + sway + 0.6,
       root - height + 3,
       0.45,
-      shade("#a1ad72", "#6a8473", dark),
+      highlight,
     );
-    c.fillStyle = riverVolume("#75964f", "#3b514b", dark, root - height, root);
+    c.fillStyle = riverVolume(
+      palette[4],
+      palette[1],
+      dark,
+      root - height,
+      root,
+    );
     c.beginPath();
     c.moveTo(base, root - 5);
     c.quadraticCurveTo(
-      base + 12 + sway,
+      base + (variant === 1 ? 8 : 12) + sway,
       root - height * 0.72,
-      base + 13 + sway,
+      base + (variant === 1 ? 9 : 13) + sway,
       root - height * 0.85,
     );
     c.quadraticCurveTo(base + 4 + sway, root - height * 0.6, base, root - 5);
     c.fill();
-    if (j % 2 === 0)
+    if ((j + variant) % (variant === 1 ? 3 : 2) === 0)
       line(
         base + sway,
         root - height,
         base + sway,
         root - height - 8,
         4,
-        shade("#725344", "#44404c", dark),
+        shade(variant === 2 ? "#a78c61" : "#725344", "#44404c", dark),
       );
-    if (j % 2 === 0) {
+    if ((j + variant) % (variant === 1 ? 3 : 2) === 0) {
       line(
         base + sway - 0.6,
         root - height - 7,
@@ -244,10 +264,10 @@ export function drawRiverReeds(
         0.8,
         shade("#b09b70", "#807c83", dark),
       );
-      for (let seed = 0; seed < 3; seed++)
+      for (let seed = 0; seed < (variant === 2 ? 6 : 3); seed++)
         circle(
-          base + sway + ((seed % 2) - 0.5),
-          root - height - 2 - seed * 2,
+          base + sway + ((seed % 3) - 1) * (variant === 2 ? 1.6 : 0.5),
+          root - height - 2 - (seed % 3) * 2,
           0.55,
           shade("#baaa7d", "#898b91", dark),
         );
@@ -357,8 +377,8 @@ export function riverLandscape(
   }
   rect(0, G - 28, W, 13, shade("#7a9958", "#3f5b54", dark));
   riverShoreLife(dark, time, travel);
-  for (let i = 0; i < 12; i++)
-    reeds(view.x("riverReeds", i * 160), dark, time, i);
+  for (let i = 0; i < RIVER_REED_COUNT; i++)
+    reeds(view.x("riverReeds", i * RIVER_REED_SPACING), dark, time, i);
   rect(0, G - 22, W, H - G + 22, shade("#49a9c9", "#294d77", dark));
   reflections?.();
   drawRiverUnderwater(dark, time, travel, game.elapsed);
