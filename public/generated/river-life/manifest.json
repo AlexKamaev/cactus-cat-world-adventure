@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceHash": "4888fddaa41996d1c58cbf743eed55e69aba5d8cdf12ab2dce7e08c13b12bd22",
+  "sourceHash": "6c4a2f6382a43ab34854440240c9d0123ee2eb6aede089c30f39554771934c38",
   "assets": {
     "heron": {
       "key": "river-life-heron",
@@ -101,16 +101,6 @@
       "count": 1,
       "png": "generated/river-life/kingfisher-perch-94302d22347d.png",
       "json": "generated/river-life/kingfisher-perch-a7fb4be1b30f.json"
-    },
-    "turtle": {
-      "key": "river-life-turtle",
-      "width": 76,
-      "height": 40,
-      "rootX": 38,
-      "rootY": 25,
-      "count": 5,
-      "png": "generated/river-life/turtle-ac477f04289b.png",
-      "json": "generated/river-life/turtle-3f7f414462e4.json"
     },
     "turtle-log": {
       "key": "river-life-turtle-log",
@@ -224,8 +214,6 @@
     "kingfisher-dfe5d89e32af.json": "dfe5d89e32afac0bf7eb43a2eab1598ed4ebb8fb308d32721f0f026488b4a582",
     "kingfisher-perch-94302d22347d.png": "94302d22347d204842e5c13a9f5c298ab6616b2c941eadeba3c221ce5901a690",
     "kingfisher-perch-a7fb4be1b30f.json": "a7fb4be1b30fa04551089a3dfb1d9945b16be72098887d6aa1e60b8df5dd7322",
-    "turtle-ac477f04289b.png": "ac477f04289be26273aa8cac6297797a6a82584c05677becadcce564cdf0a70b",
-    "turtle-3f7f414462e4.json": "3f7f414462e4b1cfec626bafd15deeb549f5d4ef380c2bd5c5105a119f20b657",
     "turtle-log-f074890a00a6.png": "f074890a00a62173631ac05a3d6c2e8a0d8eec99606190e0d05b8cb10460bb68",
     "turtle-log-41b4121bd08b.json": "41b4121bd08b19198e1ec56fdaca81a01576f1030d138719a2f8735d9d19b76f",
     "collectible-20fc1c99a84d.png": "20fc1c99a84db014ae4114e25d95d7f79fa91d3d0b14e4c663edb035f41a01e9",

@@ -100,16 +100,6 @@ export const riverLifeAtlases = {
     "png": "generated/river-life/kingfisher-perch-94302d22347d.png",
     "json": "generated/river-life/kingfisher-perch-a7fb4be1b30f.json"
   },
-  "turtle": {
-    "key": "river-life-turtle",
-    "width": 76,
-    "height": 40,
-    "rootX": 38,
-    "rootY": 25,
-    "count": 5,
-    "png": "generated/river-life/turtle-ac477f04289b.png",
-    "json": "generated/river-life/turtle-3f7f414462e4.json"
-  },
   "turtle-log": {
     "key": "river-life-turtle-log",
     "width": 112,
